@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v16");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v17");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -230,7 +230,7 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v16");
+      const cache = await caches.open("prynce-bible-shell-v17");
       const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
@@ -242,6 +242,8 @@ const { chromium } = require("playwright");
     await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
     const offlineVerses = await page.locator("#verseList .verse-item").count();
+    if (await page.locator("#digitalReaderProgress").count() !== 1) throw new Error("Digital reading progress bar is missing.");
+    if (await page.locator(".digital-listen-dock").count() !== 1) throw new Error("Digital listening dock is missing.");
     if (!offlineVerses) throw new Error("Previously loaded Scripture did not reopen offline.");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Child-friendly home actions did not survive offline reload.");
     await page.context().setOffline(false);
