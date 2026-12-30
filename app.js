@@ -323,7 +323,7 @@
       renderFeaturedTranslations();
       if(!state.visibleTranslations.length)renderTranslationChoices("ENGWEBP");
       await loadBooks();
-      const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme/.test((t.englishName||"")+" "+(t.name||"")));
+      const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada","nzi"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme|adangme|nzema|nzima/.test((t.englishName||"")+" "+(t.name||"")));
       setStatus(state.lowDataMode?state.translations.length+" compact low-data Bible editions ready, including "+ghana.length+" Ghanaian-language editions. Ga and Fante are not yet in this connected catalogue.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified reuse terms. No subscription or account required.");
     }catch(error){
       const saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));
