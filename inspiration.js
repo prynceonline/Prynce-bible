@@ -25,7 +25,7 @@
   videos.forEach((video,index)=>{
     const card=document.createElement("article");card.className="inspiration-video-card";
     const heading=document.createElement("h3");heading.textContent=video.title;
-    const ref=document.createElement("p");ref.className="inspiration-reference";ref.textContent=video.reference;
+    const ref=document.createElement("button");ref.type="button";ref.className="inspiration-reference";ref.textContent=video.reference;ref.setAttribute("aria-label","Open Scripture "+video.reference);ref.addEventListener("click",()=>{const input=$("verseReference");if(input){input.value=video.reference;$("verseSearch")?.requestSubmit();$("read")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}});
     const desc=document.createElement("p");desc.textContent=video.description;
     const source=document.createElement("small");source.textContent=video.source;
     const watch=document.createElement("button");watch.type="button";watch.textContent="▶ Watch verified video";watch.addEventListener("click",()=>loadVideo(video));
