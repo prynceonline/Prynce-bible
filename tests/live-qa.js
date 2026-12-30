@@ -27,6 +27,8 @@ const { chromium } = require("playwright");
       }));
       throw new Error("Bible catalogue did not initialise. " + JSON.stringify(debug) + " Errors: " + errors.join(" | ") + " " + error.message);
     }
+    const defaultEdition = await page.locator("#bibleTranslation").inputValue();
+    if (defaultEdition !== "eng_kjv") throw new Error("King James Version should be the first-open default; got " + defaultEdition);
     try {
       await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
     } catch (error) {
@@ -39,7 +41,7 @@ const { chromium } = require("playwright");
     }
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
-    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 2, { timeout: 30000 });
+    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 3, { timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
     const firstChapterVerses = await page.locator("#verseList .verse-item").count();
     if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
