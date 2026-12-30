@@ -10,7 +10,7 @@
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("translations"))request.result.createObjectStore("translations",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
   async function dbPut(value){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations","readwrite").objectStore("translations").put(value);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error);});}
-  const BOOK_NAMES = {GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth",1SA:"1 Samuel",2SA:"2 Samuel",1KI:"1 Kings",2KI:"2 Kings",1CH:"1 Chronicles",2CH:"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Solomon",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans",1CO:"1 Corinthians",2CO:"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians",1TH:"1 Thessalonians",2TH:"2 Thessalonians",1TI:"1 Timothy",2TI:"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James",1PE:"1 Peter",2PE:"2 Peter",1JN:"1 John",2JN:"2 John",3JN:"3 John",JUD:"Jude",REV:"Revelation"};
+  const BOOK_NAMES = {GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth","1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Kings","2KI":"2 Kings","1CH":"1 Chronicles","2CH":"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Solomon",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans","1CO":"1 Corinthians","2CO":"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians","1TH":"1 Thessalonians","2TH":"2 Thessalonians","1TI":"1 Timothy","2TI":"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James","1PE":"1 Peter","2PE":"2 Peter","1JN":"1 John","2JN":"2 John","3JN":"3 John",JUD:"Jude",REV:"Revelation"};
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
   async function getJSON(url) {
@@ -33,20 +33,23 @@
   function renderChapter(data,translationId) {
     state.chapterData=data; state.compareData=null;
     const content=data.chapter?.content||[];
+    const contentText=value=>typeof value==="string"?value:(value?.text||value?.heading||"");
+    const verseText=item=>item.text??(item.content||[]).map(contentText).join("");
     el.verseList.replaceChildren();
     let count=0;
     content.forEach(item=>{
-      if(item.type==="heading"){const heading=document.createElement("h3");heading.className="verse-heading";heading.textContent=item.text;el.verseList.appendChild(heading);return;}
+      if(item.type==="heading"){const heading=document.createElement("h3");heading.className="verse-heading";heading.textContent=item.text|| (item.content||[]).map(contentText).join(" ");el.verseList.appendChild(heading);return;}
       if(item.type!=="verse") return;
       count++;
       const row=document.createElement("article");row.className="verse-item";
       const number=document.createElement("span");number.className="verse-number";number.textContent=item.number;
-      const verse=document.createElement("p");verse.className="verse-text";verse.style.fontSize=state.fontSize+"px";verse.textContent=item.text;
+      const verse=document.createElement("p");verse.className="verse-text";verse.style.fontSize=state.fontSize+"px";verse.textContent=verseText(item);
       const buttons=document.createElement("div");buttons.className="verse-buttons";
-      const reference=(data.book?.commonName||data.book?.name||state.book)+" "+state.chapterNumber+":"+item.number;
+      const currentBook=data.book?.commonName||data.book?.name||BOOK_NAMES[state.book]||state.book;
+      const reference=currentBook+" "+state.chapterNumber+":"+item.number;
       const save=document.createElement("button");save.type="button";save.className="verse-save";
       const updateSave=()=>save.textContent=savedBookmarks().some(v=>v.reference===reference&&v.translation===translationId)?"★ Saved":"☆ Save";
-      updateSave();save.addEventListener("click",()=>{saveBookmark(reference,item.text,translationId);updateSave();});
+      updateSave();save.addEventListener("click",()=>{saveBookmark(reference,verseText(item),translationId);updateSave();});
       const share=document.createElement("button");share.type="button";share.className="verse-share";share.textContent="Share";
       share.addEventListener("click",async()=>{const payload=reference+" ("+translationId+") "+item.text;try{if(navigator.share)await navigator.share({title:"PRYNCE BIBLE · "+reference,text:payload});else if(navigator.clipboard){await navigator.clipboard.writeText(payload);share.textContent="Copied";}}catch{}});
       buttons.append(save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
@@ -73,7 +76,7 @@
     const key=cacheKey(state.translation,state.book,state.chapterNumber);
     setStatus("Loading "+(BOOK_NAMES[state.book]||state.book)+" "+state.chapterNumber+"…");
     try{
-      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/"+encodeURIComponent(state.book)+"/"+state.chapterNumber+".simple.json");
+      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/"+encodeURIComponent(state.book)+"/"+state.chapterNumber+".json");
       state.chapter=data;renderChapter(data,state.translation);
       try{localStorage.setItem(key,JSON.stringify(data));}catch{}
     }catch(error){
