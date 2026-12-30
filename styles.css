@@ -487,3 +487,33 @@ footer img{filter:drop-shadow(0 0 12px rgba(80,210,255,.28))}
 .quick.quick-clean{display:none!important}
 #read #ghanaLanguageHub{display:block!important;visibility:visible!important;opacity:1!important}
 #read #ghanaLanguageHub .ghana-language-card{display:flex!important;visibility:visible!important;opacity:1!important}
+
+
+/* Continuous digital chapter: one readable Scripture flow, not separate cards. */
+#read .verse-list{
+ display:block!important;
+ overflow:visible;
+ padding:10px clamp(14px,3vw,28px);
+}
+#read .verse-item{
+ display:grid;
+ grid-template-columns:30px minmax(0,1fr) auto;
+ gap:12px;
+ padding:17px 6px;
+ margin:0;
+ border:0;
+ border-bottom:1px solid #e6ebf2;
+ border-radius:0;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#read .verse-item:last-child{border-bottom:0}
+#read .verse-text{font-size:clamp(17px,2vw,20px);line-height:1.95;color:#202538}
+#read .verse-number{padding-top:3px}
+#read .reader-box,#read .reader-actions{scroll-margin-top:82px}
+#read .verse-item{scroll-margin-top:86px}
+@media(max-width:520px){
+ #read .verse-item{grid-template-columns:24px minmax(0,1fr);gap:9px;padding:15px 2px}
+ #read .verse-buttons{grid-column:2}
+ #read .verse-text{font-size:17px;line-height:1.9}
+}
