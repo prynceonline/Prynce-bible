@@ -227,6 +227,15 @@
   el.audioFile?.addEventListener("change",()=>{const file=el.audioFile.files?.[0];if(!file)return;if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);localAudioUrl=URL.createObjectURL(file);el.prynceAudio.src=localAudioUrl;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Ready: "+file.name;});
   el.loadAudio?.addEventListener("click",()=>{try{const url=new URL(el.audioUrl.value.trim());if(!["http:","https:"].includes(url.protocol))throw Error();el.prynceAudio.src=url.href;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Audio loaded. Press play."; }catch{if(el.playerStatus)el.playerStatus.textContent="Enter a valid direct audio URL."; }});
   el.prynceAudio?.addEventListener("error",()=>{if(el.playerStatus)el.playerStatus.textContent="Audio unavailable or unsupported. Try another narration."});
+  const shareVerseCard=$("shareVerseCard");
+  shareVerseCard?.addEventListener("click",async()=>{
+    const payload="He left the 99 to find me. Inspired by Luke 15:1–7. — PRYNCE BIBLE";
+    try{
+      if(navigator.share) await navigator.share({title:"PRYNCE BIBLE · The lost sheep",text:payload});
+      else if(navigator.clipboard){await navigator.clipboard.writeText(payload);shareVerseCard.textContent="Copied ✓";}
+      else if(el.playerStatus)el.playerStatus.textContent=payload;
+    }catch(error){if(error?.name!=="AbortError"&&el.playerStatus)el.playerStatus.textContent="Sharing is not available on this device.";}
+  });
   loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
   let installPrompt=null;
   const installButton=$("installApp");
