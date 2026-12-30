@@ -27,7 +27,6 @@
   const LOW_DATA_TRANSLATIONS=[
     {id:"BSB",name:"Berean Standard Bible",englishName:"Berean Standard Bible",shortName:"BSB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · Berean Standard Bible."},
     {id:"ENGWEBP",name:"World English Bible",englishName:"World English Bible",shortName:"WEB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · World English Bible."},
-    {id:"AAB",name:"Accessible Ancients Bible",englishName:"Accessible Ancients Bible",shortName:"AAB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · Accessible Ancients Bible."}
   ];
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
@@ -260,7 +259,6 @@
     const featured=[
       {title:"Berean Standard Bible",match:t=>t.id==="BSB"},
       {title:"World English Bible",match:t=>t.id==="ENGWEBP"},
-      {title:"Accessible Ancients Bible",match:t=>t.id==="AAB"},
       {title:"King James Version",match:t=>/king james version|\\bkjv\\b/i.test((t.englishName||"")+" "+(t.name||""))}
     ];
     host.replaceChildren();
