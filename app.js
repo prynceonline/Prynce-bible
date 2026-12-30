@@ -314,6 +314,7 @@
   el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}});
   el.bibleTranslation?.addEventListener("change",()=>{state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});});
   el.bibleBook?.addEventListener("change",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);const chapters=Array.from({length:book?.numberOfChapters||1},(_,i)=>i+1);addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));loadChapterWithAudio().catch(e=>setStatus(e.message));});
+  el.bibleChapter?.addEventListener("change",()=>loadChapterWithAudio().catch(e=>setStatus(e.message)));
   el.loadChapter?.addEventListener("click",()=>loadChapterWithAudio().catch(e=>setStatus(e.message)));
   el.verseSearch?.addEventListener("submit",event=>{event.preventDefault();searchReference(el.verseReference.value).catch(e=>setStatus(e.message));});
   el.compareButton?.addEventListener("click",compareChapter);
