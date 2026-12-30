@@ -83,6 +83,9 @@
     const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/books.json");
     state.books=data.books||[];
     addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name);
+    const activeBook=state.books.find(b=>b.id===el.bibleBook.value);
+    const chapters=Array.from({length:activeBook?.numberOfChapters||1},(_,i)=>i+1);
+    addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));
     await loadChapter();
   }
   async function loadTranslations() {
