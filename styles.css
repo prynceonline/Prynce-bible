@@ -465,3 +465,6 @@ footer img{filter:drop-shadow(0 0 12px rgba(80,210,255,.28))}
   background:#0b1b33!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
  }
 }
+
+/* Remove secondary destinations from the simple three-action experience. */
+#discover,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study,.brand-story,.campaign-strip,.rooted-features,.growth-dashboard,.featured-translations{display:none!important}
