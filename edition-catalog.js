@@ -80,20 +80,7 @@
       if (translation) {
         available++;
         action.addEventListener("click",() => {
-          const select = document.getElementById("bibleTranslation");
-          if (!select) return;
-          const option = Array.from(select.options).find(o => o.value === translation.id);
-          if (!option) {
-            const added = document.createElement("option");
-            added.value = translation.id;
-            added.textContent = (translation.englishName || translation.name) + " · " + (translation.languageEnglishName || translation.language || "");
-            select.appendChild(added);
-          }
-          select.value = translation.id;
-          select.dispatchEvent(new Event("change",{bubbles:true}));
-          document.getElementById("readerStatus")?.scrollIntoView({behavior:"smooth",block:"center"});
-          const readerStatus = document.getElementById("readerStatus");
-          if (readerStatus) readerStatus.textContent = "Opening " + item.name + " inside PRYNCE BIBLE… Audio will appear in the PRYNCE player if this edition supplies a recording.";
+          document.dispatchEvent(new CustomEvent("prynce:open-edition",{detail:{id:translation.id,name:item.name}}));
         });
       } else {
         action.disabled = true;
@@ -106,7 +93,7 @@
   }
   fetch(API + "/available_translations.json",{headers:{Accept:"application/json"}})
     .then(response => { if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")"); return response.json(); })
-    .then(data => mount(data.translations || []))
+    .then(data => mount((data.translations || []).filter(t => t.availableFormats?.includes("json"))))
     .catch(error => {
       const reader = document.getElementById("read");
       if (!reader || document.getElementById("prynceEditionLibrary")) return;
