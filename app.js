@@ -130,7 +130,7 @@ if (audio) audio.addEventListener("error", () => {
     const data = await response.json();
     const chapters = data.chapters || [];
     chapterSelect.replaceChildren();
-    chapters.forEach(chapter => addOption(chapterSelect, chapter.number, String(chapter.number)));
+    chapters.forEach(chapter => addOption(chapterSelect, chapter.chapter, String(chapter.chapter)));
     await loadChapter();
   }
 
