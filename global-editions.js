@@ -96,7 +96,7 @@
     search.addEventListener("input",()=>render(search.value));
     render();
   }
-  const lowData=localStorage.getItem("prynce-low-data-mode")==="true";
+  const lowData=localStorage.getItem("prynce-low-data-mode")!=="false";
   if(lowData){
     const reader=$("read");if(reader&&!$("globalEditionLibrary")){addStyles();const note=create("section");note.id="globalEditionLibrary";note.append(create("h2","","Global Bible Library"),create("p","gel-sub","Low-data mode is on. Turn it off to load the complete translation catalogue."));reader.append(note);}
     return;
