@@ -130,7 +130,7 @@ const { chromium } = require("playwright");
       const expectedBooks = Number(catalogue.translation?.numberOfBooks || 0);
       if (!expectedBooks || books.length !== expectedBooks) throw new Error(editionId + " book catalogue mismatch: expected " + expectedBooks + ", found " + books.length + ".");
       const ids = new Set(books.map(book => book.id));
-      if (ids.size !== 66) throw new Error(editionId + " contains duplicate or missing book identifiers.");
+      if (ids.size !== books.length) throw new Error(editionId + " contains duplicate or missing book identifiers.");
       if (books.some(book => !Number.isInteger(Number(book.numberOfChapters)) || Number(book.numberOfChapters) < 1)) {
         throw new Error(editionId + " has a book with missing or invalid chapter counts.");
       }
