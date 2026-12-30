@@ -60,6 +60,44 @@ const { chromium } = require("playwright");
     const originalSources = await page.locator('.inspiration-video-card a[href*="youtube.com/watch"]').count();
     if (refs < 4 || originalSources < 2) throw new Error("Expected each publisher-verified video to have Scripture links and an original-source link.");
 
+    // Verify the complete 66-book structure for every compact default edition.
+    // For KJV, also request the first and final chapter of every book so broken
+    // book/chapter routes are caught before a release is reported as healthy.
+    const bibleApi = "https://bible.helloao.org/api";
+    const editionChecks = {};
+    for (const editionId of ["eng_kjv", "BSB", "ENGWEBP"]) {
+      const response = await fetch(bibleApi + "/" + editionId + "/books.json", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(editionId + " book catalogue returned HTTP " + response.status);
+      const catalogue = await response.json();
+      const books = catalogue.books || [];
+      if (books.length !== 66) throw new Error(editionId + " should expose 66 books; found " + books.length + ".");
+      const ids = new Set(books.map(book => book.id));
+      if (ids.size !== 66) throw new Error(editionId + " contains duplicate or missing book identifiers.");
+      if (books.some(book => !Number.isInteger(Number(book.numberOfChapters)) || Number(book.numberOfChapters) < 1)) {
+        throw new Error(editionId + " has a book with missing or invalid chapter counts.");
+      }
+      editionChecks[editionId] = { books: books.length, chapters: books.reduce((sum, book) => sum + Number(book.numberOfChapters), 0) };
+      if (editionId === "eng_kjv") {
+        const routes = books.flatMap(book => {
+          const last = Number(book.numberOfChapters);
+          return [{ book: book.id, chapter: 1 }, { book: book.id, chapter: last }];
+        });
+        let cursor = 0;
+        const workers = Array.from({ length: 8 }, async () => {
+          while (cursor < routes.length) {
+            const route = routes[cursor++];
+            const chapterResponse = await fetch(bibleApi + "/" + editionId + "/" + encodeURIComponent(route.book) + "/" + route.chapter + ".json", { headers: { Accept: "application/json" } });
+            if (!chapterResponse.ok) throw new Error(editionId + " " + route.book + " " + route.chapter + " returned HTTP " + chapterResponse.status);
+            const chapterData = await chapterResponse.json();
+            const verses = (chapterData.chapter?.content || []).filter(item => item.type === "verse");
+            if (!verses.length) throw new Error(editionId + " " + route.book + " " + route.chapter + " returned no verses.");
+          }
+        });
+        await Promise.all(workers);
+        editionChecks[editionId].firstAndLastChapterRoutesVerified = routes.length;
+      }
+    }
+
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const layout = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth, startCards: document.querySelectorAll("#easyStart .easy-start-card").length }));
@@ -93,7 +131,7 @@ const { chromium } = require("playwright");
     await page.context().setOffline(false);
 
     if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
-    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
+    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", editionChecks, inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
   } finally {
     await browser.close();
   }
