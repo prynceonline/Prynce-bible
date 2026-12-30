@@ -216,25 +216,24 @@
     const host=$("featuredTranslationGrid");
     if(!host)return;
     const featured=[
-      {key:"KJV",title:"King James Version",short:"KJV",match:t=>/king james version|\bkjv\b/i.test((t.englishName||"")+" "+(t.name||"")),url:"https://www.biblegateway.com/versions/King-James-Version-KJV-Bible/"},
-      {key:"NKJV",title:"New King James Version",short:"NKJV",match:t=>/new king james|\bnkjv\b/i.test((t.englishName||"")+" "+(t.name||"")),url:"https://www.biblegateway.com/versions/New-King-James-Version-NKJV-Bible/"},
-      {key:"NIV",title:"New International Version",short:"NIV",match:t=>/new international version|\bniv\b/i.test((t.englishName||"")+" "+(t.name||"")),url:"https://www.bible.com/"},
-      {key:"NWT",title:"New World Translation",short:"NWT",match:t=>/new world translation|\bnwt\b/i.test((t.englishName||"")+" "+(t.name||"")),url:"https://www.jw.org/en/library/bible/"},
+      {title:"King James Version",match:t=>/king james version|\\bkjv\\b/i.test((t.englishName||"")+" "+(t.name||""))},
+      {title:"New King James Version",match:t=>/new king james|\\bnkjv\\b/i.test((t.englishName||"")+" "+(t.name||""))},
+      {title:"New International Version",match:t=>/new international version|\\bniv\\b/i.test((t.englishName||"")+" "+(t.name||""))},
+      {title:"New World Translation",match:t=>/new world translation|\\bnwt\\b/i.test((t.englishName||"")+" "+(t.name||""))}
     ];
     host.replaceChildren();
     featured.forEach(item=>{
       const translation=state.translations.find(item.match);
       const card=document.createElement("article");card.className="featured-card";
       const heading=document.createElement("h3");heading.textContent=item.title;
-      const label=document.createElement("small");label.textContent=translation?"Available in PRYNCE reader":"Open publisher's official edition";
-      const action=document.createElement("button");action.type="button";action.textContent=translation?"Read now":"Open official source";
-      action.addEventListener("click",()=>{
-        if(translation){
-          el.bibleLanguage.value="all";renderTranslationChoices(translation.id);
-          el.bibleTranslation.value=translation.id;state.autoPlayOnLoad=true;
-          loadBooks().catch(error=>{state.autoPlayOnLoad=false;setStatus(error.message);});
-          $("read")?.scrollIntoView({behavior:"smooth"});
-        }else window.open(item.url,"_blank","noopener");
+      const label=document.createElement("small");label.textContent=translation?"Available in PRYNCE reader":"Not currently connected to the PRYNCE reader";
+      const action=document.createElement("button");action.type="button";action.textContent=translation?"Read now":"Not available";
+      action.disabled=!translation;
+      if(translation)action.addEventListener("click",()=>{
+        el.bibleLanguage.value="all";renderTranslationChoices(translation.id);
+        el.bibleTranslation.value=translation.id;state.autoPlayOnLoad=false;
+        loadBooks().catch(error=>setStatus(error.message));
+        $("read")?.scrollIntoView({behavior:"smooth"});
       });
       card.append(heading,label,action);host.appendChild(card);
     });
