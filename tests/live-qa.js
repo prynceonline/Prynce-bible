@@ -10,7 +10,8 @@ const { chromium } = require("playwright");
   });
   const errors = [];
   let offline = false;
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", error => errors.push("PAGE "+error.message));
+  page.on("response", response => { if (response.url().includes("app.js") || response.url().includes("prynce-sw.js")) errors.push("RESPONSE "+response.status()+" "+response.url()); });
   page.on("requestfailed", request => { if (!offline) errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")); });
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
@@ -25,10 +26,11 @@ const { chromium } = require("playwright");
         title: document.title,
         readyState: document.readyState,
         selector: (() => { const s=document.querySelector("#bibleTranslation"); return s ? { value:s.value, options:[...s.options].map(o=>({value:o.value,text:o.textContent})).slice(0,12) } : null; })(),
-        appScripts: [...document.scripts].map(s=>({src:s.src, type:s.type})),
-        appScriptResource: performance.getEntriesByType("resource").filter(r=>/app\\.js|prynce-sw\\.js/.test(r.name)).map(r=>r.name),
+        appScripts: [...document.scripts].filter(s=>s.src.includes("app.js")||s.src.includes("prynce-sw.js")).map(s=>({src:s.src, type:s.type, html:s.outerHTML})),
+        appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
-        caches: "caches" in window ? await caches.keys() : []
+        caches: "caches" in window ? await caches.keys() : [],
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v15");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
