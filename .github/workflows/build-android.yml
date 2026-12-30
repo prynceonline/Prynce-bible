@@ -12,6 +12,7 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - '.github/workflows/build-android.yml'
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -38,10 +39,11 @@ jobs:
           node --check faith-workspace.js
           node --check rooted-inspired.js
           node --check study-tools.js
+          node --check easy-mode.js
       - name: Prepare mobile web bundle
         run: |
           mkdir -p www
-          cp index.html styles.css app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js prynce-sw.js manifest.json www/
+          cp index.html styles.css easy-mode.css easy-mode.js app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js prynce-sw.js manifest.json www/
           cp -R assets www/assets
           if [ -f 1000138783.jpg ]; then cp 1000138783.jpg www/1000138783.jpg; fi
       - name: Generate Android project
