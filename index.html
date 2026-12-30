@@ -49,6 +49,30 @@
       <div class="reading-symbol">✦</div><div><p class="eyebrow purple">FOUNDATION IN PROGRESS</p><h2>Your next chapter starts here.</h2><p>The reading interface is being prepared. Bible text editions and audio will be connected only after their distribution permissions and source reliability are verified.</p></div><a class="button button-purple" href="https://github.com/prynceonline/Prynce-bible" target="_blank" rel="noopener">View project on GitHub ↗</a>
     </section>
 
+    <section class="app-hub section-wrap" id="bible-apps">
+      <div class="hub-heading"><div><p class="eyebrow purple">CONNECTED BIBLE RESOURCES</p><h2>Your Bible study tools,<br>together in one place.</h2></div><p>Open trusted Bible services from PRYNCE BIBLE. On Android, a service may open its installed app when the provider supports Android App Links; otherwise it opens its official website.</p></div>
+      <div class="app-grid">
+        <a class="app-card" href="https://www.bible.com/" target="_blank" rel="noopener"><span class="app-number">01</span><h3>YouVersion Bible</h3><p>Reading plans, Bible versions, audio and prayer features.</p><b>Open YouVersion ↗</b></a>
+        <a class="app-card" href="https://www.biblegateway.com/" target="_blank" rel="noopener"><span class="app-number">02</span><h3>Bible Gateway</h3><p>Search and compare available Bible translations.</p><b>Open Bible Gateway ↗</b></a>
+        <a class="app-card" href="https://www.blueletterbible.org/" target="_blank" rel="noopener"><span class="app-number">03</span><h3>Blue Letter Bible</h3><p>Word studies, concordance and original-language tools.</p><b>Open Blue Letter Bible ↗</b></a>
+        <a class="app-card" href="https://www.logos.com/" target="_blank" rel="noopener"><span class="app-number">04</span><h3>Logos Bible Study</h3><p>Pastoral research, commentaries and sermon preparation.</p><b>Open Logos ↗</b></a>
+        <a class="app-card" href="https://www.olivetree.com/" target="_blank" rel="noopener"><span class="app-number">05</span><h3>Olive Tree Bible</h3><p>Bible reading and downloadable study resources.</p><b>Open Olive Tree ↗</b></a>
+        <a class="app-card" href="https://biblehub.com/" target="_blank" rel="noopener"><span class="app-number">06</span><h3>Bible Hub</h3><p>Parallel translations, commentaries and reference tools.</p><b>Open Bible Hub ↗</b></a>
+        <a class="app-card" href="https://www.e-sword.net/" target="_blank" rel="noopener"><span class="app-number">07</span><h3>e-Sword</h3><p>Desktop Bible study software and resource library.</p><b>Open e-Sword ↗</b></a>
+      </div>
+      <p class="hub-note">These are independent services, not owned or controlled by PRYNCE BIBLE. Their content, accounts, subscriptions, app availability and permissions remain with each provider.</p>
+    </section>
+
+    <section class="player-panel section-wrap" id="prynce-player">
+      <div><p class="eyebrow purple">PRYNCE PLAYER</p><h2>Listen in one place.</h2><p>Use the PRYNCE audio controls for an audio file on your device or a direct audio URL you are authorized to play. This player does not extract audio from third-party Bible apps.</p></div>
+      <div class="player-controls">
+        <label class="player-label" for="audioFile">Choose an audio file</label><input id="audioFile" type="file" accept="audio/*">
+        <label class="player-label" for="audioUrl">Or paste a direct audio URL</label><div class="url-row"><input id="audioUrl" type="url" inputmode="url" placeholder="https://example.com/audio.mp3"><button id="loadAudio" type="button">Load</button></div>
+        <audio id="prynceAudio" controls preload="metadata">Your browser does not support audio playback.</audio>
+        <p class="player-status" id="playerStatus" role="status" aria-live="polite">No audio loaded yet.</p>
+      </div>
+    </section>
+
     <section class="closing section-wrap"><p class="eyebrow purple">PRYNCE BIBLE</p><h2>Read with intention.<br><em>Grow every day.</em></h2><p>Part of the Prynce digital ecosystem.</p></section>
   </main>
 
