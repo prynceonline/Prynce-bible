@@ -33,6 +33,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check digital-reader.js
           node --check prynce-sw.js
           node --check inspiration.js
           node --check edition-catalog.js
@@ -44,7 +45,7 @@ jobs:
       - name: Prepare mobile web bundle
         run: |
           mkdir -p www
-          cp index.html styles.css easy-mode.css easy-mode.js home-experience.css home-experience.js global-editions.js app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js prynce-sw.js manifest.json ghana-language-hub.js ghana-language-hub.css www/
+          cp index.html styles.css easy-mode.css easy-mode.js home-experience.css home-experience.js digital-reader.js global-editions.js app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js prynce-sw.js manifest.json ghana-language-hub.js ghana-language-hub.css www/
           cp -R assets www/assets
           if [ -f 1000138783.jpg ]; then cp 1000138783.jpg www/1000138783.jpg; fi
       - name: Generate Android project
