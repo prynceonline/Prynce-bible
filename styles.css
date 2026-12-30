@@ -303,3 +303,8 @@ button{min-height:46px!important;padding:11px 15px!important;border-radius:12px!
 .digital-dock-controls button:first-child{background:#fff;color:#211b3d}
 body{padding-bottom:82px}
 @media(max-width:560px){.digital-reading-active .verse-list{border-radius:13px;padding:12px 14px}.digital-reading-active .verse-item{grid-template-columns:23px minmax(0,1fr);gap:8px;padding:14px 0}.digital-reading-active .verse-text{font-size:18px;line-height:1.85}.digital-listen-dock{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px);padding:8px 10px;border-radius:15px}.digital-dock-controls{gap:5px}.digital-dock-controls button{width:34px;height:34px}}
+
+/* Simple Bible mode: keep the main journey to Read, Listen and Founder. */
+.campaign-strip,.rooted-features,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study{display:none!important}
+.quick.quick-clean{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.quick.quick-clean{grid-template-columns:1fr 1fr}}
