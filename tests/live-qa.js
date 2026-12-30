@@ -72,7 +72,25 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#ghanaLanguageHub a[href*='biblesociety-ghana.org']").count())) throw new Error("Bible Society of Ghana translation source link is missing.");
     if (!(await page.locator("#ghanaLanguageHub a[href*='arc.dbs.org']").count())) throw new Error("Digital Bible Society Ghana catalogue link is missing.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
-    await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    try {
+      await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    } catch (error) {
+      const readerDiagnostic = await page.evaluate(() => ({
+        status: document.querySelector("#readerStatus")?.textContent,
+        translation: document.querySelector("#bibleTranslation")?.value,
+        book: document.querySelector("#bibleBook")?.value,
+        chapter: document.querySelector("#bibleChapter")?.value,
+        verseMarkup: document.querySelector("#verseList")?.innerText?.slice(0, 500)
+      }));
+      throw new Error("Chapter load diagnostic: " + JSON.stringify({readerDiagnostic,browserErrors:errors}) + "; " + error.message);
+    }
+    const founder = await page.evaluate(() => ({
+      visible: !!document.querySelector("#founderProfile"),
+      name: document.querySelector("#founderProfile h2")?.textContent,
+      email: document.querySelector('#founderProfile a[href^="mailto:"]')?.getAttribute("href"),
+      address: document.querySelector("#founderProfile address")?.textContent
+    }));
+    if (!founder.visible || founder.name !== "Prince Charles Tetteh" || founder.email !== "mailto:Prynceonline@gmail.com" || !founder.address?.includes("Gbawe Topbass")) throw new Error("Founder profile or address is missing: " + JSON.stringify(founder));
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 30000 });
