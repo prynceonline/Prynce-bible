@@ -28,6 +28,11 @@
     {id:"eng_kjv",name:"King James Version",englishName:"King James Version",shortName:"KJV",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseUrl:"https://ebible.org/Scriptures/details.php?id=eng-kjv",licenseNotice:"Public domain · King James Version."},
     {id:"BSB",name:"Berean Standard Bible",englishName:"Berean Standard Bible",shortName:"BSB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · Berean Standard Bible."},
     {id:"ENGWEBP",name:"World English Bible",englishName:"World English Bible",shortName:"WEB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · World English Bible."},
+    {id:"twi_asa",name:"Biblica® Wɔnhia ɛho kwamma nwoma Asante Twi Nkwa Asɛm",englishName:"Asante Twi Bible",shortName:"ASA",language:"twi",languageName:"Akan",languageEnglishName:"Akan",availableFormats:["json"],numberOfBooks:66,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://ebible.org/Scriptures/details.php?id=twiasante"},
+    {id:"twi_aka",name:"Biblica® Wonhia ɛho kwamma nhoma Akuapem Twi Nkwa Asɛm",englishName:"Akuapem Twi Bible",shortName:"AKA",language:"twi",languageName:"Akan",languageEnglishName:"Akan",availableFormats:["json"],numberOfBooks:66,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://ebible.org/Scriptures/details.php?id=twi"},
+    {id:"ewe_bib",name:"Biblica® Se aɖeke mebla Biblia zazã o Agbenya La™",englishName:"Éwé Bible",shortName:"BIB",language:"ewe",languageName:"Eʋegbe",languageEnglishName:"Ewe",availableFormats:["json"],numberOfBooks:66,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://ebible.org/Scriptures/details.php?id=ewe"},
+    {id:"ada_bib",name:"Open Dangme Living New Testament & Psalms",englishName:"Open Dangme Living New Testament & Psalms",shortName:"ODL",language:"ada",languageName:"Adangme",languageEnglishName:"Adangme",availableFormats:["json"],numberOfBooks:28,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
+    {id:"nzi_bib",name:"Open Nzema Word of Life",englishName:"Open Nzema Word of Life",shortName:"NWL",language:"nzi",languageName:"Nzima",languageEnglishName:"Nzima",availableFormats:["json"],numberOfBooks:5,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
   ];
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
@@ -82,8 +87,14 @@
       const open=document.createElement("button");open.type="button";open.className="verse-open";open.textContent="Open passage";open.setAttribute("aria-label","Open "+reference);open.addEventListener("click",()=>searchReference(reference));buttons.append(open,save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
     });
     const translation=data.translation||selectedTranslation();
-    const notice=translation?.licenseNotice||translation?.licenseNotes||"Edition licence applies to this text.";
-    el.readerAttribution.textContent=(translation?.name||translationId)+" · "+count+" verses · "+notice;
+    const notice=translation?.licenseNotice||translation?.licenseNotes||(translation?.license?.attribution==="required"?"Attribution required · publisher reuse terms apply.":"Edition licence applies to this text.");
+    el.readerAttribution.replaceChildren(document.createTextNode((translation?.englishName||translation?.name||translationId)+" · "+count+" verses · "+notice+" "));
+    if(translation?.licenseUrl){
+      const licenceLink=document.createElement("a");
+      licenceLink.href=translation.licenseUrl;licenceLink.target="_blank";licenceLink.rel="noopener noreferrer";
+      licenceLink.textContent="View licence and attribution";
+      el.readerAttribution.append(licenceLink);
+    }
     setStatus((data.book?.commonName||data.book?.name||state.book)+" "+state.chapterNumber+" · "+count+" verses · "+(navigator.onLine?"Online":"Offline copy"));
     setupAudio(data);
     if(el.saveOffline)el.saveOffline.textContent="↓ Save chapter offline";
@@ -253,7 +264,9 @@
       ga:()=>code==="gaa"||/ga bible|ga-dangme|ga-adangbe/.test(name),
       fante:()=>code==="fat"||/fante/.test(name),
       ewe:()=>code==="ewe"||/ewe/.test(name),
-      dangme:()=>code==="ada"||/dangme|dangme-ada/.test(name)
+      dangme:()=>code==="ada"||t.id==="ada_bib"||/dangme|adangme/.test(name),
+      nzema:()=>code==="nzi"||t.id==="nzi_bib"||/nzema|nzima/.test(name),
+      ghana:()=>["twi","ewe","ada","nzi"].includes(code)||["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"].includes(t.id)
     };
     return filter==="all"||!!map[filter]?.();
   }
@@ -292,7 +305,14 @@
     const requestedId=preferredId||storedId||"eng_kjv";
     const chosen=state.visibleTranslations.find(t=>t.id===requestedId)||state.visibleTranslations.find(t=>t.id==="eng_kjv")||state.visibleTranslations.find(t=>t.id==="twi_asa")||state.visibleTranslations.find(t=>t.id==="twi_aka")||state.visibleTranslations.find(t=>t.id==="ENGWEBP")||state.visibleTranslations[0];
     if(chosen)el.bibleTranslation.value=chosen.id;
-    else setStatus(state.lowDataMode?"Low-data mode shows a compact English Bible list. Turn it off to browse other verified free languages.":"No edition for this language is currently in the verified open catalogue.");
+    else {
+      const option=document.createElement("option");
+      option.value="";
+      option.textContent="No verified edition available for this language yet";
+      el.bibleTranslation.append(option);
+      const unavailable=filter==="ga"?"Ga":filter==="fante"?"Fante":filter;
+      setStatus((filter==="ga"||filter==="fante")?"No verified "+unavailable+" Bible text is currently present in the connected translation catalogue. No other language will be substituted.":"No edition for this language is currently in the verified open catalogue.");
+    }
   }
   async function loadTranslations() {
     setStatus("Loading Bible translations and Ghanaian languages…");
@@ -304,7 +324,7 @@
       if(!state.visibleTranslations.length)renderTranslationChoices("ENGWEBP");
       await loadBooks();
       const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme/.test((t.englishName||"")+" "+(t.name||"")));
-      setStatus(state.lowDataMode?state.translations.length+" compact public-domain English Bibles ready · low-data mode avoids downloading the full language catalogue. Turn off Low-data mode to browse all verified open editions.":state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified open reuse terms. No subscription or account required.");
+      setStatus(state.lowDataMode?state.translations.length+" compact low-data Bible editions ready, including "+ghana.length+" Ghanaian-language editions. Ga and Fante are not yet in this connected catalogue.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified reuse terms. No subscription or account required.");
     }catch(error){
       const saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));
       if(!saved.length)throw error;
