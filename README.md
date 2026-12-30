@@ -10,14 +10,14 @@ https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/
 
 ## What it includes
 
-- **Bible reader:** translation, book, chapter and verse navigation, verse search, comparison, bookmarks and reading progress.
+- **Bible reader:** translation, book, chapter and verse navigation, verse search, comparison, bookmarks and reading progress.\n- **Ghana language centre:** eleven major Ghanaian Bible-language cards, in-app editions where reuse terms allow, publisher links, and a wider Ghana Scripture catalogue for additional languages and Scripture portions.
 - **Free Bible editions:** the reader enables only editions with explicit public-domain status or licence terms allowing commercial use and derivatives. Each translation's own notice is displayed with the text.
 - **Low-data mode:** a compact list of public-domain English editions is loaded instead of the full translation catalogue. Turn it off to browse the wider verified open catalogue.
 - **Offline reading:** save individual chapters to IndexedDB. The project-owned service worker caches the app shell and individual Bible JSON responses. A complete translation download is optional and should preferably be done on Wi-Fi.
 - **Audio player:** uses available chapter narration or a speech voice already installed on the device. Continuous reading can advance to the next chapter when narration ends; browser autoplay restrictions may require the first tap.
 - **Inspiration:** official BibleProject video embeds paired with tappable Scripture references. PRYNCE does not re-upload those videos.
 - **Private study:** SOAP notes, journal, sermon notes, prayer list, bookmarks and progress are stored locally on the device.
-- **Mobile app:** Capacitor-based Android build with an installable debug APK workflow.
+- **Mobile app:** Capacitor-based Android build with an installable debug APK workflow. The Ghana language centre is included in the Android bundle and offline app shell.
 
 ## Bible text source and licensing
 

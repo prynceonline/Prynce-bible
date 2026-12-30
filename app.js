@@ -34,18 +34,46 @@
     {id:"ada_bib",name:"Open Dangme Living New Testament & Psalms",englishName:"Open Dangme Living New Testament & Psalms",shortName:"ODL",language:"ada",languageName:"Adangme",languageEnglishName:"Adangme",availableFormats:["json"],numberOfBooks:28,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
     {id:"nzi_bib",name:"Open Nzema Word of Life",englishName:"Open Nzema Word of Life",shortName:"NWL",language:"nzi",languageName:"Nzima",languageEnglishName:"Nzima",availableFormats:["json"],numberOfBooks:5,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
   ];
+  const GHANA_CATALOGUE_URL="https://arc.dbs.org/data/countries/GH/";
   const GHANA_EXTERNAL_LINKS={
-    ga:{name:"Ga",url:"https://www.bible.com/languages/gaa"},
-    fante:{name:"Fante / Mfantse",url:"https://www.bible.com/languages/fat"},
-    dagbani:{name:"Dagbani",url:"https://www.bible.com/languages/dag"},
-    dagaare:{name:"Dagaare",url:"https://www.bible.com/languages/dga"},
-    esahie:{name:"Esahie",url:"https://www.bible.com/versions/2710"},
-    komba:{name:"Komba",url:"https://www.bible.com/languages/kpf"},
-    konkomba:{name:"Konkomba",url:"https://www.bible.com/languages/xon"},
-    farefare:{name:"Farefare / Gurene",url:"https://www.bible.com/languages/gur"},
-    kusaal:{name:"Kusaal",url:"https://www.bible.com/languages/kus"},
-    gonja:{name:"Gonja",url:"https://www.bible.com/languages/gjn"},
-    mampruli:{name:"Mampruli",url:"https://www.bible.com/languages/maw"}
+    ga:{name:"Ga",url:"https://www.bible.com/languages/gaa",reader:true},
+    fante:{name:"Fante / Mfantse",url:"https://www.bible.com/languages/fat",reader:true},
+    dagbani:{name:"Dagbani",url:"https://www.bible.com/languages/dag",reader:true},
+    dagaare:{name:"Dagaare",url:"https://www.bible.com/languages/dga",reader:true},
+    esahie:{name:"Esahie",url:"https://www.bible.com/versions/2710",reader:true},
+    komba:{name:"Komba",url:"https://www.bible.com/languages/kpf",reader:true},
+    konkomba:{name:"Konkomba",url:"https://www.bible.com/languages/xon",reader:true},
+    farefare:{name:"Farefare / Gurene",url:"https://www.bible.com/languages/gur",reader:true},
+    kusaal:{name:"Kusaal",url:"https://www.bible.com/languages/kus",reader:true},
+    gonja:{name:"Gonja",url:"https://www.bible.com/languages/gjn",reader:true},
+    mampruli:{name:"Mampruli",url:"https://www.bible.com/languages/maw",reader:true},
+    bono:{name:"Bono Twi",url:GHANA_CATALOGUE_URL},
+    gurune:{name:"Gurune",url:GHANA_CATALOGUE_URL},
+    awutu:{name:"Awutu",url:GHANA_CATALOGUE_URL},
+    effutu:{name:"Effutu Senya",url:GHANA_CATALOGUE_URL},
+    wassa:{name:"Wassa",url:GHANA_CATALOGUE_URL},
+    avatime:{name:"Avatime",url:GHANA_CATALOGUE_URL},
+    kasem:{name:"Kasem",url:GHANA_CATALOGUE_URL},
+    bimoba:{name:"Bimoba",url:GHANA_CATALOGUE_URL},
+    chumburung:{name:"Chumburung",url:GHANA_CATALOGUE_URL},
+    wali:{name:"Wali",url:GHANA_CATALOGUE_URL},
+    sisaali:{name:"Sisaali",url:GHANA_CATALOGUE_URL},
+    buli:{name:"Buli",url:GHANA_CATALOGUE_URL},
+    nafaanra:{name:"Nafaanra",url:GHANA_CATALOGUE_URL},
+    vagala:{name:"Vagala",url:GHANA_CATALOGUE_URL},
+    deg:{name:"Deg",url:GHANA_CATALOGUE_URL},
+    nawuri:{name:"Nawuri",url:GHANA_CATALOGUE_URL},
+    nkonya:{name:"Nkonya",url:GHANA_CATALOGUE_URL},
+    ahanta:{name:"Ahanta",url:GHANA_CATALOGUE_URL},
+    logba:{name:"Logba",url:GHANA_CATALOGUE_URL},
+    tuwuli:{name:"Tuwuli",url:GHANA_CATALOGUE_URL},
+    siwu:{name:"Siwu",url:GHANA_CATALOGUE_URL},
+    sekpele:{name:"Sekpele",url:GHANA_CATALOGUE_URL},
+    tafi:{name:"Tafi",url:GHANA_CATALOGUE_URL},
+    selee:{name:"Sɛlɛɛ",url:GHANA_CATALOGUE_URL},
+    jwira:{name:"Jwira-Pepesa",url:GHANA_CATALOGUE_URL},
+    sign:{name:"Ghanaian Sign Language",url:GHANA_CATALOGUE_URL},
+    ghana:{name:"Ghanaian languages",url:GHANA_CATALOGUE_URL}
   };
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
@@ -289,11 +317,46 @@
       asante:()=>t.id==="twi_asa"||/asante twi/.test(name),
       akuapem:()=>t.id==="twi_aka"||/akuapem/.test(name),
       ga:()=>code==="gaa"||/ga bible|ga-dangme|ga-adangbe/.test(name),
-      fante:()=>code==="fat"||/fante/.test(name),
-      ewe:()=>code==="ewe"||/ewe/.test(name),
+      fante:()=>code==="fat"||/fante|mfantse/.test(name),
+      ewe:()=>code==="ewe"||/ewe|eʋe/.test(name),
       dangme:()=>code==="ada"||t.id==="ada_bib"||/dangme|adangme/.test(name),
       nzema:()=>code==="nzi"||t.id==="nzi_bib"||/nzema|nzima/.test(name),
-      ghana:()=>["twi","ewe","ada","nzi"].includes(code)||["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"].includes(t.id)
+      dagbani:()=>code==="dag"||/dagbani/.test(name),
+      dagaare:()=>code==="dga"||/dagaare|dagaaba/.test(name),
+      esahie:()=>/esahie|eshahie|sefw/.test(name),
+      komba:()=>code==="kpf"||/komba/.test(name),
+      konkomba:()=>code==="xon"||/konkomba/.test(name),
+      farefare:()=>code==="gur"||/farefare|gurene|gurune/.test(name),
+      kusaal:()=>code==="kus"||/kusaal/.test(name),
+      gonja:()=>code==="gjn"||/gonja/.test(name),
+      mampruli:()=>code==="maw"||/mampruli/.test(name),
+      bono:()=>/bono/.test(name),
+      gurune:()=>/gurune|gurune/.test(name),
+      awutu:()=>/awutu/.test(name),
+      effutu:()=>/effutu|senya/.test(name),
+      wassa:()=>/wassa/.test(name),
+      avatime:()=>code==="avn"||/avatime/.test(name),
+      kasem:()=>code==="xsm"||/kasem/.test(name),
+      bimoba:()=>code==="bim"||/bimoba/.test(name),
+      chumburung:()=>code==="ncu"||/chumburung/.test(name),
+      wali:()=>code==="wlx"||/wali/.test(name),
+      sisaali:()=>code==="sil"||/sisaali|sissala/.test(name),
+      buli:()=>code==="bwu"||/buli/.test(name),
+      nafaanra:()=>code==="nfr"||/nafaanra/.test(name),
+      vagala:()=>code==="vag"||/vagala/.test(name),
+      deg:()=>code==="mzw"||/deg/.test(name),
+      nawuri:()=>code==="naw"||/nawuri/.test(name),
+      nkonya:()=>code==="nko"||/nkonya/.test(name),
+      ahanta:()=>code==="aha"||/ahanta/.test(name),
+      logba:()=>code==="lgq"||/logba/.test(name),
+      tuwuli:()=>code==="bov"||/tuwuli/.test(name),
+      siwu:()=>code==="akp"||/siwu/.test(name),
+      sekpele:()=>code==="lip"||/sekpele/.test(name),
+      tafi:()=>code==="tcd"||/tafi/.test(name),
+      selee:()=>code==="snw"||/sɛlɛɛ|selee/.test(name),
+      jwira:()=>code==="jwi"||/jwira pepesa/.test(name),
+      sign:()=>code==="gse"||/ghanaian sign/.test(name),
+      ghana:()=>["twi","ewe","ada","nzi","gaa","fat","dag","dga","kpf","xon","gur","kus","gjn","maw","avn","xsm","bim","ncu","wlx","sil","bwu","nfr","vag","mzw","naw","nko","aha","lgq","bov","akp","lip","tcd","snw","gse"].includes(code)||/asante twi|akuapem|mfantse|fante|ga bible|dagbani|dagaare|ewe|dangme|adangme|nzema|nzima|esahie|komba|konkomba|farefare|gurune|kusaal|gonja|mampruli|bono|awutu|effutu|wassa|avatime|kasem|bimoba|chumburung|wali|sisaali|buli|nafaanra|vagala|nawuri|nkonya|ahanta|logba|tuwuli|siwu|sekpele|sɛlɛɛ/.test(name)
     };
     return filter==="all"||!!map[filter]?.();
   }
@@ -335,7 +398,13 @@
     const externalLink=$("ghanaExternalLink");
     if(externalLink){
       externalLink.hidden=!external;
-      if(external){externalLink.href=external.url;externalLink.textContent="Open the official free "+external.name+" Bible reader";externalLink.setAttribute("aria-label","Open official "+external.name+" Bible reader in a new tab");}
+      if(external){
+        externalLink.href=external.url;
+        externalLink.textContent=external.reader?"Open "+external.name+" Bible resource":"Browse Ghana Scripture catalogue for "+external.name;
+        externalLink.setAttribute("aria-label",(external.reader?"Open":"Browse")+" "+external.name+" Bible resource in a new tab");
+        externalLink.target="_blank";
+        externalLink.rel="noopener noreferrer";
+      }
     }
     if(chosen)el.bibleTranslation.value=chosen.id;
     else {
@@ -357,7 +426,7 @@
       if(!state.visibleTranslations.length)renderTranslationChoices("ENGWEBP");
       await loadBooks();
       const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada","nzi"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme|adangme|nzema|nzima/.test((t.englishName||"")+" "+(t.name||"")));
-      setStatus(state.lowDataMode?state.translations.length+" compact low-data Bible editions ready, including "+ghana.length+" Ghanaian-language editions. Ga and Fante are not yet in this connected catalogue.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified reuse terms. No subscription or account required.");
+      setStatus(state.lowDataMode?state.translations.length+" compact low-data Bible editions ready, including "+ghana.length+" Ghanaian-language editions. Use the Ghana language centre for publisher readers and wider Scripture resources.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified reuse terms. Use the language centre for other publisher editions and catalogue links.");
     }catch(error){
       const saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));
       if(!saved.length)throw error;

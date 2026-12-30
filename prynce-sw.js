@@ -20,6 +20,8 @@ const SHELL = [
   "./inspiration.js",
   "./easy-mode.js",
   "./home-experience.js",
+  "./ghana-language-hub.js",
+  "./ghana-language-hub.css",
   "./manifest.json",
   "./assets/prynce-bible.svg"
 ];
