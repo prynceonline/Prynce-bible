@@ -64,10 +64,24 @@ const { chromium } = require("playwright");
         return document.querySelector("#bibleLanguage")?.value === value && ids.every(id => actual.includes(id));
       }, { value: filter, ids: expected }, { timeout: 15000 });
     }
-    for (const [filter, label] of [["ga","Ga"],["fante","Fante"]]) {
+    for (const [filter, label, href] of [
+      ["ga","Ga","https://www.bible.com/languages/gaa"],
+      ["fante","Fante / Mfantse","https://www.bible.com/languages/fat"],
+      ["dagbani","Dagbani","https://www.bible.com/languages/dag"],
+      ["dagaare","Dagaare","https://www.bible.com/languages/dga"],
+      ["esahie","Esahie","https://www.bible.com/versions/2710"],
+      ["komba","Komba","https://www.bible.com/languages/kpf"],
+      ["konkomba","Konkomba","https://www.bible.com/languages/xon"],
+      ["farefare","Farefare / Gurene","https://www.bible.com/languages/gur"],
+      ["kusaal","Kusaal","https://www.bible.com/languages/kus"],
+      ["gonja","Gonja","https://www.bible.com/languages/gjn"],
+      ["mampruli","Mampruli","https://www.bible.com/languages/maw"]
+    ]) {
       await page.locator("#bibleLanguage").selectOption(filter);
       await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 1 && document.querySelector("#bibleTranslation")?.value === "", { timeout: 15000 });
-      await page.waitForFunction(value => document.querySelector("#readerStatus")?.textContent.includes("No verified " + value + " Bible text"), label, { timeout: 15000 });
+      const link = page.locator("#ghanaExternalLink");
+      await page.waitForFunction(() => { const a=document.querySelector("#ghanaExternalLink"); return a && !a.hidden && a.href; }, { timeout: 15000 });
+      if (await link.getAttribute("href") !== href) throw new Error("Wrong official Bible link for " + label);
     }
     await page.locator("#bibleLanguage").selectOption("all");
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 15000 });
