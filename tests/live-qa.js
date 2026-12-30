@@ -253,7 +253,17 @@ const { chromium } = require("playwright");
     offline = true;
     await page.context().setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    try {
+      await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    } catch (error) {
+      const offlineDiagnostic = await page.evaluate(async () => {
+        const status = document.querySelector("#readerStatus")?.textContent;
+        const db = await new Promise((resolve, reject) => { const req = indexedDB.open("prynce-bible-library", 2); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+        const saved = await new Promise((resolve, reject) => { const req = db.transaction("chapters").objectStore("chapters").get("prynce-chapter:eng_kjv:GEN:1"); req.onsuccess = () => resolve(!!req.result?.data); req.onerror = () => reject(req.error); });
+        return { online: navigator.onLine, status, savedGenesis1: saved, verseText: document.querySelector("#verseList")?.innerText?.slice(0, 250) };
+      });
+      throw new Error("Offline Genesis reopen diagnostic: " + JSON.stringify(offlineDiagnostic) + "; " + error.message);
+    }
     const offlineVerses = await page.locator("#verseList .verse-item").count();
     if (await page.locator("#digitalReaderProgress").count() !== 1) throw new Error("Digital reading progress bar is missing.");
     if (await page.locator(".digital-listen-dock").count() !== 1) throw new Error("Digital listening dock is missing.");
