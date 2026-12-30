@@ -428,16 +428,20 @@
       const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada","nzi"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme|adangme|nzema|nzima/.test((t.englishName||"")+" "+(t.name||"")));
       setStatus(state.lowDataMode?state.translations.length+" compact low-data Bible editions ready, including "+ghana.length+" Ghanaian-language editions. Use the Ghana language centre for publisher readers and wider Scripture resources.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified reuse terms. Use the language centre for other publisher editions and catalogue links.");
     }catch(error){
-      const saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));
-      if(!saved.length)throw error;
-      state.translations=saved.map(item=>item.translation||{id:item.id,name:item.id,englishName:item.id,shortName:item.id,availableFormats:["json"]});
-      const optionLabel=t=>(t.englishName||t.name)+" · Saved offline";
-      addOptions(el.bibleTranslation,state.translations,t=>t.id,optionLabel);
-      addOptions(el.compareTranslation,state.translations,t=>t.id,optionLabel);
-      const preferred=saved.find(item=>item.id===(localStorage.getItem("prynce-bible-translation")||"eng_kjv"))||saved.find(item=>item.id==="eng_kjv")||saved[0];
-      el.bibleTranslation.value=preferred.id;
-      await loadBooks();
-      setStatus(saved.length+" complete Bible edition(s) available offline on this device.");
+      let saved=[];
+      try{saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));}catch{}
+      // Always recover with the small, rights-checked catalogue. A failed
+      // worldwide catalogue request must never leave the Bible selector blank.
+      const fallback=[...LOW_DATA_TRANSLATIONS];
+      for(const item of saved){
+        const translation=item.translation||{id:item.id,name:item.id,englishName:item.id,shortName:item.id,availableFormats:["json"]};
+        if(!fallback.some(entry=>entry.id===translation.id))fallback.push(translation);
+      }
+      state.translations=fallback;
+      renderTranslationChoices(localStorage.getItem("prynce-bible-translation")||"eng_kjv");
+      renderFeaturedTranslations();
+      try{await loadBooks();}catch(bookError){setStatus("Bible editions are ready. Chapter catalogue is temporarily unavailable; check your connection or open a saved chapter. "+bookError.message);return;}
+      setStatus("Compact free Bible catalogue ready · "+fallback.length+" editions. The worldwide catalogue can be retried when your connection is stable. "+(error?.message||""));
     }
   }
   async function searchReference(reference) {
@@ -580,7 +584,7 @@
       else if(el.playerStatus)el.playerStatus.textContent=payload;
     }catch(error){if(error?.name!=="AbortError"&&el.playerStatus)el.playerStatus.textContent="Sharing is not available on this device.";}
   });
-  loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
+  // Paint a usable Bible selector immediately, before any network or IndexedDB work.\n  state.translations=LOW_DATA_TRANSLATIONS;\n  renderTranslationChoices("eng_kjv");\n  renderFeaturedTranslations();\n  loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
   let installPrompt=null;
   const installButton=$("installApp");
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false;});
