@@ -388,7 +388,7 @@
   el.menuToggle?.addEventListener("click",()=>{const open=el.mainNav.classList.toggle("open");el.menuToggle.setAttribute("aria-expanded",String(open));});
   el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
   if(el.year)el.year.textContent=new Date().getFullYear();
-  if(el.lowDataMode){el.lowDataMode.checked=state.lowDataMode;el.lowDataMode.addEventListener("change",()=>{state.lowDataMode=el.lowDataMode.checked;localStorage.setItem("prynce-low-data-mode",String(state.lowDataMode));loadTranslations().catch(error=>setStatus("Could not load Bible editions: "+error.message));});}
+  if(el.lowDataMode){el.lowDataMode.checked=state.lowDataMode;el.lowDataMode.addEventListener("change",()=>{state.lowDataMode=el.lowDataMode.checked;localStorage.setItem("prynce-low-data-mode",String(state.lowDataMode));window.location.reload();});}
   el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}});
   el.bibleTranslation?.addEventListener("change",()=>{state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});});
   el.bibleBook?.addEventListener("change",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);const chapters=Array.from({length:book?.numberOfChapters||1},(_,i)=>i+1);addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));loadChapterWithAudio().catch(e=>setStatus(e.message));});
