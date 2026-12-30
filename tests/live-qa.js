@@ -39,6 +39,13 @@ const { chromium } = require("playwright");
     await page.locator("#playbackSpeed").selectOption("1");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Expected three simple, child-friendly start actions.");
     if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
+    await page.waitForSelector("#ghanaLanguageHub .ghana-language-card", { timeout: 15000 });
+    if (await page.locator("#ghanaLanguageHub .ghana-language-card").count() !== 11) throw new Error("The Ghana Bible language centre must show all eleven major language cards.");
+    for (const language of ["ga","fante","ewe","dagbani","dagaare","esahie","komba","bono","gurune","gonja","kusaal","mampruli","sign"]) {
+      if (!(await page.locator("#bibleLanguage option[value='" + language + "']").count())) throw new Error("Missing Ghanaian language selector option: " + language);
+    }
+    if (!(await page.locator("#ghanaLanguageHub a[href*='biblesociety-ghana.org']").count())) throw new Error("Bible Society of Ghana translation source link is missing.");
+    if (!(await page.locator("#ghanaLanguageHub a[href*='arc.dbs.org']").count())) throw new Error("Digital Bible Society Ghana catalogue link is missing.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
     await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
     const lowData = page.locator("#lowDataMode");
