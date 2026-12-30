@@ -1,0 +1,32 @@
+name: PRYNCE BIBLE live browser QA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'styles.css'
+      - '*.js'
+      - 'tests/**'
+      - '.github/workflows/qa-live.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test live Wix reader, Scripture links and offline cache
+        env:
+          BASE_URL: https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/
+        run: node tests/live-qa.js
