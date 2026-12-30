@@ -1,0 +1,41 @@
+/* PRYNCE BIBLE — child-simple, universal homepage experience. */
+.home-mode-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0 8px;padding:14px 16px;border:1px solid #e7dcef;border-radius:16px;background:#fff}
+.home-mode-tools p{margin:0;color:#5b4c69;font-size:13px;line-height:1.5}
+.home-mode-tools button{min-height:48px;padding:11px 17px;border:0;border-radius:13px;background:#573484;color:#fff;font-weight:800;font-size:13px;box-shadow:0 5px 16px #57348425}
+.home-mode-tools button:focus-visible,.easy-start-card:focus-visible{outline:3px solid #d2a84a;outline-offset:3px}
+.easy-start{position:relative;overflow:hidden;padding:clamp(22px,4vw,42px) clamp(16px,6vw,72px);background:linear-gradient(135deg,#f7f2fc 0%,#fff 56%,#f9f5ed 100%);border-block:1px solid #eee6f4}
+.easy-start-inner{max-width:1180px;margin:0 auto}
+.easy-start-heading h2{color:#34204d;font-size:clamp(25px,3.2vw,36px);letter-spacing:-.035em}
+.easy-start-heading p{color:#6d6178;font-size:14px}
+.easy-start-grid{gap:14px}
+.easy-start-card{min-height:126px;padding:18px 20px;border:1px solid #e6dcef;border-radius:18px;background:#fff;box-shadow:0 8px 24px #36224c0a;text-align:left;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.easy-start-card:hover{transform:translateY(-3px);border-color:#c9b4dd;box-shadow:0 13px 28px #36224c14}
+.easy-start-card strong{display:block;color:#35204d;font-size:17px;line-height:1.3}
+.easy-start-card small{display:block;margin-top:5px;color:#6e6377;font-size:13px;line-height:1.45}
+.easy-start-card .easy-icon{width:62px;height:62px;flex-basis:62px;border-radius:17px;background:#f1e9f8;font-size:30px}
+.easy-start-hint{color:#685a72;font-size:12px}
+.easy-player-launch{max-width:1180px;margin:18px auto;padding:18px 20px;border:1px solid #e6dcef;border-radius:18px;background:#fff;box-shadow:0 8px 24px #36224c0a}
+.easy-player-launch p{font-size:14px;line-height:1.55;color:#5b4c69}
+.easy-player-launch button{min-height:54px;border-radius:14px;background:#573484;font-size:14px;padding:12px 22px}
+body.prynce-simple-mode #discover,
+body.prynce-simple-mode #growthDashboard,
+body.prynce-simple-mode #featuredTranslations,
+body.prynce-simple-mode #studyWorkspace,
+body.prynce-simple-mode #study,
+body.prynce-simple-mode .brand-story{display:none!important}
+body.prynce-simple-mode .quick-clean a[href="#studyWorkspace"]{display:none}
+body.prynce-simple-mode .topbar nav a:not([href="#read"]):not([href="#listen"]):not([href="#inspiration"]){display:none}
+body.prynce-simple-mode .quick-clean{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){
+ .home-mode-tools{align-items:stretch}
+ .home-mode-tools button{width:100%}
+ .easy-start-card{min-height:108px;padding:15px}
+ .easy-start-card .easy-icon{width:54px;height:54px;flex-basis:54px;font-size:27px}
+ .easy-start-card strong{font-size:16px}
+ .easy-start-card small{font-size:12px}
+ body.prynce-simple-mode .quick-clean{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){body.prynce-simple-mode .quick-clean{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+ .easy-start-card,.easy-player-launch,.home-mode-tools button{transition:none!important;transform:none!important}
+}
