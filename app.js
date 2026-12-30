@@ -10,6 +10,7 @@
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("translations"))request.result.createObjectStore("translations",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
   async function dbPut(value){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations","readwrite").objectStore("translations").put(value);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error);});}
+  async function dbGetAll(){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
   const BOOK_NAMES = {GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth","1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Kings","2KI":"2 Kings","1CH":"1 Chronicles","2CH":"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Solomon",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans","1CO":"1 Corinthians","2CO":"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians","1TH":"1 Thessalonians","2TH":"2 Thessalonians","1TI":"1 Timothy","2TI":"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James","1PE":"1 Peter","2PE":"2 Peter","1JN":"1 John","2JN":"2 John","3JN":"3 John",JUD:"Jude",REV:"Revelation"};
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
@@ -89,8 +90,14 @@
     state.fullBible=null;
     try{state.fullBible=await dbGet(state.translation);}catch{}
     setStatus("Loading books for "+state.translation+"…");
-    const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/books.json");
-    state.books=data.books||[];
+    let bookList;
+    if(state.fullBible?.books?.length){
+      bookList=state.fullBible.books;
+    }else{
+      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/books.json");
+      bookList=data.books||[];
+    }
+    state.books=bookList;
     addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name);
     const activeBook=state.books.find(b=>b.id===el.bibleBook.value);
     const chapters=Array.from({length:activeBook?.numberOfChapters||1},(_,i)=>i+1);
@@ -99,15 +106,27 @@
   }
   async function loadTranslations() {
     setStatus("Loading the worldwide translation catalogue…");
-    const data=await getJSON(API+"/available_translations.json");
-    state.translations=(data.translations||[]).filter(t=>t.availableFormats?.includes("json")).sort((a,b)=>(a.languageEnglishName||a.language||"").localeCompare(b.languageEnglishName||b.language||"")||a.englishName.localeCompare(b.englishName));
-    const optionLabel=t=>(t.englishName||t.name)+" · "+(t.languageEnglishName||t.language||"")+" · "+t.shortName;
-    addOptions(el.bibleTranslation,state.translations,t=>t.id,optionLabel);
-    addOptions(el.compareTranslation,state.translations,t=>t.id,optionLabel);
-    const preferred=state.translations.find(t=>t.id==="engwebp")||state.translations.find(t=>t.id==="BSB")||state.translations.find(t=>t.id==="KJV")||state.translations[0];
-    if(preferred)el.bibleTranslation.value=preferred.id;
-    await loadBooks();
-    setStatus(state.translations.length+" Bible editions and languages available in the connected catalogue. Each edition carries its own licence.");
+    try{
+      const data=await getJSON(API+"/available_translations.json");
+      state.translations=(data.translations||[]).filter(t=>t.availableFormats?.includes("json")).sort((a,b)=>(a.languageEnglishName||a.language||"").localeCompare(b.languageEnglishName||b.language||"")||a.englishName.localeCompare(b.englishName));
+      const optionLabel=t=>(t.englishName||t.name)+" · "+(t.languageEnglishName||t.language||"")+" · "+t.shortName;
+      addOptions(el.bibleTranslation,state.translations,t=>t.id,optionLabel);
+      addOptions(el.compareTranslation,state.translations,t=>t.id,optionLabel);
+      const preferred=state.translations.find(t=>t.id==="engwebw")||state.translations.find(t=>t.id==="engwebp")||state.translations.find(t=>t.id==="BSB")||state.translations.find(t=>t.id==="KJV")||state.translations[0];
+      if(preferred)el.bibleTranslation.value=preferred.id;
+      await loadBooks();
+      setStatus(state.translations.length+" Bible editions and languages available in the connected catalogue. Each edition carries its own licence.");
+    }catch(error){
+      const saved=await dbGetAll();
+      if(!saved.length)throw error;
+      state.translations=saved.map(item=>item.translation||{id:item.id,name:item.id,englishName:item.id,shortName:item.id,availableFormats:["json"]});
+      const optionLabel=t=>(t.englishName||t.name)+" · Saved offline";
+      addOptions(el.bibleTranslation,state.translations,t=>t.id,optionLabel);
+      addOptions(el.compareTranslation,state.translations,t=>t.id,optionLabel);
+      el.bibleTranslation.value=saved[0].id;
+      await loadBooks();
+      setStatus(saved.length+" complete Bible edition(s) available offline on this device.");
+    }
   }
   async function searchReference(reference) {
     const match=reference.trim().match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
@@ -161,11 +180,12 @@
       const data=await getJSON(API+"/"+encodeURIComponent(other)+"/"+encodeURIComponent(state.book)+"/"+state.chapterNumber+".simple.json");
       const left=state.chapter?.chapter?.content?.filter(v=>v.type==="verse")||[];
       const right=data.chapter?.content?.filter(v=>v.type==="verse")||[];
-      const rightMap=new Map(right.map(v=>[v.number,v.text]));
+      const toVerseText=v=>v.text??(v.content||[]).map(part=>typeof part==="string"?part:(part?.text||part?.heading||"")).join("");
+      const rightMap=new Map(right.map(v=>[v.number,toVerseText(v)]));
       el.verseList.replaceChildren();
       left.forEach(v=>{
         const row=document.createElement("div");row.className="compare-row";
-        [[state.translation,v.text],[other,rightMap.get(v.number)||"Verse unavailable in this edition."]].forEach(([name,verseText])=>{
+        [[state.translation,toVerseText(v)],[other,rightMap.get(v.number)||"Verse unavailable in this edition."]].forEach(([name,verseText])=>{
           const cell=document.createElement("div");cell.className="compare-cell";const label=document.createElement("small");label.textContent=name+" · "+v.number;const p=document.createElement("p");p.textContent=verseText;cell.append(label,p);row.appendChild(cell);
         });el.verseList.appendChild(row);
       });
