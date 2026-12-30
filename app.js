@@ -586,7 +586,11 @@
       else if(el.playerStatus)el.playerStatus.textContent=payload;
     }catch(error){if(error?.name!=="AbortError"&&el.playerStatus)el.playerStatus.textContent="Sharing is not available on this device.";}
   });
-  // Paint a usable Bible selector immediately, before any network or IndexedDB work.\n  state.translations=LOW_DATA_TRANSLATIONS;\n  renderTranslationChoices("eng_kjv");\n  renderFeaturedTranslations();\n  loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
+  // Paint a usable Bible selector immediately, before any network or IndexedDB work.
+  state.translations=LOW_DATA_TRANSLATIONS;
+  renderTranslationChoices("eng_kjv");
+  renderFeaturedTranslations();
+  loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
   let installPrompt=null;
   const installButton=$("installApp");
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false;});
