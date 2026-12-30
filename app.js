@@ -83,6 +83,8 @@
   }
   async function loadBooks() {
     state.translation=el.bibleTranslation.value;
+    state.fullBible=null;
+    try{state.fullBible=await dbGet(state.translation);}catch{}
     setStatus("Loading books for "+state.translation+"…");
     const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/books.json");
     state.books=data.books||[];
@@ -110,7 +112,13 @@
     const bookName=match[1].toLowerCase().replace(/\s+/g," ");
     const book=state.books.find(b=>(b.commonName||b.name).toLowerCase()===bookName||(b.shortName||"").toLowerCase()===bookName)||Object.entries(BOOK_NAMES).map(([id,name])=>({id,name})).find(b=>b.name.toLowerCase()===bookName);
     if(!book){setStatus("That book is not available in the selected translation.");return;}
-    el.bibleBook.value=book.id;await loadChapter();
+    el.bibleBook.value=book.id;
+    const selectedBook=state.books.find(b=>b.id===book.id);
+    const chapterNumbers=Array.from({length:selectedBook?.numberOfChapters||1},(_,i)=>i+1);
+    addOptions(el.bibleChapter,chapterNumbers,n=>String(n),n=>String(n));
+    el.bibleChapter.value=String(Math.min(Number(match[2]),selectedBook?.numberOfChapters||1));
+    state.chapterNumber=Number(el.bibleChapter.value);
+    await loadChapter();
     if(match[3]){const verseNumber=Number(match[3]);const target=[...el.verseList.querySelectorAll(".verse-item")].find(row=>row.querySelector(".verse-number")?.textContent===String(verseNumber));target?.scrollIntoView({behavior:"smooth",block:"center"});if(match[4])setStatus(reference+" · displaying chapter; requested range "+match[3]+"–"+match[4]+".");}
   }
   async function compareChapter() {
@@ -135,7 +143,7 @@
   el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
   if(el.year)el.year.textContent=new Date().getFullYear();
   el.bibleTranslation?.addEventListener("change",()=>loadBooks().catch(e=>setStatus(e.message)));
-  el.bibleBook?.addEventListener("change",()=>loadChapter());
+  el.bibleBook?.addEventListener("change",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);const chapters=Array.from({length:book?.numberOfChapters||1},(_,i)=>i+1);addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));loadChapter();});
   el.loadChapter?.addEventListener("click",()=>loadChapter());
   el.verseSearch?.addEventListener("submit",event=>{event.preventDefault();searchReference(el.verseReference.value).catch(e=>setStatus(e.message));});
   el.compareButton?.addEventListener("click",compareChapter);
