@@ -9,6 +9,14 @@ on:
       - '*.js'
       - 'tests/**'
       - '.github/workflows/qa-live.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'styles.css'
+      - '*.js'
+      - 'tests/**'
+      - '.github/workflows/qa-live.yml'
   workflow_dispatch:
 
 permissions:
