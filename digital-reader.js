@@ -1,0 +1,18 @@
+/* PRYNCE BIBLE digital reading layer: continuous vertical Scripture layout, progress and compact voice dock. */
+(() => {
+ "use strict";
+ const reader=document.getElementById("read"),verses=document.getElementById("verseList");
+ if(!reader||!verses||document.getElementById("digitalReaderProgress"))return;
+ reader.classList.add("digital-reading-active");
+ const progress=document.createElement("div");progress.id="digitalReaderProgress";progress.className="digital-reader-progress";
+ progress.innerHTML='<div class="digital-reader-progress-top"><span class="digital-reader-kicker">DIGITAL SCRIPTURE</span><span id="digitalReaderPercent">0% read</span></div><div class="digital-reader-track" role="progressbar" aria-label="Chapter reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="digitalReaderBar"></span></div>';
+ const actions=reader.querySelector(".reader-actions");if(actions)actions.insertAdjacentElement("afterend",progress);else reader.insertBefore(progress,verses);
+ const dock=document.createElement("aside");dock.className="digital-listen-dock";dock.setAttribute("aria-label","PRYNCE Bible listening controls");
+ dock.innerHTML='<div class="digital-dock-meta"><span class="digital-dock-mark" aria-hidden="true">♫</span><span class="digital-dock-copy"><strong id="digitalDockTitle">PRYNCE BIBLE</strong><small id="digitalDockSubtitle">Scroll through Scripture</small></span></div><div class="digital-dock-controls"><button type="button" id="digitalDockPlay" aria-label="Read chapter aloud">▶</button><button type="button" id="digitalDockPause" aria-label="Pause reading">Ⅱ</button><button type="button" id="digitalDockNext" aria-label="Next chapter">›</button></div>';
+ document.body.appendChild(dock);
+ const title=document.getElementById("digitalDockTitle"),subtitle=document.getElementById("digitalDockSubtitle"),play=document.getElementById("digitalDockPlay"),pause=document.getElementById("digitalDockPause"),next=document.getElementById("digitalDockNext"),percent=document.getElementById("digitalReaderPercent"),bar=document.getElementById("digitalReaderBar"),track=progress.querySelector(".digital-reader-track"),book=document.getElementById("bibleBook"),chapter=document.getElementById("bibleChapter"),speak=document.getElementById("speakChapter"),pauseMain=document.getElementById("pauseSpeaking"),nextMain=document.getElementById("nextChapter");
+ function label(){const bookName=book?.selectedOptions?.[0]?.textContent||"Bible",chapterNo=chapter?.value||"1";if(title)title.textContent=bookName+" "+chapterNo;if(subtitle)subtitle.textContent="PRYNCE digital reading · device voice";}
+ function updateProgress(){const rect=verses.getBoundingClientRect(),total=Math.max(1,verses.scrollHeight),visible=Math.max(0,Math.min(total,window.innerHeight-rect.top)),value=Math.round(Math.max(0,Math.min(100,visible/total*100)));if(percent)percent.textContent=value+"% read";if(bar)bar.style.width=value+"%";if(track)track.setAttribute("aria-valuenow",String(value));}
+ play.addEventListener("click",()=>speak?.click());pause.addEventListener("click",()=>pauseMain?.click());next.addEventListener("click",()=>nextMain?.click());book?.addEventListener("change",label);chapter?.addEventListener("change",label);speak?.addEventListener("click",()=>{play.textContent="▶";});pauseMain?.addEventListener("click",()=>{play.textContent="▶";});
+ const observer=new MutationObserver(()=>{label();updateProgress();});observer.observe(verses,{childList:true,subtree:true});window.addEventListener("scroll",updateProgress,{passive:true});window.addEventListener("resize",updateProgress,{passive:true});label();updateProgress();
+})();
