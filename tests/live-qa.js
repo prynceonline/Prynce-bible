@@ -41,8 +41,22 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
-    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 3, { timeout: 30000 });
+    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    const compactIds = await page.locator("#bibleTranslation option").evaluateAll(options => options.map(option => option.value));
+    for (const id of ["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"]) {
+      if (!compactIds.includes(id)) throw new Error("Low-data Ghanaian Bible edition missing: " + id);
+    }
+    for (const filter of ["twi","ewe","dangme","nzema"]) {
+      await page.locator("#bibleLanguage").selectOption(filter);
+      await page.waitForFunction(value => document.querySelector("#bibleLanguage")?.value === value && document.querySelector("#bibleTranslation")?.options.length > 0, filter, { timeout: 15000 });
+    }
+    await page.locator("#bibleLanguage").selectOption("ga");
+    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 1 && document.querySelector("#bibleTranslation")?.value === "", { timeout: 15000 });
+    const gaStatus = await page.locator("#readerStatus").textContent();
+    if (!gaStatus.includes("No verified Ga Bible text")) throw new Error("Ga availability must be reported honestly without substituting another language.");
+    await page.locator("#bibleLanguage").selectOption("all");
+    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 15000 });
     const firstChapterVerses = await page.locator("#verseList .verse-item").count();
     if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
     const verseQuote = page.locator("#verseList .verse-text-link").first();
@@ -150,7 +164,16 @@ const { chromium } = require("playwright");
     await page.context().setOffline(false);
 
     if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
-    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", editionChecks, inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
+    const ghanaSamples = {};
+    for (const [id, book] of [["twi_asa","GEN"],["twi_aka","GEN"],["ewe_bib","GEN"],["ada_bib","PSA"],["nzi_bib","LUK"]]) {
+      const response = await fetch(bibleApi + "/" + id + "/" + book + "/1.json");
+      if (!response.ok) throw new Error(id + " sample chapter failed: HTTP " + response.status);
+      const chapter = await response.json();
+      const verses = (chapter.chapter?.content || []).filter(item => item.type === "verse");
+      if (!verses.length) throw new Error(id + " sample chapter returned no verses.");
+      ghanaSamples[id] = { book, verses: verses.length };
+    }
+    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, ghanaSamples, scriptureSearch: "John 3:16", editionChecks, inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
   } finally {
     await browser.close();
   }
