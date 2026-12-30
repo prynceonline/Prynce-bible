@@ -5,7 +5,7 @@
   const API = "https://bible.helloao.org/api";
   const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleLanguage","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation"];
   const el = Object.fromEntries(ids.map(id => [id,$(id)]));
-  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false};
+  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,speechQueue:[],speechIndex:0,speechActive:false};
   const DB_NAME="prynce-bible-library",DB_VERSION=1;
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("translations"))request.result.createObjectStore("translations",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -64,6 +64,61 @@
     setupAudio(data);
     if(el.saveOffline)el.saveOffline.textContent="↓ Save chapter offline";
   }
+  function speechLanguage(translation) {
+    const code=(translation?.language||"").toLowerCase();
+    const name=((translation?.languageEnglishName||"")+" "+(translation?.languageName||"")).toLowerCase();
+    const map={eng:"en",en:"en",twi:"tw",aka:"ak",ak:"ak",gaa:"gaa",ga:"gaa",fat:"fat",ewe:"ee",ada:"ada",fra:"fr",fre:"fr",spa:"es",por:"pt",deu:"de",ger:"de",ita:"it",swh:"sw",swa:"sw",ara:"ar",hin:"hi",amh:"am",yor:"yo",ibo:"ig",hau:"ha"};
+    if(map[code])return map[code];
+    if(/twi|akan/.test(name))return "tw";
+    if(/ga/.test(name))return "gaa";
+    if(/ewe/.test(name))return "ee";
+    if(/fante/.test(name))return "fat";
+    if(/dangme/.test(name))return "ada";
+    return code.length===2?code:"";
+  }
+  function stopSpeech() {
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+    state.speechQueue=[];state.speechIndex=0;state.speechActive=false;
+  }
+  function speakNextVerse() {
+    if(!state.speechActive||state.speechIndex>=state.speechQueue.length){
+      state.speechActive=false;
+      if(el.playerStatus)el.playerStatus.textContent="Chapter narration finished.";
+      return;
+    }
+    const item=state.speechQueue[state.speechIndex++];
+    const utterance=new SpeechSynthesisUtterance(item.text);
+    utterance.lang=item.lang||"";
+    const voices=window.speechSynthesis.getVoices();
+    const voice=voices.find(v=>item.lang&&v.lang.toLowerCase().startsWith(item.lang.toLowerCase()));
+    if(voice)utterance.voice=voice;
+    utterance.onend=speakNextVerse;
+    utterance.onerror=()=>{state.speechActive=false;if(el.playerStatus)el.playerStatus.textContent="This device could not speak this language. Try a recorded narration if available.";};
+    window.speechSynthesis.speak(utterance);
+  }
+  function speakChapter(data,translation) {
+    if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+      if(el.playerStatus)el.playerStatus.textContent="This browser does not provide text-to-speech. Use a recorded chapter narration.";
+      return;
+    }
+    const lang=speechLanguage(translation);
+    const voices=window.speechSynthesis.getVoices();
+    const matching=lang&&voices.some(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+    if(!matching){
+      if(el.playerStatus)el.playerStatus.textContent="No installed speech voice was found for "+(translation?.languageEnglishName||translation?.language||"this language")+". A matching voice or recorded narration is needed.";
+      setStatus("No matching speech voice is installed for this Bible language. PRYNCE PLAYER will not guess the pronunciation.");
+      return;
+    }
+    const content=data.chapter?.content||[];
+    const contentText=value=>typeof value==="string"?value:(value?.text||value?.heading||"");
+    const items=content.filter(v=>v.type==="verse").map(v=>({text:"Verse "+v.number+". "+(v.text??(v.content||[]).map(contentText).join("")),lang})).filter(v=>v.text.trim());
+    if(!items.length){if(el.playerStatus)el.playerStatus.textContent="No readable verses were found in this chapter.";return;}
+    stopSpeech();
+    state.speechQueue=items;state.speechIndex=0;state.speechActive=true;
+    if(el.playerStatus)el.playerStatus.textContent="Reading this chapter aloud in "+(translation?.languageEnglishName||translation?.language||lang)+"…";
+    setStatus("PRYNCE PLAYER is reading the chapter aloud using your device's installed "+lang+" speech voice.");
+    speakNextVerse();
+  }
   function setupAudio(data) {
     const links=data.thisChapterAudioLinks||{};
     const entries=Object.entries(links);
@@ -71,8 +126,7 @@
       el.chapterAudioPanel.hidden=true;
       if(state.autoPlayOnLoad){
         state.autoPlayOnLoad=false;
-        if(el.playerStatus)el.playerStatus.textContent="This Bible edition does not provide chapter audio in the connected library.";
-        setStatus("This edition has no chapter recording in the connected library. You can still read it, or open a Ghanaian audio Bible service.");
+        speakChapter(data,selectedTranslation());
       }
       return;
     }
@@ -268,7 +322,10 @@
   el.nextChapter?.addEventListener("click",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);if(Number(el.bibleChapter.value)<(book?.numberOfChapters||1)){el.bibleChapter.value=Number(el.bibleChapter.value)+1;loadChapter();}});
   el.fontDown?.addEventListener("click",()=>{state.fontSize=Math.max(14,state.fontSize-1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
   el.fontUp?.addEventListener("click",()=>{state.fontSize=Math.min(28,state.fontSize+1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
-  el.playChapterAudio?.addEventListener("click",()=>{if(el.chapterAudioVoice.value&&el.prynceAudio){el.prynceAudio.src=el.chapterAudioVoice.value;el.prynceAudio.play().then(()=>{if(el.playerStatus)el.playerStatus.textContent="Playing chapter narration in the PRYNCE Player.";}).catch(()=>setStatus("Audio could not start. Press play in the player or check your connection."));}});
+  el.playChapterAudio?.addEventListener("click",()=>{if(el.chapterAudioVoice.value&&el.prynceAudio){stopSpeech();el.prynceAudio.src=el.chapterAudioVoice.value;el.prynceAudio.play().then(()=>{if(el.playerStatus)el.playerStatus.textContent="Playing chapter narration in the PRYNCE Player.";}).catch(()=>setStatus("Audio could not start. Press play in the player or check your connection."));}});
+  $("speakChapter")?.addEventListener("click",()=>{if(state.chapterData)speakChapter(state.chapterData,selectedTranslation());});
+  $("stopSpeaking")?.addEventListener("click",()=>{stopSpeech();if(el.playerStatus)el.playerStatus.textContent="Reading stopped.";});
+  el.prynceAudio?.addEventListener("play",stopSpeech);
   let localAudioUrl=null;
   el.audioFile?.addEventListener("change",()=>{const file=el.audioFile.files?.[0];if(!file)return;if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);localAudioUrl=URL.createObjectURL(file);el.prynceAudio.src=localAudioUrl;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Ready: "+file.name;});
   el.loadAudio?.addEventListener("click",()=>{try{const url=new URL(el.audioUrl.value.trim());if(!["http:","https:"].includes(url.protocol))throw Error();el.prynceAudio.src=url.href;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Audio loaded. Press play."; }catch{if(el.playerStatus)el.playerStatus.textContent="Enter a valid direct audio URL."; }});
