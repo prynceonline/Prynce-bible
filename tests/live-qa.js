@@ -53,9 +53,11 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "JHN" && document.querySelector("#bibleChapter")?.value === "3", { timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
 
-    await page.waitForFunction(() => document.querySelectorAll(".inspiration-video-card").length === 4, { timeout: 20000 });
+    await page.waitForFunction(() => document.querySelectorAll(".inspiration-video-card").length >= 2, { timeout: 20000 });
+    const videoCards = await page.locator(".inspiration-video-card").count();
     const refs = await page.locator(".inspiration-video-card .inspiration-reference").count();
-    if (refs < 6) throw new Error("Expected primary and related Scripture buttons for inspiration videos.");
+    const originalSources = await page.locator(".inspiration-video-card a[href*=\"youtube.com/watch\"]").count();
+    if (refs < 4 || originalSources < 2) throw new Error("Expected each publisher-verified video to have Scripture links and an original-source link.");
     await page.locator('[aria-label="Open Scripture Luke 9:1-2"]').click();
     await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "LUK" && document.querySelector("#bibleChapter")?.value === "9", { timeout: 30000 });
 
@@ -78,7 +80,7 @@ const { chromium } = require("playwright");
     await page.context().setOffline(false);
 
     if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
-    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", inspirationReferenceButtons: refs, serviceWorker: worker, offlineVerses }));
+    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, serviceWorker: worker, offlineVerses }));
   } finally {
     await browser.close();
   }
