@@ -3,12 +3,13 @@
  * Cache the app shell and small Bible JSON responses only. Complete Bible downloads
  * stay in IndexedDB. Only PRYNCE-owned cache namespaces are removed.
  */
-const SHELL_CACHE = "prynce-bible-shell-v15";
+const SHELL_CACHE = "prynce-bible-shell-v25";
 const API_CACHE = "prynce-bible-api-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
+  "./apple-ecosystem.css",
   "./easy-mode.css",
   "./home-experience.css",
   "./app.js",
@@ -22,6 +23,7 @@ const SHELL = [
   "./home-experience.js",
   "./ghana-language-hub.js",
   "./ghana-language-hub.css",
+  "./digital-reader.js",
   "./manifest.json",
   "./assets/prynce-bible.svg"
 ];
@@ -79,7 +81,7 @@ self.addEventListener("fetch", event => {
     event.waitUntil(refresh.catch(() => undefined));
     event.respondWith((async () => {
       const cache = await caches.open(API_CACHE);
-      const cached = await cache.match(request);
+      const cached = await cache.match(request, { ignoreSearch: true });
       if (cached) return cached;
       try {
         const fresh = await refresh;
@@ -116,7 +118,7 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    const cached = await cache.match(request);
+    const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
     try {
       const response = await fetchWithTimeout(request, 12000);

@@ -24,7 +24,7 @@ body.prynce-simple-mode #studyWorkspace,
 body.prynce-simple-mode #study,
 body.prynce-simple-mode .brand-story{display:none!important}
 body.prynce-simple-mode .quick-clean a[href="#studyWorkspace"]{display:none}
-body.prynce-simple-mode .topbar nav a:not([href="#read"]):not([href="#listen"]):not([href="#inspiration"]){display:none}
+body.prynce-simple-mode .topbar nav a:not([href="#read"]):not([href="#listen"]):not([href="#founderProfile"]){display:none}
 body.prynce-simple-mode .quick-clean{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){
  .home-mode-tools{align-items:stretch}
