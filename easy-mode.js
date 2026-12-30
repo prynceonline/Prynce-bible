@@ -68,44 +68,42 @@
   function startAutomaticReading() {
     const button = $("easyStartPlayer");
     const continuous = $("continuousBibleReading");
-    const audio = $("prynceAudio");
-    const audioPanel = $("chapterAudioPanel");
-    const speak = $("speakChapter");
     if (button) { button.disabled = true; button.textContent = "Preparing your Bible…"; }
     if (continuous && !continuous.checked) {
       continuous.checked = true;
       continuous.dispatchEvent(new Event("change", { bubbles: true }));
     }
-    const finish = () => {
+    const beginPlayback = () => {
+      const audioPanel = $("chapterAudioPanel");
+      const play = $("playChapterAudio");
+      const speak = $("speakChapter");
+      if (audioPanel && !audioPanel.hidden && play && !play.disabled) {
+        play.click();
+      } else if (speak) {
+        // Speech starts inside the visitor's tap flow when the chapter is
+        // already loaded. If loading was required, this call follows the
+        // reader's async completion and the browser may require one more tap.
+        speak.click();
+      }
       if (button) { button.disabled = false; button.textContent = "▶ Start listening"; }
       scrollTo("listen");
     };
-    const hasVerses = $("verseList")?.querySelector(".verse-item");
-    if (hasVerses) {
-      if (audioPanel && !audioPanel.hidden) {
-        const play = $("playChapterAudio");
-        if (play) play.click();
-        else audio.play().catch(() => {});
-      } else if (speak) {
-        speak.click();
-      }
-      finish();
+    if ($("verseList")?.querySelector(".verse-item")) {
+      beginPlayback();
       return;
     }
-    // The reader's own load path chooses licensed narration when available,
-    // otherwise it uses a compatible voice installed on the device.
     $("loadChapter")?.click();
     let attempts = 0;
     const timer = window.setInterval(() => {
       attempts += 1;
       if ($("verseList")?.querySelector(".verse-item")) {
         window.clearInterval(timer);
-        finish();
-      } else if (attempts >= 40) {
+        beginPlayback();
+      } else if (attempts >= 60) {
         window.clearInterval(timer);
         if (button) { button.disabled = false; button.textContent = "▶ Try listening again"; }
         const playerStatus = $("playerStatus");
-        if (playerStatus) playerStatus.textContent = $("readerStatus")?.textContent || "Open a Bible chapter first, then try listening again.";
+        if (playerStatus) playerStatus.textContent = $("readerStatus")?.textContent || "The chapter did not finish loading. Check your connection or try a saved offline chapter.";
       }
     }, 400);
   }
@@ -119,7 +117,13 @@
     document.body.append(nav);
     nav.addEventListener("click", event => {
       const button = event.target.closest("[data-target]");
-      if (button) scrollTo(button.dataset.target);
+      if (!button) return;
+      if (button.dataset.target === "listen") {
+        scrollTo("read");
+        startAutomaticReading();
+        return;
+      }
+      scrollTo(button.dataset.target);
     });
   }
   const bookPattern = "(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|(?:1|2|3)\\s*Samuel|(?:1|2)\\s*Kings|(?:1|2)\\s*Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Song\\s+of\\s+Solomon|Song\\s+of\\s+Songs|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|(?:1|2)\\s*Corinthians|Galatians|Ephesians|Philippians|Colossians|(?:1|2)\\s*Thessalonians|(?:1|2)\\s*Timothy|Titus|Philemon|Hebrews|James|(?:1|2)\\s*Peter|(?:1|2|3)\\s*John|Jude|Revelation)";
