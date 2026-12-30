@@ -82,7 +82,7 @@
     };
     const hasVerses = $("verseList")?.querySelector(".verse-item");
     if (hasVerses) {
-      if (audioPanel && !audioPanel.hidden && audio?.src) {
+      if (audioPanel && !audioPanel.hidden) {
         const play = $("playChapterAudio");
         if (play) play.click();
         else audio.play().catch(() => {});
