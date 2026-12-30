@@ -5,7 +5,7 @@
   const API = "https://bible.helloao.org/api";
   const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleLanguage","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation","lowDataMode"];
   const el = Object.fromEntries(ids.map(id => [id,$(id)]));
-  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",lowDataMode:localStorage.getItem("prynce-low-data-mode")!=="false",speechQueue:[],speechIndex:0,speechActive:false};
+  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",lowDataMode:localStorage.getItem("prynce-low-data-mode")!=="false",speechQueue:[],speechIndex:0,speechActive:false,speechPaused:false,speechRate:Number(localStorage.getItem("prynce-playback-speed"))||1};
   const DB_NAME="prynce-bible-library",DB_VERSION=2;
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("translations"))db.createObjectStore("translations",{keyPath:"id"});if(!db.objectStoreNames.contains("chapters"))db.createObjectStore("chapters",{keyPath:"key"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -109,21 +109,23 @@
   }
   function stopSpeech() {
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
-    state.speechQueue=[];state.speechIndex=0;state.speechActive=false;
+    state.speechQueue=[];state.speechIndex=0;state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}
   }
   function speakNextVerse() {
     if(!state.speechActive||state.speechIndex>=state.speechQueue.length){
       state.speechActive=false;
       if(el.playerStatus)el.playerStatus.textContent="Chapter narration finished.";
+      const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}
       if(state.autoContinue)advanceChapter().catch(error=>{if(el.playerStatus)el.playerStatus.textContent="Next chapter could not load: "+error.message;});
       return;
     }
     const item=state.speechQueue[state.speechIndex++];
     const utterance=new SpeechSynthesisUtterance(item.text);
     utterance.lang=item.voice?.lang||item.candidates[0]||"";
+    utterance.rate=state.speechRate;
     if(item.voice)utterance.voice=item.voice;
     utterance.onend=speakNextVerse;
-    utterance.onerror=()=>{state.speechActive=false;if(el.playerStatus)el.playerStatus.textContent="This device could not speak this language. Try a recorded narration or install a matching voice.";};
+    utterance.onerror=()=>{state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}if(el.playerStatus)el.playerStatus.textContent="This device could not speak this language. Try a recorded narration or install a matching voice.";};
     window.speechSynthesis.speak(utterance);
   }
   function getSpeechVoices() {
@@ -155,7 +157,8 @@
     const items=content.filter(v=>v.type==="verse").map(v=>({text:"Verse "+v.number+". "+(v.text??(v.content||[]).map(contentText).join("")),candidates,voice})).filter(v=>v.text.trim());
     if(!items.length){if(el.playerStatus)el.playerStatus.textContent="No readable verses were found in this chapter.";return;}
     stopSpeech();
-    state.speechQueue=items;state.speechIndex=0;state.speechActive=true;
+    state.speechQueue=items;state.speechIndex=0;state.speechActive=true;state.speechPaused=false;
+    const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=false;pauseButton.textContent="Pause reading";}
     if(el.playerStatus)el.playerStatus.textContent="Reading this chapter aloud in "+(translation?.languageEnglishName||translation?.language||voice.lang)+"…";
     setStatus("PRYNCE PLAYER is reading the chapter using the installed "+voice.lang+" voice.");
     speakNextVerse();
@@ -431,6 +434,7 @@
   el.fontUp?.addEventListener("click",()=>{state.fontSize=Math.min(28,state.fontSize+1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
   el.playChapterAudio?.addEventListener("click",()=>{if(el.chapterAudioVoice.value&&el.prynceAudio){stopSpeech();el.prynceAudio.src=el.chapterAudioVoice.value;el.prynceAudio.play().then(()=>{if(el.playerStatus)el.playerStatus.textContent="Playing chapter narration in the PRYNCE Player.";}).catch(()=>setStatus("Audio could not start. Press play in the player or check your connection."));}});
   $("speakChapter")?.addEventListener("click",()=>{if(state.chapterData)speakChapter(state.chapterData,selectedTranslation());});
+  $("pauseSpeaking")?.addEventListener("click",()=>{if(!("speechSynthesis" in window)||!state.speechActive)return;if(window.speechSynthesis.paused){window.speechSynthesis.resume();state.speechPaused=false;$("pauseSpeaking").textContent="Pause reading";if(el.playerStatus)el.playerStatus.textContent="Bible reading resumed.";}else{window.speechSynthesis.pause();state.speechPaused=true;$("pauseSpeaking").textContent="Resume reading";if(el.playerStatus)el.playerStatus.textContent="Bible reading paused. Tap Resume reading to continue.";}});
   $("stopSpeaking")?.addEventListener("click",()=>{stopSpeech();if(el.playerStatus)el.playerStatus.textContent="Reading stopped.";});
   el.prynceAudio?.addEventListener("play",stopSpeech);
   let localAudioUrl=null;
@@ -438,6 +442,11 @@
   el.loadAudio?.addEventListener("click",()=>{try{const url=new URL(el.audioUrl.value.trim());if(!["http:","https:"].includes(url.protocol))throw Error();el.prynceAudio.src=url.href;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Audio loaded. Press play."; }catch{if(el.playerStatus)el.playerStatus.textContent="Enter a valid direct audio URL."; }});
   el.prynceAudio?.addEventListener("ended",()=>{if(state.autoContinue)advanceChapter().catch(error=>{if(el.playerStatus)el.playerStatus.textContent="Next chapter could not load: "+error.message;});});
   el.prynceAudio?.addEventListener("error",()=>{if(el.playerStatus)el.playerStatus.textContent="Audio unavailable or unsupported. Try another narration."});
+  el.prynceAudio?.addEventListener("waiting",()=>{if(el.playerStatus)el.playerStatus.textContent="Buffering chapter audio… Your connection may be slow. Saved Scripture remains available offline."});
+  el.prynceAudio?.addEventListener("stalled",()=>{if(el.playerStatus)el.playerStatus.textContent="Audio stream has stalled. Wait a moment or choose another narration; downloaded chapters still work offline."});
+  el.prynceAudio?.addEventListener("playing",()=>{if(el.playerStatus)el.playerStatus.textContent="Chapter audio is playing."});
+  const playbackSpeed=$("playbackSpeed");
+  if(playbackSpeed){playbackSpeed.value=String(state.speechRate);if(el.prynceAudio)el.prynceAudio.playbackRate=state.speechRate;playbackSpeed.addEventListener("change",()=>{const rate=Number(playbackSpeed.value);if(!Number.isFinite(rate)||rate<0.5||rate>2)return;state.speechRate=rate;localStorage.setItem("prynce-playback-speed",String(rate));if(el.prynceAudio)el.prynceAudio.playbackRate=rate;if(el.playerStatus)el.playerStatus.textContent="Playback speed set to "+rate+"× for audio and spoken Scripture.";});}
   const continuousToggle=$("continuousBibleReading");
   if(continuousToggle){continuousToggle.checked=state.autoContinue;continuousToggle.addEventListener("change",()=>{state.autoContinue=continuousToggle.checked;localStorage.setItem("prynce-continuous-reading",String(state.autoContinue));if(el.playerStatus)el.playerStatus.textContent=state.autoContinue?"Automatic chapter continuation is on.":"Automatic chapter continuation is off.";});}
   const shareVerseCard=$("shareVerseCard");
