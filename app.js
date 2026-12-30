@@ -5,7 +5,7 @@
   const API = "https://bible.helloao.org/api";
   const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleLanguage","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation"];
   const el = Object.fromEntries(ids.map(id => [id,$(id)]));
-  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,speechQueue:[],speechIndex:0,speechActive:false};
+  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",speechQueue:[],speechIndex:0,speechActive:false};
   const DB_NAME="prynce-bible-library",DB_VERSION=1;
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("translations"))request.result.createObjectStore("translations",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -53,7 +53,7 @@
       updateSave();save.addEventListener("click",()=>{saveBookmark(reference,verseText(item),translationId);updateSave();});
       const share=document.createElement("button");share.type="button";share.className="verse-share";share.textContent="Share";
       share.addEventListener("click",async()=>{const payload=reference+" ("+translationId+") "+item.text;try{if(navigator.share)await navigator.share({title:"PRYNCE BIBLE · "+reference,text:payload});else if(navigator.clipboard){await navigator.clipboard.writeText(payload);share.textContent="Copied";}}catch{}});
-      buttons.append(save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
+      const open=document.createElement("button");open.type="button";open.className="verse-open";open.textContent="Open passage";open.setAttribute("aria-label","Open "+reference);open.addEventListener("click",()=>searchReference(reference));buttons.append(open,save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
     });
     const translation=data.translation||selectedTranslation();
     const notice=translation?.licenseNotice||translation?.licenseNotes||"Edition licence applies to this text.";
@@ -89,6 +89,7 @@
     if(!state.speechActive||state.speechIndex>=state.speechQueue.length){
       state.speechActive=false;
       if(el.playerStatus)el.playerStatus.textContent="Chapter narration finished.";
+      if(state.autoContinue)advanceChapter();
       return;
     }
     const item=state.speechQueue[state.speechIndex++];
@@ -175,6 +176,16 @@
       if(useCache){try{const cached=localStorage.getItem(key);if(cached){const data=JSON.parse(cached);state.chapter=data;renderChapter(data,state.translation);setStatus("Offline saved chapter · "+(data.book?.commonName||state.book)+" "+state.chapterNumber);return;}}catch{}}
       setStatus("Could not load this chapter. Check your connection or try a saved offline chapter. "+error.message);
     }
+  }
+  async function advanceChapter(){
+    const bookIndex=state.books.findIndex(book=>book.id===el.bibleBook.value);
+    const book=state.books[bookIndex];
+    if(Number(el.bibleChapter.value)<(book?.numberOfChapters||1)){el.bibleChapter.value=String(Number(el.bibleChapter.value)+1);}
+    else if(bookIndex>=0&&bookIndex<state.books.length-1){
+      const next=state.books[bookIndex+1];el.bibleBook.value=next.id;
+      addOptions(el.bibleChapter,Array.from({length:next.numberOfChapters||1},(_,i)=>i+1),n=>String(n),n=>String(n));el.bibleChapter.value="1";
+    }else{state.autoContinue=false;const toggle=$("continuousBibleReading");if(toggle)toggle.checked=false;localStorage.setItem("prynce-continuous-reading","false");if(el.playerStatus)el.playerStatus.textContent="You have finished the final book. Praise God for completing the Bible!";return;}
+    await loadChapterWithAudio();
   }
   async function loadChapterWithAudio(){state.autoPlayOnLoad=true;try{await loadChapter();}catch(error){state.autoPlayOnLoad=false;throw error;}}
   async function loadBooks() {
@@ -384,7 +395,10 @@
   let localAudioUrl=null;
   el.audioFile?.addEventListener("change",()=>{const file=el.audioFile.files?.[0];if(!file)return;if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);localAudioUrl=URL.createObjectURL(file);el.prynceAudio.src=localAudioUrl;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Ready: "+file.name;});
   el.loadAudio?.addEventListener("click",()=>{try{const url=new URL(el.audioUrl.value.trim());if(!["http:","https:"].includes(url.protocol))throw Error();el.prynceAudio.src=url.href;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Audio loaded. Press play."; }catch{if(el.playerStatus)el.playerStatus.textContent="Enter a valid direct audio URL."; }});
+  el.prynceAudio?.addEventListener("ended",()=>{if(state.autoContinue)advanceChapter().catch(error=>{if(el.playerStatus)el.playerStatus.textContent="Next chapter could not load: "+error.message;});});
   el.prynceAudio?.addEventListener("error",()=>{if(el.playerStatus)el.playerStatus.textContent="Audio unavailable or unsupported. Try another narration."});
+  const continuousToggle=$("continuousBibleReading");
+  if(continuousToggle){continuousToggle.checked=state.autoContinue;continuousToggle.addEventListener("change",()=>{state.autoContinue=continuousToggle.checked;localStorage.setItem("prynce-continuous-reading",String(state.autoContinue));if(el.playerStatus)el.playerStatus.textContent=state.autoContinue?"Automatic chapter continuation is on.":"Automatic chapter continuation is off.";});}
   const shareVerseCard=$("shareVerseCard");
   shareVerseCard?.addEventListener("click",async()=>{
     const payload="He left the 99 to find me. Inspired by Luke 15:1–7. — PRYNCE BIBLE";
