@@ -29,6 +29,14 @@ jobs:
           node-version: 22
       - name: Install app tooling
         run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check inspiration.js
+          node --check edition-catalog.js
+          node --check faith-workspace.js
+          node --check rooted-inspired.js
+          node --check study-tools.js
       - name: Prepare mobile web bundle
         run: |
           mkdir -p www
