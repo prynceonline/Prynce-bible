@@ -32,7 +32,7 @@ jobs:
       - name: Prepare mobile web bundle
         run: |
           mkdir -p www
-          cp index.html styles.css app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js manifest.json www/
+          cp index.html styles.css app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js manifest.json www/
           cp -R assets www/assets
           cp 1000138783.jpg www/1000138783.jpg
       - name: Generate Android project
