@@ -20,6 +20,8 @@ const { chromium } = require("playwright");
       return select && select.options.length > 1 && select.value && !select.value.includes("Loading");
     }, { timeout: 45000 });
     if (!(await page.locator("#lowDataMode").isChecked())) throw new Error("Low-data mode must be enabled for first-time visitors.");
+    const eagerCatalogueFetch = await page.evaluate(() => performance.getEntriesByType("resource").some(entry => new URL(entry.name).pathname.endsWith("/available_translations.json")));
+    if (eagerCatalogueFetch) throw new Error("Default low-data mode fetched the full worldwide translation catalogue.");
     if (!(await page.locator("#pauseSpeaking").isDisabled())) throw new Error("Speech pause must be disabled until narration starts.");
     await page.locator("#playbackSpeed").selectOption("1.25");
     const appliedRate = await page.locator("#prynceAudio").evaluate(audio => audio.playbackRate);
