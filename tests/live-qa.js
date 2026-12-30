@@ -66,6 +66,8 @@ const { chromium } = require("playwright");
     await page.locator("#stopSpeaking").click();
     await page.locator("#playbackSpeed").selectOption("1");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Expected three simple, child-friendly start actions.");
+    if (!(await page.locator("#easyStart .easy-start-card").filter({ hasText: "Founder profile" }).count())) throw new Error("Founder profile must be one of the three simple start actions.");
+    if (!(await page.locator("#mainNav a[href=\"#founderProfile\"]").isVisible())) throw new Error("Founder navigation must remain visible in simple mode.");
     if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
     await page.waitForTimeout(2500);
     const hubDiagnostic = await page.evaluate(() => ({
