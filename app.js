@@ -34,6 +34,19 @@
     {id:"ada_bib",name:"Open Dangme Living New Testament & Psalms",englishName:"Open Dangme Living New Testament & Psalms",shortName:"ODL",language:"ada",languageName:"Adangme",languageEnglishName:"Adangme",availableFormats:["json"],numberOfBooks:28,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
     {id:"nzi_bib",name:"Open Nzema Word of Life",englishName:"Open Nzema Word of Life",shortName:"NWL",language:"nzi",languageName:"Nzima",languageEnglishName:"Nzima",availableFormats:["json"],numberOfBooks:5,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
   ];
+  const GHANA_EXTERNAL_LINKS={
+    ga:{name:"Ga",url:"https://www.bible.com/languages/gaa"},
+    fante:{name:"Fante / Mfantse",url:"https://www.bible.com/languages/fat"},
+    dagbani:{name:"Dagbani",url:"https://www.bible.com/languages/dag"},
+    dagaare:{name:"Dagaare",url:"https://www.bible.com/languages/dga"},
+    esahie:{name:"Esahie",url:"https://www.bible.com/versions/2710"},
+    komba:{name:"Komba",url:"https://www.bible.com/languages/kpf"},
+    konkomba:{name:"Konkomba",url:"https://www.bible.com/languages/xon"},
+    farefare:{name:"Farefare / Gurene",url:"https://www.bible.com/languages/gur"},
+    kusaal:{name:"Kusaal",url:"https://www.bible.com/languages/kus"},
+    gonja:{name:"Gonja",url:"https://www.bible.com/languages/gjn"},
+    mampruli:{name:"Mampruli",url:"https://www.bible.com/languages/maw"}
+  };
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
   async function getJSON(url) {
@@ -318,14 +331,20 @@
     const storedId=localStorage.getItem("prynce-bible-translation");
     const requestedId=preferredId||storedId||"eng_kjv";
     const chosen=state.visibleTranslations.find(t=>t.id===requestedId)||state.visibleTranslations.find(t=>t.id==="eng_kjv")||state.visibleTranslations.find(t=>t.id==="twi_asa")||state.visibleTranslations.find(t=>t.id==="twi_aka")||state.visibleTranslations.find(t=>t.id==="ENGWEBP")||state.visibleTranslations[0];
+    const external=GHANA_EXTERNAL_LINKS[filter];
+    const externalLink=$("ghanaExternalLink");
+    if(externalLink){
+      externalLink.hidden=!external;
+      if(external){externalLink.href=external.url;externalLink.textContent="Open the official free "+external.name+" Bible reader";externalLink.setAttribute("aria-label","Open official "+external.name+" Bible reader in a new tab");}
+    }
     if(chosen)el.bibleTranslation.value=chosen.id;
     else {
       const option=document.createElement("option");
       option.value="";
-      option.textContent="No verified edition available for this language yet";
+      option.textContent="Not available inside PRYNCE yet";
       el.bibleTranslation.append(option);
-      const unavailable=filter==="ga"?"Ga":filter==="fante"?"Fante":filter;
-      setStatus((filter==="ga"||filter==="fante")?"No verified "+unavailable+" Bible text is currently present in the connected translation catalogue. No other language will be substituted.":"No edition for this language is currently in the verified open catalogue.");
+      if(external)setStatus(external.name+" Bible is available through its official free online reader. PRYNCE does not copy the copyrighted text without redistribution permission.");
+      else setStatus("No edition for this language is currently in the verified open catalogue.");
     }
   }
   async function loadTranslations() {
