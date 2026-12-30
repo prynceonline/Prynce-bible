@@ -24,14 +24,15 @@ const { chromium } = require("playwright");
     const refs = await page.locator(".inspiration-video-card .inspiration-reference").count();
     if (refs < 6) throw new Error("Expected primary and related Scripture buttons for inspiration videos.");
 
-    const worker = await page.evaluate(async () => {
+    await page.waitForFunction(async () => {
       if (!("serviceWorker" in navigator)) return false;
       const registrations = await navigator.serviceWorker.getRegistrations();
-      const reg = registrations.find(item => item.active?.scriptURL.includes("prynce-sw.js"));
-      if (!reg) return false;
-      return reg.active.scriptURL;
+      return registrations.some(item => item.active?.scriptURL.includes("prynce-sw.js"));
+    }, { timeout: 25000 });
+    const worker = await page.evaluate(async () => {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      return registrations.find(item => item.active?.scriptURL.includes("prynce-sw.js"))?.active?.scriptURL || false;
     });
-    if (!worker) throw new Error("PRYNCE offline service worker did not activate.");
 
     await page.context().setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
