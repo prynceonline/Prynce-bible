@@ -3,9 +3,13 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const API = "https://bible.helloao.org/api";
-  const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio"];
+  const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation"];
   const el = Object.fromEntries(ids.map(id => [id,$(id)]));
-  const state = {translations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null};
+  const state = {translations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null};
+  const DB_NAME="prynce-bible-library",DB_VERSION=1;
+  function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("translations"))request.result.createObjectStore("translations",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+  async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+  async function dbPut(value){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations","readwrite").objectStore("translations").put(value);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error);});}
   const BOOK_NAMES = {GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth",1SA:"1 Samuel",2SA:"2 Samuel",1KI:"1 Kings",2KI:"2 Kings",1CH:"1 Chronicles",2CH:"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Solomon",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans",1CO:"1 Corinthians",2CO:"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians",1TH:"1 Thessalonians",2TH:"2 Thessalonians",1TI:"1 Timothy",2TI:"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James",1PE:"1 Peter",2PE:"2 Peter",1JN:"1 John",2JN:"2 John",3JN:"3 John",JUD:"Jude",REV:"Revelation"};
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
@@ -135,6 +139,23 @@
   el.loadChapter?.addEventListener("click",()=>loadChapter());
   el.verseSearch?.addEventListener("submit",event=>{event.preventDefault();searchReference(el.verseReference.value).catch(e=>setStatus(e.message));});
   el.compareButton?.addEventListener("click",compareChapter);
+  el.downloadTranslation?.addEventListener("click",async()=>{
+    const id=el.bibleTranslation.value;
+    el.downloadTranslation.disabled=true;el.downloadTranslation.textContent="Downloading…";
+    setStatus("Downloading the complete "+id+" Bible. Keep this page open and stay connected…");
+    try{
+      const response=await fetch(API+"/"+encodeURIComponent(id)+"/complete.simple.json");
+      if(!response.ok)throw new Error("Full edition download unavailable ("+response.status+").");
+      const complete=await response.json();
+      if(!complete.books?.length)throw new Error("The provider returned no Bible books.");
+      await dbPut({id,downloadedAt:new Date().toISOString(),translation:complete.translation,books:complete.books});
+      state.fullBible={id,translation:complete.translation,books:complete.books};
+      setStatus("Full offline Bible saved: "+complete.translation.englishName+" · "+complete.books.length+" books. Word search and chapter reading now work offline on this device.");
+      el.downloadTranslation.textContent="✓ Full Bible saved";
+      await loadChapter(false);
+    }catch(error){setStatus("Full Bible download failed: "+error.message);el.downloadTranslation.textContent="Retry full Bible download";}
+    finally{el.downloadTranslation.disabled=false;}
+  });
   el.saveOffline?.addEventListener("click",()=>{if(!state.chapter){setStatus("Open a chapter before saving it.");return;}try{localStorage.setItem(cacheKey(state.translation,state.book,state.chapterNumber),JSON.stringify(state.chapter));setStatus("Saved "+state.book+" "+state.chapterNumber+" for offline reading on this device.");el.saveOffline.textContent="✓ Saved offline";}catch{setStatus("Device storage is full. Clear some browser storage and try again.");}});
   el.previousChapter?.addEventListener("click",()=>{if(Number(el.bibleChapter.value)>1){el.bibleChapter.value=Number(el.bibleChapter.value)-1;loadChapter();}});
   el.nextChapter?.addEventListener("click",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);if(Number(el.bibleChapter.value)<(book?.numberOfChapters||1)){el.bibleChapter.value=Number(el.bibleChapter.value)+1;loadChapter();}});
@@ -145,6 +166,6 @@
   el.audioFile?.addEventListener("change",()=>{const file=el.audioFile.files?.[0];if(!file)return;if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);localAudioUrl=URL.createObjectURL(file);el.prynceAudio.src=localAudioUrl;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Ready: "+file.name;});
   el.loadAudio?.addEventListener("click",()=>{try{const url=new URL(el.audioUrl.value.trim());if(!["http:","https:"].includes(url.protocol))throw Error();el.prynceAudio.src=url.href;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Audio loaded. Press play."; }catch{if(el.playerStatus)el.playerStatus.textContent="Enter a valid direct audio URL."; }});
   el.prynceAudio?.addEventListener("error",()=>{if(el.playerStatus)el.playerStatus.textContent="Audio unavailable or unsupported. Try another narration."});
-  loadTranslations().catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
+  loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
   if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
