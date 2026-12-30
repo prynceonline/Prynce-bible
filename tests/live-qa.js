@@ -15,10 +15,23 @@ const { chromium } = require("playwright");
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => {
-      const select = document.querySelector("#bibleTranslation");
-      return select && select.options.length > 1 && select.value && !select.value.includes("Loading");
-    }, { timeout: 45000 });
+    try {
+      await page.waitForFunction(() => {
+        const select = document.querySelector("#bibleTranslation");
+        return select && select.options.length > 1 && select.value && !select.value.includes("Loading");
+      }, { timeout: 45000 });
+    } catch (error) {
+      const startupDiagnostic = await page.evaluate(async () => ({
+        title: document.title,
+        readyState: document.readyState,
+        selector: (() => { const s=document.querySelector("#bibleTranslation"); return s ? { value:s.value, options:[...s.options].map(o=>({value:o.value,text:o.textContent})).slice(0,12) } : null; })(),
+        appScripts: [...document.scripts].map(s=>({src:s.src, type:s.type})),
+        appScriptResource: performance.getEntriesByType("resource").filter(r=>/app\\.js|prynce-sw\\.js/.test(r.name)).map(r=>r.name),
+        worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
+        caches: "caches" in window ? await caches.keys() : []
+      }));
+      throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
+    }
     if (!(await page.locator("#lowDataMode").isChecked())) throw new Error("Low-data mode must be enabled for first-time visitors.");
     const eagerCatalogueFetch = await page.evaluate(() => performance.getEntriesByType("resource").some(entry => new URL(entry.name).pathname.endsWith("/available_translations.json")));
     if (eagerCatalogueFetch) throw new Error("Default low-data mode fetched the full worldwide translation catalogue.");
