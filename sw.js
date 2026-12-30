@@ -67,31 +67,24 @@ self.addEventListener("fetch", event => {
     !url.pathname.includes("/complete");
 
   if (isBibleJson) {
+    const refresh = caches.open(API_CACHE).then(cache =>
+      fetchWithTimeout(request, 12000).then(response => {
+        if (response && response.ok) return cache.put(request, response.clone()).then(() => response);
+        return response;
+      })
+    );
+    // Extend the service-worker event before any asynchronous work begins.
+    event.waitUntil(refresh.catch(() => undefined));
     event.respondWith((async () => {
       const cache = await caches.open(API_CACHE);
       const cached = await cache.match(request);
-
-      // Return cached chapters immediately on repeat visits, while refreshing
-      // them in the background so a slow connection does not block reading.
-      const refresh = fetchWithTimeout(request, 12000).then(response => {
-        if (response && response.ok) {
-          event.waitUntil(cache.put(request, response.clone()));
-        }
-        return response;
-      });
-
-      if (cached) {
-        event.waitUntil(refresh.catch(() => undefined));
-        return cached;
-      }
-
+      if (cached) return cached;
       try {
         const fresh = await refresh;
         if (fresh) return fresh;
       } catch (_) {
         // Fall through to a clear offline response when no cached copy exists.
       }
-
       return new Response(JSON.stringify({
         error: "offline",
         message: "This Bible chapter is not saved on this device yet. Connect briefly to load it, then save it for offline reading."
