@@ -257,19 +257,29 @@
     setStatus("Loading "+(BOOK_NAMES[bookId]||bookId)+" "+chapterNumber+"…");
     const downloaded=state.fullBible?.id===translation?chapterFromDownloadedBible(state.fullBible,bookId,chapterNumber):null;
     if(downloaded){if(!current())return;state.chapter=downloaded;renderChapter(downloaded,translation);setStatus("Downloaded Bible · "+(downloaded.book?.commonName||bookId)+" "+chapterNumber+" · works offline");return;}
-    if(useCache&&!navigator.onLine){
-      try{const cached=await dbGetChapter(key);if(!current())return;if(cached){state.chapter=cached;renderChapter(cached,translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||bookId)+" "+chapterNumber);return;}}catch{}
+    // Local-first: previously opened chapters render immediately, online or offline.
+    // Scripture chapter JSON is static, so there is no need to re-fetch a saved chapter.
+    if(useCache){
+      try{
+        const cached=await dbGetChapter(key);
+        if(!current())return;
+        if(cached){
+          state.chapter=cached;
+          renderChapter(cached,translation);
+          setStatus("Saved chapter · "+(cached.book?.commonName||BOOK_NAMES[bookId]||bookId)+" "+chapterNumber+(navigator.onLine?" · ready":" · available offline"));
+          return;
+        }
+      }catch(error){if(!navigator.onLine&&current()){setStatus("Could not open saved chapter: "+error.message);return;}}
     }
     try{
       const data=await getJSON(API+"/"+encodeURIComponent(translation)+"/"+encodeURIComponent(bookId)+"/"+chapterNumber+".json");
       if(!current())return;
       state.chapter=data;renderChapter(data,translation);
-      try{await dbPutChapter(key,data);}catch{}
+      try{await dbPutChapter(key,data);}catch(error){setStatus("Chapter opened, but could not save offline: "+error.message);}
     }catch(error){
       if(!current())return;
       state.autoPlayOnLoad=false;
-      if(useCache){try{const cached=await dbGetChapter(key);if(!current())return;if(cached){state.chapter=cached;renderChapter(cached,translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||bookId)+" "+chapterNumber);return;}}catch{}}
-      if(current())setStatus("Could not load this chapter. Check your connection or open a chapter saved offline. "+error.message);
+      if(current())setStatus("Could not load this chapter. Connect briefly to open it once, then it will be saved for offline reading. "+error.message);
     }
   }
   async function advanceChapter(){
