@@ -37,7 +37,7 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => document.querySelectorAll(".inspiration-video-card").length >= 2, { timeout: 20000 });
     const videoCards = await page.locator(".inspiration-video-card").count();
     const refs = await page.locator(".inspiration-video-card .inspiration-reference").count();
-    const originalSources = await page.locator(".inspiration-video-card a[href*="youtube.com/watch"]").count();
+    const originalSources = await page.locator('.inspiration-video-card a[href*="youtube.com/watch"]').count();
     if (refs < 4 || originalSources < 2) throw new Error("Expected each publisher-verified video to have Scripture links and an original-source link.");
 
     for (const width of [320, 390, 768, 1440]) {
