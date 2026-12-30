@@ -7,6 +7,7 @@ const { chromium } = require("playwright");
   page.on("pageerror", error => errors.push(error.message));
   page.on("requestfailed", request => errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")));
   try {
+    await page.addInitScript(() => localStorage.setItem("prynce-low-data-mode", "true"));
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForFunction(() => {
       const select = document.querySelector("#bibleTranslation");
