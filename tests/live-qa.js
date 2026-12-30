@@ -48,7 +48,10 @@ const { chromium } = require("playwright");
       if (!compactIds.includes(id)) throw new Error("Low-data Ghanaian Bible edition missing: " + id);
     }
     const languageExpectations = {
+      ghana: ["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"],
       twi: ["twi_asa","twi_aka"],
+      asante: ["twi_asa"],
+      akuapem: ["twi_aka"],
       ewe: ["ewe_bib"],
       dangme: ["ada_bib"],
       nzema: ["nzi_bib"]
@@ -61,10 +64,11 @@ const { chromium } = require("playwright");
         return document.querySelector("#bibleLanguage")?.value === value && ids.every(id => actual.includes(id));
       }, { value: filter, ids: expected }, { timeout: 15000 });
     }
-    await page.locator("#bibleLanguage").selectOption("ga");
-    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 1 && document.querySelector("#bibleTranslation")?.value === "", { timeout: 15000 });
-    const gaStatus = await page.locator("#readerStatus").textContent();
-    if (!gaStatus.includes("No verified Ga Bible text")) throw new Error("Ga availability must be reported honestly without substituting another language.");
+    for (const [filter, label] of [["ga","Ga"],["fante","Fante"]]) {
+      await page.locator("#bibleLanguage").selectOption(filter);
+      await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 1 && document.querySelector("#bibleTranslation")?.value === "", { timeout: 15000 });
+      await page.waitForFunction(value => document.querySelector("#readerStatus")?.textContent.includes("No verified " + value + " Bible text"), label, { timeout: 15000 });
+    }
     await page.locator("#bibleLanguage").selectOption("all");
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 15000 });
     const firstChapterVerses = await page.locator("#verseList .verse-item").count();
