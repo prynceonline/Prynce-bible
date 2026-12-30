@@ -54,7 +54,7 @@
         startAutomaticReading();
       } else if (action === "watch") {
         scrollTo("inspiration");
-        const first = $("inspirationVideoGrid")?.querySelector("button");
+        const first = [...($("inspirationVideoGrid")?.querySelectorAll("button") || [])].find(button => button.textContent.trim().startsWith("▶ Watch"));
         if (first) window.setTimeout(() => first.click(), reduceMotion ? 0 : 450);
       }
     });
