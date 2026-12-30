@@ -100,7 +100,7 @@
   }
   const savedLowData=localStorage.getItem("prynce-low-data-mode");
   const connection=navigator.connection;
-  const lowData=savedLowData==="true"||(savedLowData===null&&(connection?.saveData===true||["slow-2g","2g"].includes(connection?.effectiveType||"")));
+  const lowData=savedLowData!=="false";
   if(lowData){
     const reader=document.getElementById("read");
     if(reader&&!document.getElementById("editionLibrary")){
