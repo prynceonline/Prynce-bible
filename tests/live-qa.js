@@ -64,6 +64,17 @@ const { chromium } = require("playwright");
     const refs = await page.locator(".inspiration-video-card .inspiration-reference").count();
     const originalSources = await page.locator(".inspiration-video-card a[href*=\"youtube.com/watch\"]").count();
     if (refs < 4 || originalSources < 2) throw new Error("Expected each publisher-verified video to have Scripture links and an original-source link.");
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        startCards: document.querySelectorAll("#easyStart .easy-start-card").length
+      }));
+      if (layout.document > layout.viewport + 1) throw new Error("Horizontal overflow at " + width + "px: " + JSON.stringify(layout));
+      if (layout.startCards !== 3) throw new Error("Simple start actions missing at " + width + "px.");
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[aria-label="Open Scripture Luke 9:1-2"]').click();
     await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "LUK" && document.querySelector("#bibleChapter")?.value === "9", { timeout: 30000 });
 
