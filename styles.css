@@ -308,3 +308,6 @@ body{padding-bottom:82px}
 .campaign-strip,.rooted-features,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study{display:none!important}
 .quick.quick-clean{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){.quick.quick-clean{grid-template-columns:1fr 1fr}}
+
+/* Reader-first single-page experience. Optional catalog/study/video panels stay out of the main app. */
+#discover,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study,#editionLibrary,#globalEditionLibrary,.campaign-strip,.rooted-features{display:none!important}
