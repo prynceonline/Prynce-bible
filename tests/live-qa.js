@@ -43,6 +43,10 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
     const firstChapterVerses = await page.locator("#verseList .verse-item").count();
     if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
+    const verseQuote = page.locator("#verseList .verse-text-link").first();
+    if (!(await verseQuote.count())) throw new Error("Bible verse quotation is not tappable.");
+    await verseQuote.click();
+    await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
 
     await page.locator("#verseReference").fill("John 3:16");
     await page.locator("#verseSearch button[type=submit]").click();
@@ -52,6 +56,8 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => document.querySelectorAll(".inspiration-video-card").length === 4, { timeout: 20000 });
     const refs = await page.locator(".inspiration-video-card .inspiration-reference").count();
     if (refs < 6) throw new Error("Expected primary and related Scripture buttons for inspiration videos.");
+    await page.locator('[aria-label="Open Scripture Luke 9:1-2"]').click();
+    await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "LUK" && document.querySelector("#bibleChapter")?.value === "9", { timeout: 30000 });
 
     await page.waitForFunction(async () => {
       if (!("serviceWorker" in navigator)) return false;
