@@ -233,7 +233,13 @@ const { chromium } = require("playwright");
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const layout = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth, startCards: document.querySelectorAll("#easyStart .easy-start-card").length }));
-      if (layout.document > layout.viewport + 1) throw new Error("Horizontal overflow at " + width + "px: " + JSON.stringify(layout));
+      if (layout.document > layout.viewport + 1) {
+        const offenders = await page.evaluate(() => [...document.querySelectorAll("body *")].map(el => {
+          const r = el.getBoundingClientRect();
+          return {tag:el.tagName,id:el.id,cls:typeof el.className==="string"?el.className:"",left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scroll:el.scrollWidth,client:el.clientWidth};
+        }).filter(x => x.right > window.innerWidth + 1 && x.width > 0).sort((a,b)=>b.right-a.right).slice(0,15));
+        throw new Error("Horizontal overflow at " + width + "px: " + JSON.stringify({layout,offenders}));
+      }
       if (layout.startCards !== 3) throw new Error("Simple start actions missing at " + width + "px.");
     }
     await page.setViewportSize({ width: 390, height: 844 });
