@@ -70,6 +70,10 @@
       const buttons=document.createElement("div");buttons.className="verse-buttons";
       const currentBook=data.book?.commonName||data.book?.name||BOOK_NAMES[state.book]||state.book;
       const reference=currentBook+" "+state.chapterNumber+":"+item.number;
+      verse.classList.add("verse-text-link");verse.setAttribute("role","link");verse.tabIndex=0;verse.setAttribute("aria-label","Open "+reference);
+      const openVerse=()=>searchReference(reference);
+      verse.addEventListener("click",openVerse);
+      verse.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openVerse();}});
       const save=document.createElement("button");save.type="button";save.className="verse-save";
       const updateSave=()=>save.textContent=savedBookmarks().some(v=>v.reference===reference&&v.translation===translationId)?"★ Saved":"☆ Save";
       updateSave();save.addEventListener("click",()=>{saveBookmark(reference,verseText(item),translationId);updateSave();});
