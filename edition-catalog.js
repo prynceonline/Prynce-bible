@@ -106,7 +106,7 @@
     if(reader&&!document.getElementById("editionLibrary")){
       addStyles();
       const section=create("section");section.id="editionLibrary";
-      section.append(create("p","eyebrow","LOW-DATA MODE"),create("h2","","Compact Bible library is active"),create("p","status","The extended edition catalogue is paused to save mobile data. The three public-domain English Bibles in the reader remain free and available. Turn off Low-data mode to browse the wider verified catalogue."));
+      section.append(create("p","eyebrow","LOW-DATA MODE"),create("h2","","Compact Bible library is active"),create("p","status","The extended edition catalogue is paused to save mobile data. The two confirmed public-domain English Bibles in the reader remain free and available. Turn off Low-data mode to browse the wider verified catalogue."));
       const button=create("button","","Browse all free Bible editions");
       button.addEventListener("click",()=>{localStorage.setItem("prynce-low-data-mode","false");window.location.reload();});
       section.append(button);reader.appendChild(section);
