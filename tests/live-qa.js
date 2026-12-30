@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
   const errors = [];
   let offline = false;
   page.on("pageerror", error => errors.push("PAGE "+error.message));
-  page.on("response", response => { if (response.url().includes("app.js") || response.url().includes("prynce-sw.js")) errors.push("RESPONSE "+response.status()+" "+response.url()); });
+  page.on("response", response => { if ((response.url().includes("app.js") || response.url().includes("prynce-sw.js")) && response.status() >= 400) errors.push("RESPONSE "+response.status()+" "+response.url()); });
   page.on("requestfailed", request => { if (!offline) errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")); });
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
@@ -30,13 +30,26 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v15");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v24");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
     if (!(await page.locator("#lowDataMode").isChecked())) throw new Error("Low-data mode must be enabled for first-time visitors.");
     const eagerCatalogueFetch = await page.evaluate(() => performance.getEntriesByType("resource").some(entry => new URL(entry.name).pathname.endsWith("/available_translations.json")));
     if (eagerCatalogueFetch) throw new Error("Default low-data mode fetched the full worldwide translation catalogue.");
+    // Wait for the initial Bible data request to finish before testing chapter playback.
+    try {
+      await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    } catch (error) {
+      const readerDiagnostic = await page.evaluate(() => ({
+        status: document.querySelector("#readerStatus")?.textContent,
+        translation: document.querySelector("#bibleTranslation")?.value,
+        book: document.querySelector("#bibleBook")?.value,
+        chapter: document.querySelector("#bibleChapter")?.value,
+        verseMarkup: document.querySelector("#verseList")?.innerText?.slice(0, 500)
+      }));
+      throw new Error("Initial Scripture chapter failed to load: " + JSON.stringify({readerDiagnostic,browserErrors:errors}) + "; " + error.message);
+    }
     if (!(await page.locator("#pauseSpeaking").isDisabled())) throw new Error("Speech pause must be disabled until narration starts.");
     await page.locator("#playbackSpeed").selectOption("1.25");
     const appliedRate = await page.locator("#prynceAudio").evaluate(audio => audio.playbackRate);
@@ -53,6 +66,9 @@ const { chromium } = require("playwright");
     await page.locator("#stopSpeaking").click();
     await page.locator("#playbackSpeed").selectOption("1");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Expected three simple, child-friendly start actions.");
+    if (!(await page.locator("#easyStart .easy-start-card").filter({ hasText: "Founder profile" }).count())) throw new Error("Founder profile must be one of the three simple start actions.");
+    await page.locator("#menuToggle").click();
+    if (!(await page.locator("#mainNav a[href=\"#founderProfile\"]").isVisible())) throw new Error("Founder navigation must remain visible after opening the mobile menu.");
     if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
     await page.waitForTimeout(2500);
     const hubDiagnostic = await page.evaluate(() => ({
@@ -72,7 +88,25 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#ghanaLanguageHub a[href*='biblesociety-ghana.org']").count())) throw new Error("Bible Society of Ghana translation source link is missing.");
     if (!(await page.locator("#ghanaLanguageHub a[href*='arc.dbs.org']").count())) throw new Error("Digital Bible Society Ghana catalogue link is missing.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
-    await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    try {
+      await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    } catch (error) {
+      const readerDiagnostic = await page.evaluate(() => ({
+        status: document.querySelector("#readerStatus")?.textContent,
+        translation: document.querySelector("#bibleTranslation")?.value,
+        book: document.querySelector("#bibleBook")?.value,
+        chapter: document.querySelector("#bibleChapter")?.value,
+        verseMarkup: document.querySelector("#verseList")?.innerText?.slice(0, 500)
+      }));
+      throw new Error("Chapter load diagnostic: " + JSON.stringify({readerDiagnostic,browserErrors:errors}) + "; " + error.message);
+    }
+    const founder = await page.evaluate(() => ({
+      visible: !!document.querySelector("#founderProfile"),
+      name: document.querySelector("#founderProfile h2")?.textContent,
+      email: document.querySelector('#founderProfile a[href^="mailto:"]')?.getAttribute("href"),
+      address: document.querySelector("#founderProfile address")?.textContent
+    }));
+    if (!founder.visible || founder.name !== "Prince Charles Tetteh" || founder.email !== "mailto:Prynceonline@gmail.com" || !founder.address?.includes("Gbawe Topbass")) throw new Error("Founder profile or address is missing: " + JSON.stringify(founder));
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 30000 });
@@ -203,8 +237,8 @@ const { chromium } = require("playwright");
       if (layout.startCards !== 3) throw new Error("Simple start actions missing at " + width + "px.");
     }
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('[aria-label="Open Scripture Luke 9:1-2"]').click();
-    await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "LUK" && document.querySelector("#bibleChapter")?.value === "9", { timeout: 30000 });
+    const optionalInspiration = await page.locator("#inspiration").isVisible().catch(() => false);
+    if (optionalInspiration) throw new Error("Optional video catalogue should stay out of the simple Bible reading experience.");
 
     await page.waitForFunction(async () => {
       if (!("serviceWorker" in navigator)) return false;
@@ -212,8 +246,8 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v15");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js"];
+      const cache = await caches.open("prynce-bible-shell-v24");
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
@@ -222,8 +256,20 @@ const { chromium } = require("playwright");
     offline = true;
     await page.context().setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    try {
+      await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    } catch (error) {
+      const offlineDiagnostic = await page.evaluate(async () => {
+        const status = document.querySelector("#readerStatus")?.textContent;
+        const db = await new Promise((resolve, reject) => { const req = indexedDB.open("prynce-bible-library", 2); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+        const saved = await new Promise((resolve, reject) => { const req = db.transaction("chapters").objectStore("chapters").get("prynce-chapter:eng_kjv:GEN:1"); req.onsuccess = () => resolve(!!req.result?.data); req.onerror = () => reject(req.error); });
+        return { online: navigator.onLine, status, savedGenesis1: saved, verseText: document.querySelector("#verseList")?.innerText?.slice(0, 250) };
+      });
+      throw new Error("Offline Genesis reopen diagnostic: " + JSON.stringify(offlineDiagnostic) + "; " + error.message);
+    }
     const offlineVerses = await page.locator("#verseList .verse-item").count();
+    if (await page.locator("#digitalReaderProgress").count() !== 1) throw new Error("Digital reading progress bar is missing.");
+    if (await page.locator(".digital-listen-dock").count() !== 1) throw new Error("Digital listening dock is missing.");
     if (!offlineVerses) throw new Error("Previously loaded Scripture did not reopen offline.");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Child-friendly home actions did not survive offline reload.");
     await page.context().setOffline(false);
