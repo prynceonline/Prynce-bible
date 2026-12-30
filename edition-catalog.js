@@ -73,7 +73,7 @@
         ? ((translation.languageEnglishName || translation.language || "Language not specified") + " · " + (translation.numberOfBooks || "?") + " books")
         : "Not found under this exact edition name in the connected open catalogue.");
       const license = translation
-        ? (translation.publicDomain ? "Public-domain flag reported by catalogue" : (translation.licenseNotice || translation.licenseNotes || "Edition-specific licence must be checked"))
+        ? (translation.license?.publicDomain ? "Public-domain flag reported by catalogue" : (translation.licenseNotice || translation.licenseNotes || "Edition-specific licence must be checked"))
         : "Text/audio not connected";
       const rights = create("p","edition-meta",license);
       const action = create("button","",translation ? "Open in PRYNCE Reader" : "Not yet available in reader");
