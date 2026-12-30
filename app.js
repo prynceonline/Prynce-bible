@@ -284,7 +284,7 @@
     addOptions(el.compareTranslation,state.translations,t=>t.id,optionLabel);
     const chosen=state.visibleTranslations.find(t=>t.id===preferredId)||state.visibleTranslations.find(t=>t.id==="twi_asa")||state.visibleTranslations.find(t=>t.id==="twi_aka")||state.visibleTranslations.find(t=>t.id==="ENGWEBP")||state.visibleTranslations[0];
     if(chosen)el.bibleTranslation.value=chosen.id;
-    else setStatus("No edition for this language is currently in the connected open catalogue. Use the Ghana Bible service cards below.");
+    else setStatus(state.lowDataMode?"Low-data mode shows a compact English Bible list. Turn it off to browse other verified free languages.":"No edition for this language is currently in the verified open catalogue.");
   }
   async function loadTranslations() {
     setStatus("Loading Bible translations and Ghanaian languages…");
@@ -296,7 +296,7 @@
       if(!state.visibleTranslations.length)renderTranslationChoices("ENGWEBP");
       await loadBooks();
       const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme/.test((t.englishName||"")+" "+(t.name||"")));
-      setStatus(state.lowDataMode?state.translations.length+" compact public-domain English Bibles ready · low-data mode avoids downloading the full language catalogue. Turn off Low-data mode to browse all verified open editions.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified open reuse terms. No subscription or account required.");
+      setStatus(state.lowDataMode?state.translations.length+" compact public-domain English Bibles ready · low-data mode avoids downloading the full language catalogue. Turn off Low-data mode to browse all verified open editions.":state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified open reuse terms. No subscription or account required.");
     }catch(error){
       const saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));
       if(!saved.length)throw error;
