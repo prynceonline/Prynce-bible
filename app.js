@@ -89,7 +89,7 @@
     if(!state.speechActive||state.speechIndex>=state.speechQueue.length){
       state.speechActive=false;
       if(el.playerStatus)el.playerStatus.textContent="Chapter narration finished.";
-      if(state.autoContinue)advanceChapter();
+      if(state.autoContinue)advanceChapter().catch(error=>{if(el.playerStatus)el.playerStatus.textContent="Next chapter could not load: "+error.message;});
       return;
     }
     const item=state.speechQueue[state.speechIndex++];
@@ -306,7 +306,7 @@
         const row=document.createElement("article");row.className="verse-item";
         const number=document.createElement("span");number.className="verse-number";number.textContent=String(item.verse);
         const verse=document.createElement("p");verse.className="verse-text";verse.textContent=item.text;
-        const label=document.createElement("small");label.textContent=item.book+" "+item.chapter+":"+item.verse;label.style.color="var(--purple)";
+        const label=document.createElement("button");label.type="button";label.className="verse-open";label.textContent="Open "+item.book+" "+item.chapter+":"+item.verse;label.addEventListener("click",()=>searchReference(item.book+" "+item.chapter+":"+item.verse));
         const buttons=document.createElement("div");buttons.className="verse-buttons";buttons.appendChild(label);
         row.append(number,verse,buttons);el.verseList.appendChild(row);
       });
@@ -385,7 +385,7 @@
   });
   el.saveOffline?.addEventListener("click",()=>{if(!state.chapter){setStatus("Open a chapter before saving it.");return;}try{localStorage.setItem(cacheKey(state.translation,state.book,state.chapterNumber),JSON.stringify(state.chapter));setStatus("Saved "+state.book+" "+state.chapterNumber+" for offline reading on this device.");el.saveOffline.textContent="✓ Saved offline";}catch{setStatus("Device storage is full. Clear some browser storage and try again.");}});
   el.previousChapter?.addEventListener("click",()=>{if(Number(el.bibleChapter.value)>1){el.bibleChapter.value=Number(el.bibleChapter.value)-1;loadChapterWithAudio().catch(e=>setStatus(e.message));}});
-  el.nextChapter?.addEventListener("click",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);if(Number(el.bibleChapter.value)<(book?.numberOfChapters||1)){el.bibleChapter.value=Number(el.bibleChapter.value)+1;loadChapterWithAudio().catch(e=>setStatus(e.message));}});
+  el.nextChapter?.addEventListener("click",()=>{advanceChapter().catch(e=>setStatus(e.message));});
   el.fontDown?.addEventListener("click",()=>{state.fontSize=Math.max(14,state.fontSize-1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
   el.fontUp?.addEventListener("click",()=>{state.fontSize=Math.min(28,state.fontSize+1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
   el.playChapterAudio?.addEventListener("click",()=>{if(el.chapterAudioVoice.value&&el.prynceAudio){stopSpeech();el.prynceAudio.src=el.chapterAudioVoice.value;el.prynceAudio.play().then(()=>{if(el.playerStatus)el.playerStatus.textContent="Playing chapter narration in the PRYNCE Player.";}).catch(()=>setStatus("Audio could not start. Press play in the player or check your connection."));}});
