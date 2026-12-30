@@ -9,7 +9,6 @@ const { chromium } = require("playwright");
   page.on("requestfailed", request => { if (!offline) errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")); });
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
-    await page.addInitScript(() => localStorage.setItem("prynce-low-data-mode", "true"));
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     try {
       await page.waitForFunction(() => {
@@ -27,6 +26,11 @@ const { chromium } = require("playwright");
       }));
       throw new Error("Bible catalogue did not initialise. " + JSON.stringify(debug) + " Errors: " + errors.join(" | ") + " " + error.message);
     }
+    const lowDataDefault = await page.locator("#lowDataMode").isChecked();
+    if (!lowDataDefault) throw new Error("Low-data mode must be enabled for first-time visitors.");
+    const easyStartCards = await page.locator("#easyStart .easy-start-card").count();
+    if (easyStartCards !== 3) throw new Error("Expected three simple, child-friendly start actions; got " + easyStartCards);
+    if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
     const defaultEdition = await page.locator("#bibleTranslation").inputValue();
     if (defaultEdition !== "eng_kjv") throw new Error("King James Version should be the first-open default; got " + defaultEdition);
     try {
