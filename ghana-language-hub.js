@@ -24,6 +24,13 @@
     "Konkomba","Kasem","Bimoba","Chumburung","Wali","Sisaali","Buli","Nafaanra","Vagala","Deg","Nawuri",
     "Nkonya","Ahanta","Logba","Tuwuli","Siwu","Sekpele","Tafi","Sɛlɛɛ","Jwira-Pepesa","Ghanaian Sign Language"
   ];
+  additional.push(
+    "Abron","Gikyode","Adele","Adangbe","Adamorobe Sign Language","Animere","Anyin","Anufo","Bassari",
+    "Chala","Cherepon","Foodo","Gua","Hanga","Kplang","Krachi","Larteh","Lelemi","Ligbi","Lobi",
+    "Mossi","Mandinka","Nchumbulu","Nawdm","Nyangbo","Safaliba","Sehwi","Paasaal","Sele",
+    "Western Sisaala","Tampulma","Wasaw","Kanton","Ikposo","Lama","Kabiyè","Tem","Bouna Kulango",
+    "Koyraboro Senni","Tumulung Sisaala","Chakali","Klao","Nkam","Dwang","Nchumbulu"
+  );
   const bsg="https://biblesociety-ghana.org/about-us/";
   const dbs="https://arc.dbs.org/data/countries/GH/";
   const normalize=s=>String(s||"").toLocaleLowerCase();
