@@ -2,7 +2,7 @@
  * Wix reserves /sw.js for its own worker, so this file uses a project-specific name.
  * Cache the app shell and small Bible JSON files; keep full Bible downloads in IndexedDB.
  */
-const SHELL_CACHE="prynce-bible-shell-v11";
+const SHELL_CACHE="prynce-bible-shell-v12";
 const API_CACHE="prynce-bible-api-v1";
 const SHELL=["./","./index.html","./styles.css","./app.js","./edition-catalog.js","./faith-workspace.js","./rooted-inspired.js","./study-tools.js","./inspiration.js","./manifest.json","./easy-mode.css","./easy-mode.js","./global-editions.js","./assets/prynce-bible.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(SHELL_CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
