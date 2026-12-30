@@ -4,7 +4,9 @@
   const $ = id => document.getElementById(id);
   const videos = [
     {id:"W9fR7sHw9Y8",title:"The Good Life Jesus Promises",reference:"Matthew 5:3–16",description:"BibleProject visual commentary on the Beatitudes, salt and light.",source:"BibleProject · Verified channel"},
-    {id:"G-2e9mMf7E8",title:"The Gospel of John · Chapters 1–12",reference:"John 1:1–18",description:"BibleProject overview of the Gospel of John and Jesus as the Word.",source:"BibleProject · Official video"}
+    {id:"G-2e9mMf7E8",title:"The Gospel of John · Chapters 1–12",reference:"John 1:1–18",description:"BibleProject overview of the Gospel of John and Jesus as the Word.",source:"BibleProject · Verified channel"},
+    {id:"Xd_n-2Bg3Fo",title:"What Does Jesus Do with His Authority?",reference:"Mark 1:21–28 · Luke 9:1–2",description:"Jesus redefines authority and shares power with his followers so they can form a family shaped by love.",source:"BibleProject · Verified channel"},
+    {id:"1_JMZNIWybs",title:"What Is the Spirit of God?",reference:"Acts 1:8 · Acts 2:1–4",description:"Follow the Spirit through Scripture and explore how God's Spirit empowers people for God's work.",source:"BibleProject · Verified channel"}
   ];
   const grid=$("inspirationVideoGrid"), player=$("inspirationVideoPlayer"), title=$("inspirationVideoTitle"), caption=$("inspirationVideoCaption");
   function loadVideo(video){
@@ -32,19 +34,5 @@
     });
     card.append(heading,ref,desc,source,watch,read);grid?.append(card);
 
-  });
-  const auto=$("continuousBibleReading"),audio=$("prynceAudio"),status=$("playerStatus");
-  if(auto){
-    auto.checked=localStorage.getItem("prynce-continuous-reading")==="true";
-    auto.addEventListener("change",()=>{localStorage.setItem("prynce-continuous-reading",String(auto.checked));if(status)status.textContent=auto.checked?"Continuous Bible reading is on. The next chapter will load after the current narration.":"Continuous Bible reading is off.";});
-  }
-  audio?.addEventListener("ended",()=>{
-    if(!auto?.checked)return;
-    const chapter=$("bibleChapter"),before=chapter?.value;
-    if(status)status.textContent="Chapter finished. Loading the next chapter…";
-    $("nextChapter")?.click();
-    window.setTimeout(()=>{
-      if(chapter?.value===before&&status)status.textContent="You have reached the end of this book. Choose another book to continue reading.";
-    },1800);
   });
 })();
