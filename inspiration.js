@@ -3,10 +3,10 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const videos = [
-    {id:"W9fR7sHw9Y8",title:"The Good Life Jesus Promises",reference:"Matthew 5:3–16",description:"BibleProject visual commentary on the Beatitudes, salt and light.",source:"BibleProject · Verified channel"},
-    {id:"G-2e9mMf7E8",title:"The Gospel of John · Chapters 1–12",reference:"John 1:1–18",description:"BibleProject overview of the Gospel of John and Jesus as the Word.",source:"BibleProject · Verified channel"},
-    {id:"Xd_n-2Bg3Fo",title:"What Does Jesus Do with His Authority?",reference:"Mark 1:21–28 · Luke 9:1–2",description:"Jesus redefines authority and shares power with his followers so they can form a family shaped by love.",source:"BibleProject · Verified channel"},
-    {id:"1_JMZNIWybs",title:"What Is the Spirit of God?",reference:"Acts 1:8 · Acts 2:1–4",description:"Follow the Spirit through Scripture and explore how God's Spirit empowers people for God's work.",source:"BibleProject · Verified channel"}
+    {id:"W9fR7sHw9Y8",title:"The Good Life Jesus Promises",reference:"Matthew 5:3-16",description:"BibleProject visual commentary on the Beatitudes, salt and light.",source:"BibleProject · Verified channel"},
+    {id:"G-2e9mMf7E8",title:"The Gospel of John · Chapters 1–12",reference:"John 1:1-18",description:"BibleProject overview of the Gospel of John and Jesus as the Word.",source:"BibleProject · Verified channel"},
+    {id:"Xd_n-2Bg3Fo",title:"What Does Jesus Do with His Authority?",reference:"Mark 1:21-28",description:"Jesus redefines authority and shares power with his followers so they can form a family shaped by love. Related reading: Luke 9:1-2.",source:"BibleProject · Verified channel"},
+    {id:"1_JMZNIWybs",title:"What Is the Spirit of God?",reference:"Acts 1:8",description:"Follow the Spirit through Scripture and explore how God's Spirit empowers people for God's work. Related reading: Acts 2:1-4.",source:"BibleProject · Verified channel"}
   ];
   const grid=$("inspirationVideoGrid"), player=$("inspirationVideoPlayer"), title=$("inspirationVideoTitle"), caption=$("inspirationVideoCaption");
   function loadVideo(video){
