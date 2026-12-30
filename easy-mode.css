@@ -44,3 +44,28 @@ button,input,select{min-height:42px}
 }
 @media(min-width:761px) and (max-width:1050px){.easy-start-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.easy-motion,.easy-start-card{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+
+/* PRYNCE BIBLE — universal touch, reading and reduced-data refinements. */
+.easy-start,.easy-player-launch,.reader,.player,.inspiration-centre{scroll-margin-top:86px}
+.easy-start-card{min-height:112px;border-width:1.5px}
+.easy-start-card strong{font-size:clamp(16px,1.4vw,18px)}
+.easy-start-card small{font-size:13px}
+.easy-start-card:focus-visible,.easy-player-launch button:focus-visible,.easy-bottom-nav button:focus-visible{outline:3px solid #8a62d2;outline-offset:3px}
+.easy-player-launch{border-radius:20px;box-shadow:0 8px 28px #24183b0a}
+.easy-player-launch button{min-height:54px}
+@media(max-width:760px){
+ .easy-start-card{min-height:94px;padding:15px}
+ .easy-start-card .easy-icon{width:56px;height:56px;flex-basis:56px}
+ .easy-start-card strong{font-size:16px}
+ .easy-start-card small{font-size:13px}
+ .easy-bottom-nav{bottom:max(10px,env(safe-area-inset-bottom));}
+ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .install-button{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(min-width:761px){
+ .easy-start-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ .easy-start-card,.easy-motion{animation:none!important;transition:none!important;transform:none!important}
+}
