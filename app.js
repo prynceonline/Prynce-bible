@@ -1,184 +1,147 @@
-const menuToggle = document.getElementById("menuToggle");
-const mainNav = document.getElementById("mainNav");
-if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
-    const open = mainNav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(open));
-  });
-  mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  }));
-}
-document.getElementById("year").textContent = new Date().getFullYear();
-const audio = document.getElementById("prynceAudio");
-const audioFile = document.getElementById("audioFile");
-const audioUrl = document.getElementById("audioUrl");
-const loadAudio = document.getElementById("loadAudio");
-const playerStatus = document.getElementById("playerStatus");
-let localAudioUrl = null;
-if (audioFile && audio) {
-  audioFile.addEventListener("change", () => {
-    const file = audioFile.files && audioFile.files[0];
-    if (!file) return;
-    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
-    localAudioUrl = URL.createObjectURL(file);
-    audio.src = localAudioUrl;
-    audio.load();
-    if (playerStatus) playerStatus.textContent = "Ready: " + file.name;
-  });
-}
-if (loadAudio && audio && audioUrl) {
-  loadAudio.addEventListener("click", () => {
-    const value = audioUrl.value.trim();
-    try {
-      const parsed = new URL(value);
-      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Use an HTTP or HTTPS audio URL.");
-      audio.src = parsed.href;
-      audio.load();
-      if (playerStatus) playerStatus.textContent = "Audio source loaded. Press play to listen.";
-    } catch (error) {
-      if (playerStatus) playerStatus.textContent = "Enter a valid direct HTTPS or HTTP audio file URL.";
-    }
-  });
-}
-if (audio) audio.addEventListener("error", () => {
-  if (playerStatus) playerStatus.textContent = "This audio could not be played. Check the link, format, access and provider permissions.";
-});
-
-/* PRYNCE BIBLE live Scripture reader: fetch one requested chapter/passage at a time. */
+/* PRYNCE BIBLE — scripture library, study tools, bookmarks, offline chapters and player. */
 (() => {
-  const API = "https://bible-api.com";
-  const translationSelect = document.getElementById("bibleTranslation");
-  const bookSelect = document.getElementById("bibleBook");
-  const chapterSelect = document.getElementById("bibleChapter");
-  const loadButton = document.getElementById("loadChapter");
-  const searchForm = document.getElementById("verseSearch");
-  const searchInput = document.getElementById("verseReference");
-  const status = document.getElementById("readerStatus");
-  const list = document.getElementById("verseList");
-  if (!translationSelect || !bookSelect || !chapterSelect || !list) return;
-
-  let books = [];
-  const safeText = value => String(value ?? "");
-  const setStatus = message => { status.textContent = message; };
-  const addOption = (select, value, label) => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    select.appendChild(option);
-  };
-  const renderVerses = (verses, heading) => {
-    list.replaceChildren();
-    if (!Array.isArray(verses) || !verses.length) {
-      const empty = document.createElement("p");
-      empty.className = "reader-placeholder";
-      empty.textContent = "No verses were returned for this selection.";
-      list.appendChild(empty);
-      return;
-    }
-    verses.forEach(verse => {
-      const row = document.createElement("article");
-      row.className = "verse-item";
-      const number = document.createElement("span");
-      number.className = "verse-number";
-      number.textContent = safeText(verse.verse);
-      const text = document.createElement("p");
-      text.className = "verse-text";
-      text.textContent = safeText(verse.text).trim();
-      const save = document.createElement("button");
-      save.type = "button";
-      save.className = "verse-save";
-      const key = "prynce-bible-bookmarks";
-      const reference = safeText(verse.book || heading) + " " + safeText(verse.chapter) + ":" + safeText(verse.verse);
-      const getSaved = () => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } };
-      const updateLabel = () => { save.textContent = getSaved().some(item => item.reference === reference && item.translation === translationSelect.value) ? "★ Saved" : "☆ Save"; };
-      save.addEventListener("click", () => {
-        const saved = getSaved();
-        const index = saved.findIndex(item => item.reference === reference && item.translation === translationSelect.value);
-        if (index >= 0) saved.splice(index, 1);
-        else saved.push({reference, translation: translationSelect.value, text: text.textContent});
-        try { localStorage.setItem(key, JSON.stringify(saved)); updateLabel(); }
-        catch { setStatus("Bookmarks could not be saved on this device."); }
-      });
-      updateLabel();
-      row.append(number, text, save);
-      list.appendChild(row);
-    });
-  };
-
-  async function loadBooks() {
-    const translation = translationSelect.value;
-    setStatus("Loading books…");
-    bookSelect.replaceChildren();
-    chapterSelect.replaceChildren();
-    const response = await fetch(API + "/data/" + encodeURIComponent(translation));
-    if (!response.ok) throw new Error("Could not load the book list (" + response.status + ").");
-    const data = await response.json();
-    books = data.books || [];
-    books.forEach(book => addOption(bookSelect, book.id, book.name));
-    await loadChapters();
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const API = "https://bible.helloao.org/api";
+  const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio"];
+  const el = Object.fromEntries(ids.map(id => [id,$(id)]));
+  const state = {translations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null};
+  const BOOK_NAMES = {GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth",1SA:"1 Samuel",2SA:"2 Samuel",1KI:"1 Kings",2KI:"2 Kings",1CH:"1 Chronicles",2CH:"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Solomon",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans",1CO:"1 Corinthians",2CO:"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians",1TH:"1 Thessalonians",2TH:"2 Thessalonians",1TI:"1 Timothy",2TI:"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James",1PE:"1 Peter",2PE:"2 Peter",1JN:"1 John",2JN:"2 John",3JN:"3 John",JUD:"Jude",REV:"Revelation"};
+  const text = value => String(value ?? "");
+  const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
+  async function getJSON(url) {
+    const response = await fetch(url,{headers:{Accept:"application/json"}});
+    if(!response.ok) throw new Error("Scripture service returned "+response.status);
+    return response.json();
   }
-
-  async function loadChapters() {
-    const translation = translationSelect.value;
-    const book = bookSelect.value;
-    if (!book) return;
-    setStatus("Loading chapter list…");
-    const response = await fetch(API + "/data/" + encodeURIComponent(translation) + "/" + encodeURIComponent(book));
-    if (!response.ok) throw new Error("Could not load chapters (" + response.status + ").");
-    const data = await response.json();
-    const chapters = data.chapters || [];
-    chapterSelect.replaceChildren();
-    chapters.forEach(chapter => addOption(chapterSelect, chapter.chapter, String(chapter.chapter)));
+  function addOptions(select,items,value,label) {
+    select.replaceChildren();
+    items.forEach(item => { const option=document.createElement("option"); option.value=value(item); option.textContent=label(item); select.appendChild(option); });
+  }
+  function selectedTranslation() { return state.translations.find(item=>item.id===el.bibleTranslation.value); }
+  function savedBookmarks() { try{return JSON.parse(localStorage.getItem("prynce-bible-bookmarks")||"[]");}catch{return[];} }
+  function saveBookmark(ref,verseText,translation) {
+    const items=savedBookmarks(), index=items.findIndex(item=>item.reference===ref&&item.translation===translation);
+    if(index>=0) items.splice(index,1); else items.push({reference:ref,text:verseText,translation,createdAt:new Date().toISOString()});
+    localStorage.setItem("prynce-bible-bookmarks",JSON.stringify(items));
+  }
+  function cacheKey(translation,book,chapter){return "prynce-chapter:"+translation+":"+book+":"+chapter;}
+  function renderChapter(data,translationId) {
+    state.chapterData=data; state.compareData=null;
+    const content=data.chapter?.content||[];
+    el.verseList.replaceChildren();
+    let count=0;
+    content.forEach(item=>{
+      if(item.type==="heading"){const heading=document.createElement("h3");heading.className="verse-heading";heading.textContent=item.text;el.verseList.appendChild(heading);return;}
+      if(item.type!=="verse") return;
+      count++;
+      const row=document.createElement("article");row.className="verse-item";
+      const number=document.createElement("span");number.className="verse-number";number.textContent=item.number;
+      const verse=document.createElement("p");verse.className="verse-text";verse.style.fontSize=state.fontSize+"px";verse.textContent=item.text;
+      const buttons=document.createElement("div");buttons.className="verse-buttons";
+      const reference=(data.book?.commonName||data.book?.name||state.book)+" "+state.chapterNumber+":"+item.number;
+      const save=document.createElement("button");save.type="button";save.className="verse-save";
+      const updateSave=()=>save.textContent=savedBookmarks().some(v=>v.reference===reference&&v.translation===translationId)?"★ Saved":"☆ Save";
+      updateSave();save.addEventListener("click",()=>{saveBookmark(reference,item.text,translationId);updateSave();});
+      const share=document.createElement("button");share.type="button";share.className="verse-share";share.textContent="Share";
+      share.addEventListener("click",async()=>{const payload=reference+" ("+translationId+") "+item.text;try{if(navigator.share)await navigator.share({title:"PRYNCE BIBLE · "+reference,text:payload});else if(navigator.clipboard){await navigator.clipboard.writeText(payload);share.textContent="Copied";}}catch{}});
+      buttons.append(save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
+    });
+    const translation=data.translation||selectedTranslation();
+    const notice=translation?.licenseNotice||translation?.licenseNotes||"Review this edition's licence before reproducing or redistributing its text.";
+    el.readerAttribution.firstChild.textContent=(translation?.name||translationId)+" · "+count+" verses · "+notice+" ";
+    const licenseLink=document.createElement("a");licenseLink.href=translation?.licenseUrl||"https://bible.helloao.org/docs/reference/translations/";licenseLink.target="_blank";licenseLink.rel="noopener";licenseLink.textContent="Edition licence ↗";el.readerAttribution.appendChild(licenseLink);
+    el.readerAttribution.append(" · Scripture data: Free Use Bible API.");
+    setStatus((data.book?.commonName||data.book?.name||state.book)+" "+state.chapterNumber+" · "+count+" verses · "+(navigator.onLine?"Online":"Offline copy"));
+    setupAudio(data);
+    if(el.saveOffline)el.saveOffline.textContent="↓ Save chapter offline";
+  }
+  function setupAudio(data) {
+    const links=data.thisChapterAudioLinks||{};
+    const entries=Object.entries(links);
+    if(!entries.length){el.chapterAudioPanel.hidden=true;return;}
+    el.chapterAudioPanel.hidden=false;
+    addOptions(el.chapterAudioVoice,entries,entry=>entry[1],entry=>entry[0]+" narration");
+    el.playChapterAudio.disabled=false;
+  }
+  async function loadChapter(useCache=true) {
+    state.translation=el.bibleTranslation.value;state.book=el.bibleBook.value;state.chapterNumber=Number(el.bibleChapter.value);
+    const key=cacheKey(state.translation,state.book,state.chapterNumber);
+    setStatus("Loading "+(BOOK_NAMES[state.book]||state.book)+" "+state.chapterNumber+"…");
+    try{
+      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/"+encodeURIComponent(state.book)+"/"+state.chapterNumber+".simple.json");
+      state.chapter=data;renderChapter(data,state.translation);
+      try{localStorage.setItem(key,JSON.stringify(data));}catch{}
+    }catch(error){
+      if(useCache){try{const cached=localStorage.getItem(key);if(cached){const data=JSON.parse(cached);state.chapter=data;renderChapter(data,state.translation);setStatus("Offline saved chapter · "+(data.book?.commonName||state.book)+" "+state.chapterNumber);return;}}catch{}}
+      setStatus("Could not load this chapter. Check your connection or try a saved offline chapter. "+error.message);
+    }
+  }
+  async function loadBooks() {
+    state.translation=el.bibleTranslation.value;
+    setStatus("Loading books for "+state.translation+"…");
+    const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/books.json");
+    state.books=data.books||[];
+    addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name);
     await loadChapter();
   }
-
-  async function loadChapter() {
-    const translation = translationSelect.value;
-    const book = bookSelect.value;
-    const chapter = chapterSelect.value;
-    if (!book || !chapter) return;
-    const bookName = bookSelect.options[bookSelect.selectedIndex]?.textContent || book;
-    setStatus("Loading " + bookName + " " + chapter + "…");
-    list.replaceChildren();
-    const response = await fetch(API + "/data/" + encodeURIComponent(translation) + "/" + encodeURIComponent(book) + "/" + encodeURIComponent(chapter));
-    if (!response.ok) throw new Error("Could not load this chapter (" + response.status + ").");
-    const data = await response.json();
-    renderVerses(data.verses, bookName + " " + chapter);
-    setStatus((data.verses || []).length + " verses loaded · " + (data.translation?.name || translation) + " · " + (data.translation?.license || "Check edition licence"));
+  async function loadTranslations() {
+    setStatus("Loading the worldwide translation catalogue…");
+    const data=await getJSON(API+"/available_translations.json");
+    state.translations=(data.translations||[]).filter(t=>t.availableFormats?.includes("json")).sort((a,b)=>(a.languageEnglishName||a.language||"").localeCompare(b.languageEnglishName||b.language||"")||a.englishName.localeCompare(b.englishName));
+    const optionLabel=t=>(t.englishName||t.name)+" · "+(t.languageEnglishName||t.language||"")+" · "+t.shortName;
+    addOptions(el.bibleTranslation,state.translations,t=>t.id,optionLabel);
+    addOptions(el.compareTranslation,state.translations,t=>t.id,optionLabel);
+    const preferred=state.translations.find(t=>t.id==="engwebp")||state.translations.find(t=>t.id==="BSB")||state.translations.find(t=>t.id==="KJV")||state.translations[0];
+    if(preferred)el.bibleTranslation.value=preferred.id;
+    await loadBooks();
+    setStatus(state.translations.length+" Bible editions and languages available in the connected catalogue. Each edition carries its own licence.");
   }
-
-  async function searchPassage(reference) {
-    const translation = translationSelect.value;
-    setStatus("Searching Scripture for " + reference + "…");
-    list.replaceChildren();
-    const url = API + "/" + encodeURIComponent(reference).replace(/%20/g, "+") + "?translation=" + encodeURIComponent(translation);
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Passage not found or unavailable (" + response.status + ").");
-    const data = await response.json();
-    renderVerses(data.verses, data.reference || reference);
-    setStatus((data.verses || []).length + " verses found · " + (data.translation_name || translation));
+  async function searchReference(reference) {
+    const match=reference.trim().match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
+    if(!match){setStatus("Use a reference such as John 3:16, Psalm 23 or Genesis 1.");return;}
+    const bookName=match[1].toLowerCase().replace(/\s+/g," ");
+    const book=state.books.find(b=>(b.commonName||b.name).toLowerCase()===bookName||(b.shortName||"").toLowerCase()===bookName)||Object.entries(BOOK_NAMES).map(([id,name])=>({id,name})).find(b=>b.name.toLowerCase()===bookName);
+    if(!book){setStatus("That book is not available in the selected translation.");return;}
+    el.bibleBook.value=book.id;await loadChapter();
+    if(match[3]){const verseNumber=Number(match[3]);const target=[...el.verseList.querySelectorAll(".verse-item")].find(row=>row.querySelector(".verse-number")?.textContent===String(verseNumber));target?.scrollIntoView({behavior:"smooth",block:"center"});if(match[4])setStatus(reference+" · displaying chapter; requested range "+match[3]+"–"+match[4]+".");}
   }
-
-  translationSelect.addEventListener("change", () => loadBooks().catch(error => setStatus(error.message)));
-  bookSelect.addEventListener("change", () => loadChapters().catch(error => setStatus(error.message)));
-  loadButton?.addEventListener("click", () => loadChapter().catch(error => setStatus(error.message)));
-  searchForm?.addEventListener("submit", event => {
-    event.preventDefault();
-    const reference = searchInput.value.trim();
-    if (reference) searchPassage(reference).catch(error => setStatus(error.message));
-  });
-
-  fetch(API + "/data")
-    .then(response => { if (!response.ok) throw new Error("Translation catalogue is unavailable."); return response.json(); })
-    .then(data => {
-      const translations = (data.translations || []).filter(item => /public domain|cc by/i.test(item.license || ""));
-      translationSelect.replaceChildren();
-      translations.forEach(item => addOption(translationSelect, item.identifier, item.name + " — " + item.license));
-      const preferred = translations.find(item => item.identifier === "web");
-      if (preferred) translationSelect.value = preferred.identifier;
-      return loadBooks();
-    })
-    .catch(error => setStatus(error.message + " Check your connection and try again."));
+  async function compareChapter() {
+    const other=el.compareTranslation.value;if(!other||other===el.bibleTranslation.value){setStatus("Choose a different translation to compare.");return;}
+    setStatus("Loading parallel translation…");
+    try{
+      const data=await getJSON(API+"/"+encodeURIComponent(other)+"/"+encodeURIComponent(state.book)+"/"+state.chapterNumber+".simple.json");
+      const left=state.chapter?.chapter?.content?.filter(v=>v.type==="verse")||[];
+      const right=data.chapter?.content?.filter(v=>v.type==="verse")||[];
+      const rightMap=new Map(right.map(v=>[v.number,v.text]));
+      el.verseList.replaceChildren();
+      left.forEach(v=>{
+        const row=document.createElement("div");row.className="compare-row";
+        [[state.translation,v.text],[other,rightMap.get(v.number)||"Verse unavailable in this edition."]].forEach(([name,verseText])=>{
+          const cell=document.createElement("div");cell.className="compare-cell";const label=document.createElement("small");label.textContent=name+" · "+v.number;const p=document.createElement("p");p.textContent=verseText;cell.append(label,p);row.appendChild(cell);
+        });el.verseList.appendChild(row);
+      });
+      setStatus("Side-by-side comparison · "+state.book+" "+state.chapterNumber+" · "+state.translation+" vs "+other);
+    }catch(error){setStatus("Could not compare this edition: "+error.message);}
+  }
+  el.menuToggle?.addEventListener("click",()=>{const open=el.mainNav.classList.toggle("open");el.menuToggle.setAttribute("aria-expanded",String(open));});
+  el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
+  if(el.year)el.year.textContent=new Date().getFullYear();
+  el.bibleTranslation?.addEventListener("change",()=>loadBooks().catch(e=>setStatus(e.message)));
+  el.bibleBook?.addEventListener("change",()=>loadChapter());
+  el.loadChapter?.addEventListener("click",()=>loadChapter());
+  el.verseSearch?.addEventListener("submit",event=>{event.preventDefault();searchReference(el.verseReference.value).catch(e=>setStatus(e.message));});
+  el.compareButton?.addEventListener("click",compareChapter);
+  el.saveOffline?.addEventListener("click",()=>{if(!state.chapter){setStatus("Open a chapter before saving it.");return;}try{localStorage.setItem(cacheKey(state.translation,state.book,state.chapterNumber),JSON.stringify(state.chapter));setStatus("Saved "+state.book+" "+state.chapterNumber+" for offline reading on this device.");el.saveOffline.textContent="✓ Saved offline";}catch{setStatus("Device storage is full. Clear some browser storage and try again.");}});
+  el.previousChapter?.addEventListener("click",()=>{if(Number(el.bibleChapter.value)>1){el.bibleChapter.value=Number(el.bibleChapter.value)-1;loadChapter();}});
+  el.nextChapter?.addEventListener("click",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);if(Number(el.bibleChapter.value)<(book?.numberOfChapters||1)){el.bibleChapter.value=Number(el.bibleChapter.value)+1;loadChapter();}});
+  el.fontDown?.addEventListener("click",()=>{state.fontSize=Math.max(14,state.fontSize-1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
+  el.fontUp?.addEventListener("click",()=>{state.fontSize=Math.min(28,state.fontSize+1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
+  el.playChapterAudio?.addEventListener("click",()=>{if(el.chapterAudioVoice.value&&el.prynceAudio){el.prynceAudio.src=el.chapterAudioVoice.value;el.prynceAudio.play().then(()=>{if(el.playerStatus)el.playerStatus.textContent="Playing chapter narration in the PRYNCE Player.";}).catch(()=>setStatus("Audio could not start. Press play in the player or check your connection."));}});
+  let localAudioUrl=null;
+  el.audioFile?.addEventListener("change",()=>{const file=el.audioFile.files?.[0];if(!file)return;if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);localAudioUrl=URL.createObjectURL(file);el.prynceAudio.src=localAudioUrl;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Ready: "+file.name;});
+  el.loadAudio?.addEventListener("click",()=>{try{const url=new URL(el.audioUrl.value.trim());if(!["http:","https:"].includes(url.protocol))throw Error();el.prynceAudio.src=url.href;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Audio loaded. Press play."; }catch{if(el.playerStatus)el.playerStatus.textContent="Enter a valid direct audio URL."; }});
+  el.prynceAudio?.addEventListener("error",()=>{if(el.playerStatus)el.playerStatus.textContent="Audio unavailable or unsupported. Try another narration."});
+  loadTranslations().catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
