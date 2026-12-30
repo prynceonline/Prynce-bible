@@ -98,6 +98,21 @@
     });
     status.textContent = available + " of these 12 editions are matched and cleared for in-reader commercial use. Unmatched or uncleared editions remain disabled; no external publisher redirects or substitute texts are used.";
   }
+  const savedLowData=localStorage.getItem("prynce-low-data-mode");
+  const connection=navigator.connection;
+  const lowData=savedLowData==="true"||(savedLowData===null&&(connection?.saveData===true||["slow-2g","2g"].includes(connection?.effectiveType||"")));
+  if(lowData){
+    const reader=document.getElementById("read");
+    if(reader&&!document.getElementById("editionLibrary")){
+      addStyles();
+      const section=create("section");section.id="editionLibrary";
+      section.append(create("p","eyebrow","LOW-DATA MODE"),create("h2","","Compact Bible library is active"),create("p","status","The extended edition catalogue is paused to save mobile data. The three public-domain English Bibles in the reader remain free and available. Turn off Low-data mode to browse the wider verified catalogue."));
+      const button=create("button","","Browse all free Bible editions");
+      button.addEventListener("click",()=>{localStorage.setItem("prynce-low-data-mode","false");window.location.reload();});
+      section.append(button);reader.appendChild(section);
+    }
+    return;
+  }
   fetch(API + "/available_translations.json",{headers:{Accept:"application/json"}})
     .then(response => { if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")"); return response.json(); })
     .then(data => mount((data.translations || []).filter(t => t.availableFormats?.includes("json"))))
