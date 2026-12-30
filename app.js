@@ -1,4 +1,5 @@
 /* PRYNCE BIBLE — scripture library, study tools, bookmarks, offline chapters and player. */
+/* Startup fallback and offline-shell cache recovery are enabled. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
