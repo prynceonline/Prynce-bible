@@ -60,6 +60,63 @@ const { chromium } = require("playwright");
     const originalSources = await page.locator('.inspiration-video-card a[href*="youtube.com/watch"]').count();
     if (refs < 4 || originalSources < 2) throw new Error("Expected each publisher-verified video to have Scripture links and an original-source link.");
 
+    // Verify every chapter route and verse payload for all three editions enabled
+    // in the compact offline-first reader. Retry transient API failures, but fail
+    // the release if any chapter remains unavailable or has no verse content.
+    const bibleApi = "https://bible.helloao.org/api";
+    const editionChecks = {};
+    async function fetchCheckedJson(url, label) {
+      let lastError;
+      for (let attempt = 1; attempt <= 4; attempt++) {
+        try {
+          const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+          if (response.ok) return await response.json();
+          if (![429, 500, 502, 503, 504].includes(response.status)) {
+            throw new Error(label + " returned HTTP " + response.status);
+          }
+          lastError = new Error(label + " returned HTTP " + response.status);
+        } catch (error) {
+          lastError = error;
+        }
+        if (attempt < 4) await new Promise(resolve => setTimeout(resolve, 400 * attempt * attempt));
+      }
+      throw new Error(label + " failed after retries: " + (lastError?.message || "unknown error"));
+    }
+    for (const editionId of ["eng_kjv", "BSB", "ENGWEBP"]) {
+      const catalogue = await fetchCheckedJson(bibleApi + "/" + editionId + "/books.json", editionId + " book catalogue");
+      const books = catalogue.books || [];
+      if (books.length !== 66) throw new Error(editionId + " should expose 66 books; found " + books.length + ".");
+      const ids = new Set(books.map(book => book.id));
+      if (ids.size !== 66) throw new Error(editionId + " contains duplicate or missing book identifiers.");
+      if (books.some(book => !Number.isInteger(Number(book.numberOfChapters)) || Number(book.numberOfChapters) < 1)) {
+        throw new Error(editionId + " has a book with missing or invalid chapter counts.");
+      }
+      const routes = books.flatMap(book => Array.from(
+        { length: Number(book.numberOfChapters) },
+        (_, index) => ({ book: book.id, chapter: index + 1 })
+      ));
+      let cursor = 0;
+      const workers = Array.from({ length: 8 }, async () => {
+        while (cursor < routes.length) {
+          const route = routes[cursor++];
+          const label = editionId + " " + route.book + " " + route.chapter;
+          const chapterData = await fetchCheckedJson(
+            bibleApi + "/" + editionId + "/" + encodeURIComponent(route.book) + "/" + route.chapter + ".json",
+            label
+          );
+          const verses = (chapterData.chapter?.content || []).filter(item => item.type === "verse");
+          if (!verses.length) throw new Error(label + " returned no verse content.");
+        }
+      });
+      await Promise.all(workers);
+      editionChecks[editionId] = {
+        books: books.length,
+        chapters: routes.length,
+        everyChapterRouteVerified: routes.length,
+        everyChapterHasVerses: true
+      };
+    }
+
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const layout = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth, startCards: document.querySelectorAll("#easyStart .easy-start-card").length }));
@@ -93,7 +150,7 @@ const { chromium } = require("playwright");
     await page.context().setOffline(false);
 
     if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
-    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
+    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", editionChecks, inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
   } finally {
     await browser.close();
   }
