@@ -5,7 +5,7 @@
   const API = "https://bible.helloao.org/api";
   const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleLanguage","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation","lowDataMode"];
   const el = Object.fromEntries(ids.map(id => [id,$(id)]));
-  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",lowDataMode:localStorage.getItem("prynce-low-data-mode")!=="false",speechQueue:[],speechIndex:0,speechActive:false,speechPaused:false,speechRate:Number(localStorage.getItem("prynce-playback-speed"))||1};
+  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",lowDataMode:localStorage.getItem("prynce-low-data-mode")!=="false",speechQueue:[],speechIndex:0,speechActive:false,speechPaused:false,speechRate:Number(localStorage.getItem("prynce-playback-speed"))||1,loadGeneration:0,chapterGeneration:0};
   const DB_NAME="prynce-bible-library",DB_VERSION=2;
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("translations"))db.createObjectStore("translations",{keyPath:"id"});if(!db.objectStoreNames.contains("chapters"))db.createObjectStore("chapters",{keyPath:"key"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -205,22 +205,28 @@
     }
   }
   async function loadChapter(useCache=true) {
-    state.translation=el.bibleTranslation.value;state.book=el.bibleBook.value;state.chapterNumber=Number(el.bibleChapter.value);
-    const key=cacheKey(state.translation,state.book,state.chapterNumber);
-    setStatus("Loading "+(BOOK_NAMES[state.book]||state.book)+" "+state.chapterNumber+"…");
-    const downloaded=state.fullBible?.id===state.translation?chapterFromDownloadedBible(state.fullBible,state.book,state.chapterNumber):null;
-    if(downloaded){state.chapter=downloaded;renderChapter(downloaded,state.translation);setStatus("Downloaded Bible · "+(downloaded.book?.commonName||state.book)+" "+state.chapterNumber+" · works offline");return;}
+    const generation=++state.chapterGeneration;
+    const translation=el.bibleTranslation.value,bookId=el.bibleBook.value,chapterNumber=Number(el.bibleChapter.value);
+    if(!translation||!bookId){state.autoPlayOnLoad=false;return;}
+    state.translation=translation;state.book=bookId;state.chapterNumber=chapterNumber;
+    const current=()=>generation===state.chapterGeneration&&translation===el.bibleTranslation.value&&bookId===el.bibleBook.value&&chapterNumber===Number(el.bibleChapter.value);
+    const key=cacheKey(translation,bookId,chapterNumber);
+    setStatus("Loading "+(BOOK_NAMES[bookId]||bookId)+" "+chapterNumber+"…");
+    const downloaded=state.fullBible?.id===translation?chapterFromDownloadedBible(state.fullBible,bookId,chapterNumber):null;
+    if(downloaded){if(!current())return;state.chapter=downloaded;renderChapter(downloaded,translation);setStatus("Downloaded Bible · "+(downloaded.book?.commonName||bookId)+" "+chapterNumber+" · works offline");return;}
     if(useCache&&!navigator.onLine){
-      try{const cached=await dbGetChapter(key);if(cached){state.chapter=cached;renderChapter(cached,state.translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||state.book)+" "+state.chapterNumber);return;}}catch{}
+      try{const cached=await dbGetChapter(key);if(!current())return;if(cached){state.chapter=cached;renderChapter(cached,translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||bookId)+" "+chapterNumber);return;}}catch{}
     }
     try{
-      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/"+encodeURIComponent(state.book)+"/"+state.chapterNumber+".json");
-      state.chapter=data;renderChapter(data,state.translation);
+      const data=await getJSON(API+"/"+encodeURIComponent(translation)+"/"+encodeURIComponent(bookId)+"/"+chapterNumber+".json");
+      if(!current())return;
+      state.chapter=data;renderChapter(data,translation);
       try{await dbPutChapter(key,data);}catch{}
     }catch(error){
+      if(!current())return;
       state.autoPlayOnLoad=false;
-      if(useCache){try{const cached=await dbGetChapter(key);if(cached){state.chapter=cached;renderChapter(cached,state.translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||state.book)+" "+state.chapterNumber);return;}}catch{}}
-      setStatus("Could not load this chapter. Check your connection or open a chapter saved offline. "+error.message);
+      if(useCache){try{const cached=await dbGetChapter(key);if(!current())return;if(cached){state.chapter=cached;renderChapter(cached,translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||bookId)+" "+chapterNumber);return;}}catch{}}
+      if(current())setStatus("Could not load this chapter. Check your connection or open a chapter saved offline. "+error.message);
     }
   }
   async function advanceChapter(){
@@ -235,19 +241,27 @@
   }
   async function loadChapterWithAudio(){state.autoPlayOnLoad=true;try{await loadChapter();}catch(error){state.autoPlayOnLoad=false;throw error;}}
   async function loadBooks() {
-    state.translation=el.bibleTranslation.value;
+    const generation=++state.loadGeneration;
+    const translation=el.bibleTranslation.value;
+    state.chapterGeneration++;
+    if(!translation){state.books=[];state.fullBible=null;setStatus("Choose an available Bible edition first.");return;}
+    state.translation=translation;
     state.fullBible=null;
-    try{state.fullBible=await dbGet(state.translation);}catch{}
-    setStatus("Loading books for "+state.translation+"…");
+    try{state.fullBible=await dbGet(translation);}catch{}
+    if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
+    setStatus("Loading books for "+translation+"…");
     let bookList;
     if(state.fullBible?.books?.length){
       bookList=state.fullBible.books;
     }else{
-      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/books.json");
+      const data=await getJSON(API+"/"+encodeURIComponent(translation)+"/books.json");
+      if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
       bookList=data.books||[];
     }
+    if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
     state.books=bookList;
-    if(!state.fullBible?.downloadedAt){try{await dbPut({id:state.translation,translation:selectedTranslation(),books:bookList,catalogOnly:true});}catch{}}
+    if(!state.fullBible?.downloadedAt){try{await dbPut({id:translation,translation:selectedTranslation(),books:bookList,catalogOnly:true});}catch{}}
+    if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
     addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name);
     const activeBook=state.books.find(b=>b.id===el.bibleBook.value);
     const chapters=Array.from({length:activeBook?.numberOfChapters||1},(_,i)=>i+1);
@@ -419,7 +433,7 @@
   el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
   if(el.year)el.year.textContent=new Date().getFullYear();
   if(el.lowDataMode){el.lowDataMode.checked=state.lowDataMode;el.lowDataMode.addEventListener("change",()=>{state.lowDataMode=el.lowDataMode.checked;localStorage.setItem("prynce-low-data-mode",String(state.lowDataMode));window.location.reload();});}
-  el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}});
+  el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}else{state.loadGeneration++;state.chapterGeneration++;state.autoPlayOnLoad=false;state.books=[];state.fullBible=null;}});
   el.bibleTranslation?.addEventListener("change",()=>{localStorage.setItem("prynce-bible-translation",el.bibleTranslation.value);state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});});
   el.bibleBook?.addEventListener("change",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);const chapters=Array.from({length:book?.numberOfChapters||1},(_,i)=>i+1);addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));loadChapterWithAudio().catch(e=>setStatus(e.message));});
   el.bibleChapter?.addEventListener("change",()=>loadChapterWithAudio().catch(e=>setStatus(e.message)));
