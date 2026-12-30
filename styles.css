@@ -64,3 +64,47 @@ footer{background:#20152f}
 .saved-item small{display:block;color:#777;margin-bottom:5px}
 .review-summary{padding:14px;border-radius:9px;background:#f8f7fb;line-height:1.65;color:#383246}
 @media(max-width:600px){.study-workspace{padding:30px 14px}.workspace-panel{padding:14px}.workspace-tabs button{font-size:11px;padding:9px}}
+
+/* PRYNCE BIBLE — original-brand adaptation of a calm editorial Bible-study layout */
+:root{--navy:#21182f;--blue:#6944b8;--paper:#f8f7fb;--line:#e8e4ef;--muted:#706b7d}
+body{color:#21182f;background:#fff}
+.topbar{background:#fff;color:#21182f;border-bottom:1px solid #eeeaf3;box-shadow:0 4px 18px #21182f08}
+.brand small{color:#704bbd}.top-action,.primary{background:#21182f;color:#fff;border-radius:999px}
+.topbar nav a{color:#514b60}.welcome-clean{background:#fff;color:#21182f;min-height:520px}
+.welcome-clean h1{color:#21182f}.welcome-clean h1 em{color:#6842b5}
+.welcome-clean .welcome-copy>p:not(.eyebrow){color:#615b6c}
+.welcome-clean .eyebrow{color:#6842b5}
+.founder-hero{background:#f7f4fa;border-radius:18px}
+.quick-clean{background:#faf9fc}.quick-clean a{border-radius:14px;box-shadow:0 5px 24px #21182f07}
+.featured-translations,.reader,.player,.study-workspace,.growth-dashboard,.rooted-features{scroll-margin-top:82px}
+.rooted-features{padding:58px clamp(18px,8vw,100px);background:#fff}
+.section-heading{max-width:690px;margin-bottom:24px}.section-heading h2{max-width:600px}
+.rooted-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rooted-feature{min-height:210px;padding:22px;border:1px solid #eae6f0;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:flex-start}
+.rooted-feature .feature-number{color:#7954c4;font-size:11px;font-weight:800;letter-spacing:.16em}
+.rooted-feature h3{margin:15px 0 7px;font-size:19px;color:#21182f}
+.rooted-feature p{margin:0 0 16px;color:#6f687b;font-size:13px;line-height:1.65}
+.rooted-feature a,.prynce-sponsor a{margin-top:auto;color:#6742b4;font-weight:800;font-size:12px}
+.growth-dashboard{padding:54px clamp(18px,8vw,100px);background:#f8f7fb}
+.growth-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.growth-stats article{padding:18px;border:1px solid #e8e3ef;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.growth-stats strong{font-size:34px;letter-spacing:-.05em;color:#6742b4}
+.growth-stats span{font-size:11px;color:#706b7d}
+.progress-actions{display:flex;gap:10px;flex-wrap:wrap}
+.progress-actions button,.bookmark-hub button{border:1px solid #e6e0ee;background:#fff;color:#30243e;border-radius:999px;padding:11px 16px;font-size:12px;font-weight:700}
+.progress-actions .primary{background:#21182f;color:#fff}
+.recent-reading,.saved-verse-list{display:grid;gap:8px;margin-top:14px}
+.recent-reading article,.saved-verse{padding:13px;border:1px solid #e9e4ef;background:#fff;border-radius:12px}
+.recent-reading small,.saved-verse small{display:block;color:#827b8d;font-size:11px}
+.bookmark-hub{margin-top:30px;padding:20px;border-radius:16px;background:#fff;border:1px solid #e9e4ef}
+.bookmark-hub h3{margin:0}
+.prynce-sponsor{position:relative;display:grid;grid-template-columns:88px 1fr auto;gap:20px;align-items:center;margin:20px clamp(18px,8vw,100px);padding:22px 26px;border:1px solid #e9e4ef;border-radius:18px;background:linear-gradient(110deg,#fbfaff,#fff)}
+.prynce-sponsor>img{width:82px;height:82px;object-fit:contain;border-radius:14px}
+.prynce-sponsor h2{font-size:22px;margin:0 0 6px}.prynce-sponsor p:not(.eyebrow){font-size:12px;color:#716a7d;margin:0 0 8px}
+.sponsor-label{font-size:9px;font-weight:800;letter-spacing:.12em;color:#7954c4;white-space:nowrap}
+.reader{background:#faf9fc}.player{background:#fff}
+.brand-story{background:#faf9fc}
+.study-workspace{background:#fff}
+.verse-item.is-highlighted{background:#fff5cc;border-left:4px solid #d4a52c;padding:10px;border-radius:8px}
+@media(max-width:760px){.rooted-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.prynce-sponsor{grid-template-columns:58px 1fr;padding:16px;margin:14px}.prynce-sponsor>img{width:54px;height:54px}.sponsor-label{grid-column:2}}
+@media(max-width:520px){.rooted-feature-grid{grid-template-columns:1fr}.growth-stats{gap:7px}.growth-stats article{padding:12px}.growth-stats strong{font-size:27px}.progress-actions{display:grid}.prynce-sponsor{grid-template-columns:1fr}.prynce-sponsor>img{width:68px;height:68px}.sponsor-label{grid-column:1}}
