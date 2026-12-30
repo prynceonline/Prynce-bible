@@ -31,7 +31,7 @@
       const input=$("verseReference");if(input){input.value=video.reference; $("verseSearch")?.requestSubmit();$("read")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
     });
     card.append(heading,ref,desc,source,watch,read);grid?.append(card);
-    if(index===0)loadVideo(video);
+
   });
   const auto=$("continuousBibleReading"),audio=$("prynceAudio"),status=$("playerStatus");
   if(auto){
