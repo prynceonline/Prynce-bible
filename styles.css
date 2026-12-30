@@ -237,3 +237,13 @@ button{min-height:46px!important;padding:11px 15px!important;border-radius:12px!
 .continuous-reading-toggle input{width:20px;min-width:20px;height:20px;min-height:20px!important;accent-color:#573484}
 @media(max-width:760px){.inspiration-layout{grid-template-columns:1fr}.inspiration-video-grid{grid-template-columns:1fr}.inspiration-video-card{padding:14px}}
 @media(prefers-reduced-motion:reduce){.inspiration-video-player{scroll-behavior:auto}}
+
+
+/* Child-simple home actions and tappable passage controls */
+.quick-clean{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.quick-clean a{min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:18px;border:1px solid #e8e0ef;border-radius:16px;background:#fff}
+.quick-clean b{font-size:16px;line-height:1.3;color:#3d2858}
+.quick-clean small{font-size:13px;line-height:1.4;color:#6f6678}
+.verse-open{background:#f0eaf7!important;color:#49306e!important;border:1px solid #dfd2eb!important}
+@media(max-width:760px){.quick-clean{grid-template-columns:1fr 1fr}.quick-clean a{min-height:100px;padding:14px}.quick-clean b{font-size:14px}.quick-clean small{font-size:12px}}
+@media(max-width:380px){.quick-clean{grid-template-columns:1fr}}
