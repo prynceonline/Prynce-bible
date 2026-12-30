@@ -111,7 +111,37 @@
   }
   async function searchReference(reference) {
     const match=reference.trim().match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
-    if(!match){setStatus("Use a reference such as John 3:16, Psalm 23 or Genesis 1.");return;}
+    if(!match){
+      const full=state.fullBible||await dbGet(el.bibleTranslation.value);
+      if(!full){setStatus("Search by verse reference, or download the selected complete Bible to enable word search across every verse offline.");return;}
+      state.fullBible=full;
+      const term=reference.trim().toLocaleLowerCase();
+      if(!term){setStatus("Enter a word or phrase to search.");return;}
+      const results=[];
+      for(const book of full.books||[]){
+        for(const entry of book.chapters||[]){
+          const chapter=entry.chapter||entry;
+          for(const verse of chapter.content||[]){
+            if(verse.type!=="verse")continue;
+            const verseValue=verse.text??(verse.content||[]).map(part=>typeof part==="string"?part:(part?.text||part?.heading||"")).join("");
+            if(verseValue.toLocaleLowerCase().includes(term)){
+              results.push({book:book.commonName||book.name,chapter:chapter.number,verse:verse.number,text:verseValue});
+            }
+          }
+        }
+      }
+      el.verseList.replaceChildren();
+      results.slice(0,200).forEach(item=>{
+        const row=document.createElement("article");row.className="verse-item";
+        const number=document.createElement("span");number.className="verse-number";number.textContent=String(item.verse);
+        const verse=document.createElement("p");verse.className="verse-text";verse.textContent=item.text;
+        const label=document.createElement("small");label.textContent=item.book+" "+item.chapter+":"+item.verse;label.style.color="var(--purple)";
+        const buttons=document.createElement("div");buttons.className="verse-buttons";buttons.appendChild(label);
+        row.append(number,verse,buttons);el.verseList.appendChild(row);
+      });
+      setStatus(results.length+" matches found in downloaded "+(full.translation?.englishName||el.bibleTranslation.value)+" Bible. "+(results.length>200?"Showing the first 200.":""));
+      return;
+    }
     const bookName=match[1].toLowerCase().replace(/\s+/g," ");
     const book=state.books.find(b=>(b.commonName||b.name).toLowerCase()===bookName||(b.shortName||"").toLowerCase()===bookName)||Object.entries(BOOK_NAMES).map(([id,name])=>({id,name})).find(b=>b.name.toLowerCase()===bookName);
     if(!book){setStatus("That book is not available in the selected translation.");return;}
