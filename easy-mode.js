@@ -67,33 +67,45 @@
   }
   function startAutomaticReading() {
     const button = $("easyStartPlayer");
-    const speak = $("speakChapter");
     const continuous = $("continuousBibleReading");
-    if (button) { button.disabled = true; button.textContent = "Preparing Scripture…"; }
+    const audio = $("prynceAudio");
+    const audioPanel = $("chapterAudioPanel");
+    const speak = $("speakChapter");
+    if (button) { button.disabled = true; button.textContent = "Preparing your Bible…"; }
     if (continuous && !continuous.checked) {
       continuous.checked = true;
       continuous.dispatchEvent(new Event("change", { bubbles: true }));
     }
-    const status = $("readerStatus");
-    const ready = () => {
+    const finish = () => {
       if (button) { button.disabled = false; button.textContent = "▶ Start listening"; }
-      if (speak) speak.click();
       scrollTo("listen");
     };
     const hasVerses = $("verseList")?.querySelector(".verse-item");
-    if (hasVerses) { ready(); return; }
+    if (hasVerses) {
+      if (audioPanel && !audioPanel.hidden && audio?.src) {
+        const play = $("playChapterAudio");
+        if (play) play.click();
+        else audio.play().catch(() => {});
+      } else if (speak) {
+        speak.click();
+      }
+      finish();
+      return;
+    }
+    // The reader's own load path chooses licensed narration when available,
+    // otherwise it uses a compatible voice installed on the device.
     $("loadChapter")?.click();
     let attempts = 0;
     const timer = window.setInterval(() => {
       attempts += 1;
       if ($("verseList")?.querySelector(".verse-item")) {
         window.clearInterval(timer);
-        ready();
-      } else if (attempts >= 30) {
+        finish();
+      } else if (attempts >= 40) {
         window.clearInterval(timer);
         if (button) { button.disabled = false; button.textContent = "▶ Try listening again"; }
         const playerStatus = $("playerStatus");
-        if (playerStatus) playerStatus.textContent = status?.textContent || "Open a Bible chapter first, then try listening again.";
+        if (playerStatus) playerStatus.textContent = $("readerStatus")?.textContent || "Open a Bible chapter first, then try listening again.";
       }
     }, 400);
   }
