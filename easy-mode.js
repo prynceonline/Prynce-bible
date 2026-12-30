@@ -34,9 +34,9 @@
             <span class="easy-icon" aria-hidden="true">🔊</span>
             <span><strong>Read it to me</strong><small>Press once to hear Scripture and continue chapter by chapter.</small></span>
           </button>
-          <button class="easy-start-card" type="button" data-easy-action="watch">
-            <span class="easy-icon" aria-hidden="true">🎬</span>
-            <span><strong>Watch Bible videos</strong><small>Watch teaching from verified publishers.</small></span>
+          <button class="easy-start-card" type="button" data-easy-action="founder">
+            <span class="easy-icon" aria-hidden="true">✦</span>
+            <span><strong>Founder profile</strong><small>Meet the founder and find contact details.</small></span>
           </button>
         </div>
         <p class="easy-start-hint"><strong>Little tip:</strong> You can tap any purple Bible reference to open that passage.</p>
@@ -52,10 +52,8 @@
       } else if (action === "listen") {
         scrollTo("read");
         startAutomaticReading();
-      } else if (action === "watch") {
-        scrollTo("inspiration");
-        const first = [...($("inspirationVideoGrid")?.querySelectorAll("button") || [])].find(button => button.textContent.trim().startsWith("▶ Watch"));
-        if (first) window.setTimeout(() => first.click(), reduceMotion ? 0 : 450);
+      } else if (action === "founder") {
+        scrollTo("founderProfile");
       }
     });
     const player = document.createElement("div");
@@ -113,7 +111,7 @@
     nav.id = "easyBottomNav";
     nav.className = "easy-bottom-nav";
     nav.setAttribute("aria-label", "Quick Bible navigation");
-    nav.innerHTML = '<button type="button" data-target="read"><span aria-hidden="true">📖</span>Read</button><button type="button" data-target="listen"><span aria-hidden="true">🔊</span>Listen</button><button type="button" data-target="inspiration"><span aria-hidden="true">🎬</span>Watch</button>';
+    nav.innerHTML = '<button type="button" data-target="read"><span aria-hidden="true">📖</span>Read</button><button type="button" data-target="listen"><span aria-hidden="true">🔊</span>Listen</button><button type="button" data-target="founderProfile"><span aria-hidden="true">✦</span>Founder</button>';
     document.body.append(nav);
     nav.addEventListener("click", event => {
       const button = event.target.closest("[data-target]");
