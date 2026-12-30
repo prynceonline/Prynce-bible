@@ -396,7 +396,7 @@
     try{
       if(navigator.connection?.saveData||["slow-2g","2g","3g"].includes(navigator.connection?.effectiveType||"")){
         const proceed=window.confirm("Downloading a complete Bible can use a lot of mobile data. For low data, cancel and use Save chapter instead. Continue with the full download?");
-        if(!proceed){setStatus("Full Bible download cancelled. You can still read chapters online and save individual chapters for offline use.");return;}
+        if(!proceed){el.downloadTranslation.textContent="Download full Bible (Wi-Fi)";setStatus("Full Bible download cancelled. You can still read chapters online and save individual chapters for offline use.");return;}
       }
       const response=await fetch(API+"/"+encodeURIComponent(id)+"/complete.simple.json");
       if(!response.ok)throw new Error("Full edition download unavailable ("+response.status+").");
