@@ -118,7 +118,7 @@
   }
 
   const savedLowData = localStorage.getItem("prynce-low-data-mode");
-  const lowData = savedLowData === "true";
+  const lowData = savedLowData !== "false";
   if (lowData) {
     const reader = document.getElementById("read");
     if (reader && !document.getElementById("editionLibrary")) {
