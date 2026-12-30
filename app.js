@@ -112,7 +112,7 @@
       const optionLabel=t=>(t.englishName||t.name)+" · "+(t.languageEnglishName||t.language||"")+" · "+t.shortName;
       addOptions(el.bibleTranslation,state.translations,t=>t.id,optionLabel);
       addOptions(el.compareTranslation,state.translations,t=>t.id,optionLabel);
-      const preferred=state.translations.find(t=>t.id==="engwebw")||state.translations.find(t=>t.id==="engwebp")||state.translations.find(t=>t.id==="BSB")||state.translations.find(t=>t.id==="KJV")||state.translations[0];
+      const preferred=state.translations.find(t=>t.id==="engwebp")||state.translations.find(t=>t.id==="BSB")||state.translations.find(t=>t.id==="KJV")||state.translations[0];
       if(preferred)el.bibleTranslation.value=preferred.id;
       await loadBooks();
       setStatus(state.translations.length+" Bible editions and languages available in the connected catalogue. Each edition carries its own licence.");
