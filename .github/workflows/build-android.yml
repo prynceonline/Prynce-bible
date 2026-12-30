@@ -44,7 +44,7 @@ jobs:
       - name: Prepare mobile web bundle
         run: |
           mkdir -p www
-          cp index.html styles.css easy-mode.css easy-mode.js global-editions.js app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js prynce-sw.js manifest.json www/
+          cp index.html styles.css easy-mode.css easy-mode.js global-editions.js app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js prynce-sw.js manifest.json ghana-language-hub.js ghana-language-hub.css www/
           cp -R assets www/assets
           if [ -f 1000138783.jpg ]; then cp 1000138783.jpg www/1000138783.jpg; fi
       - name: Generate Android project
