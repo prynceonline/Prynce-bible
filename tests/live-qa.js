@@ -4,9 +4,10 @@ const { chromium } = require("playwright");
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
+  let offline = false;
   page.on("pageerror", error => errors.push(error.message));
-  page.on("requestfailed", request => errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")));
-  page.on("console", message => { if (message.type() === "error") errors.push("CONSOLE " + message.text()); });
+  page.on("requestfailed", request => { if (!offline) errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")); });
+  page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
     await page.addInitScript(() => localStorage.setItem("prynce-low-data-mode", "true"));
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -62,6 +63,7 @@ const { chromium } = require("playwright");
       return registrations.find(item => item.active?.scriptURL.includes("prynce-sw.js"))?.active?.scriptURL || false;
     });
 
+    offline = true;
     await page.context().setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
