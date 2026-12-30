@@ -1,0 +1,48 @@
+const { chromium } = require("playwright");
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => {
+      const select = document.querySelector("#bibleTranslation");
+      return select && select.options.length > 0 && select.value;
+    }, { timeout: 45000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    const firstChapterVerses = await page.locator("#verseList .verse-item").count();
+    if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
+
+    await page.locator("#verseReference").fill("John 3:16");
+    await page.locator("#verseSearch button[type=submit]").click();
+    await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "JHN" && document.querySelector("#bibleChapter")?.value === "3", { timeout: 30000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+
+    await page.waitForFunction(() => document.querySelectorAll(".inspiration-video-card").length === 4, { timeout: 20000 });
+    const refs = await page.locator(".inspiration-video-card .inspiration-reference").count();
+    if (refs < 6) throw new Error("Expected primary and related Scripture buttons for inspiration videos.");
+
+    const worker = await page.evaluate(async () => {
+      if (!("serviceWorker" in navigator)) return false;
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      const reg = registrations.find(item => item.active?.scriptURL.includes("prynce-sw.js"));
+      if (!reg) return false;
+      return reg.active.scriptURL;
+    });
+    if (!worker) throw new Error("PRYNCE offline service worker did not activate.");
+
+    await page.context().setOffline(true);
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    const offlineVerses = await page.locator("#verseList .verse-item").count();
+    if (!offlineVerses) throw new Error("Previously loaded Scripture did not reopen offline.");
+    await page.context().setOffline(false);
+
+    if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
+    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", inspirationReferenceButtons: refs, serviceWorker: worker, offlineVerses }));
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });
