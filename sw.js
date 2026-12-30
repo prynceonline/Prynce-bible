@@ -4,8 +4,8 @@
  * to the last cached homepage. Static same-origin assets are cache-first.
  * Scripture/API payloads remain governed by translation-specific licences.
  */
-const CACHE = "prynce-bible-shell-v4";
-const SHELL = ["./","./index.html","./styles.css","./app.js","./edition-catalog.js","./faith-workspace.js","./rooted-inspired.js","./study-tools.js","./manifest.json","./assets/prynce-bible.svg"];
+const CACHE = "prynce-bible-shell-v5";
+const SHELL = ["./","./index.html","./styles.css","./app.js","./edition-catalog.js","./faith-workspace.js","./rooted-inspired.js","./study-tools.js","./inspiration.js","./manifest.json","./assets/prynce-bible.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
