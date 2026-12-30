@@ -41,7 +41,7 @@
     section.setAttribute("aria-labelledby","ghanaLanguageHeading");
     const heading=node("div","ghana-language-head");
     heading.append(node("p","eyebrow","GHANA · SCRIPTURE IN OUR MOTHER TONGUES"));
-    heading.append(node("h2","","A Bible language for every home."));
+    const h2=node("h2","","A Bible language for every home.");h2.id="ghanaLanguageHeading";heading.append(h2);
     heading.append(node("p","intro","Open a connected edition inside PRYNCE, or continue to a publisher when the text is not licensed for hosting here."));
     const search=node("input","ghana-language-search");
     search.type="search";
