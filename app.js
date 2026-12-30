@@ -294,7 +294,7 @@
   el.menuToggle?.addEventListener("click",()=>{const open=el.mainNav.classList.toggle("open");el.menuToggle.setAttribute("aria-expanded",String(open));});
   el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
   if(el.year)el.year.textContent=new Date().getFullYear();
-  el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length)loadBooks().catch(e=>setStatus(e.message));});
+  el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}});
   el.bibleTranslation?.addEventListener("change",()=>{state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});});
   el.bibleBook?.addEventListener("change",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);const chapters=Array.from({length:book?.numberOfChapters||1},(_,i)=>i+1);addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));loadChapter();});
   el.loadChapter?.addEventListener("click",()=>loadChapter());
