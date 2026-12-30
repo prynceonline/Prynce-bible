@@ -1,0 +1,12 @@
+{
+  "appId": "com.prynceonline.bible",
+  "appName": "PRYNCE BIBLE",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
