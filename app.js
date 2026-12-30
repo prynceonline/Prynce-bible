@@ -228,5 +228,10 @@
   el.loadAudio?.addEventListener("click",()=>{try{const url=new URL(el.audioUrl.value.trim());if(!["http:","https:"].includes(url.protocol))throw Error();el.prynceAudio.src=url.href;el.prynceAudio.load();if(el.playerStatus)el.playerStatus.textContent="Audio loaded. Press play."; }catch{if(el.playerStatus)el.playerStatus.textContent="Enter a valid direct audio URL."; }});
   el.prynceAudio?.addEventListener("error",()=>{if(el.playerStatus)el.playerStatus.textContent="Audio unavailable or unsupported. Try another narration."});
   loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
+  let installPrompt=null;
+  const installButton=$("installApp");
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false;});
+  installButton?.addEventListener("click",async()=>{if(!installPrompt){if(el.playerStatus)el.playerStatus.textContent="Use your browser menu and choose Add to Home screen to install PRYNCE BIBLE.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;});
+  window.addEventListener("appinstalled",()=>{if(installButton)installButton.hidden=true;if(el.playerStatus)el.playerStatus.textContent="PRYNCE BIBLE installed on this device.";});
   if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
