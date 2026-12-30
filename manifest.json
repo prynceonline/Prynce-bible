@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07152b",
-  "theme_color": "#07152b",
+  "background_color": "#fbf8ff",
+  "theme_color": "#573484",
   "icons": [
     {
       "src": "assets/prynce-bible.svg",
