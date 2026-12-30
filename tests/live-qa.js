@@ -175,10 +175,10 @@ const { chromium } = require("playwright");
     await page.waitForFunction(async () => {
       if (!("serviceWorker" in navigator)) return false;
       const registrations = await navigator.serviceWorker.getRegistrations();
-      return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/sw.js"));
+      return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v7");
+      const cache = await caches.open("prynce-bible-shell-v14");
       const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
