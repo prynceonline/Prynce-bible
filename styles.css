@@ -311,3 +311,15 @@ body{padding-bottom:82px}
 
 /* Reader-first single-page experience. Optional catalog/study/video panels stay out of the main app. */
 #discover,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study,#editionLibrary,#globalEditionLibrary,.campaign-strip,.rooted-features{display:none!important}
+
+/* Focused reader mode: keep Scripture, audio and founder; suppress catalogue clutter. */
+#globalEditionLibrary,#editionLibrary,#ghanaLanguageHub,#featuredTranslations,
+.compare,#compareTranslation,#downloadTranslation,#study,#studyWorkspace,
+#originalStudy,#inspiration,#discover,#growthDashboard,#rootedFeatures,
+.campaign-strip,.rooted-features,.growth-dashboard,.featured-translations,
+.study-workspace,.inspiration-centre,.study{display:none!important}
+#read .reader-box{max-width:760px}
+#read .reader-box label{margin-bottom:12px}
+#read .reader-box select,#read .reader-box button{min-height:48px}
+#read .verse-list{max-width:760px;margin-inline:auto}
+#read .verse-item{padding-block:1.05rem;line-height:1.9}
