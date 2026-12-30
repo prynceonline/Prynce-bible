@@ -72,24 +72,31 @@
       const meta = create("p","edition-meta",translation
         ? ((translation.languageEnglishName || translation.language || "Language not specified") + " · " + (translation.numberOfBooks || "?") + " books")
         : "Not found under this exact edition name in the connected open catalogue.");
-      const license = translation
-        ? (translation.license?.publicDomain ? "Public-domain flag reported by catalogue" : (translation.licenseNotice || translation.licenseNotes || "Edition-specific licence must be checked"))
-        : "Text/audio not connected";
+      const licence = translation?.license || null;
+      const rightsCleared = !!(licence?.publicDomain ||
+        (licence?.commercialUse === "allowed" && licence?.derivatives === "allowed"));
+      const license = !translation
+        ? "Text/audio not connected"
+        : licence?.publicDomain
+          ? "Public domain · catalogue confirmed"
+          : rightsCleared
+            ? "Commercial use and derivatives allowed"
+            : "Licence not cleared for commercial in-reader use";
       const rights = create("p","edition-meta",license);
-      const action = create("button","",translation ? "Open in PRYNCE Reader" : "Not yet available in reader");
-      if (translation) {
+      const action = create("button","",rightsCleared ? "Open in PRYNCE Reader" : (translation ? "Rights not cleared" : "Not yet available in reader"));
+      if (rightsCleared) {
         available++;
         action.addEventListener("click",() => {
           document.dispatchEvent(new CustomEvent("prynce:open-edition",{detail:{id:translation.id,name:item.name}}));
         });
       } else {
         action.disabled = true;
-        action.title = "A verified text source and redistribution permission are required before enabling this edition.";
+        action.title = "This edition stays disabled until the catalogue confirms public-domain status or commercial and derivative-use permission.";
       }
       card.append(title,meta,rights,action);
       grid.appendChild(card);
     });
-    status.textContent = available + " of these 12 editions currently matched the connected catalogue. Unmatched editions remain visible but disabled; no external publisher redirects or substitute texts are used.";
+    status.textContent = available + " of these 12 editions are matched and cleared for in-reader commercial use. Unmatched or uncleared editions remain disabled; no external publisher redirects or substitute texts are used.";
   }
   fetch(API + "/available_translations.json",{headers:{Accept:"application/json"}})
     .then(response => { if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")"); return response.json(); })
