@@ -517,5 +517,5 @@
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false;});
   installButton?.addEventListener("click",async()=>{if(!installPrompt){if(el.playerStatus)el.playerStatus.textContent="Use your browser menu and choose Add to Home screen to install PRYNCE BIBLE.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;});
   window.addEventListener("appinstalled",()=>{if(installButton)installButton.hidden=true;if(el.playerStatus)el.playerStatus.textContent="PRYNCE BIBLE installed on this device.";});
-  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./prynce-sw.js").catch(()=>{}));
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(()=>{}));
 })();
