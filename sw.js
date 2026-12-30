@@ -1,62 +1,120 @@
-/* PRYNCE BIBLE service worker v6.
- * Cache this app's shell and small, public Bible JSON responses only.
- * Full-translation downloads are stored in IndexedDB by app.js to avoid duplicate storage.
- * Never clear caches owned by Wix or other applications.
+/* PRYNCE BIBLE service worker v7.
+ * Offline-first app shell plus stale-while-revalidate Bible JSON.
+ * Large complete Bible downloads remain in IndexedDB; never duplicate them here.
+ * Only PRYNCE-owned cache namespaces are changed or removed.
  */
-const SHELL_CACHE = "prynce-bible-shell-v6";
-const API_CACHE = "prynce-bible-api-v1";
-const SHELL = ["./","./index.html","./styles.css","./app.js","./edition-catalog.js","./faith-workspace.js","./rooted-inspired.js","./study-tools.js","./inspiration.js","./manifest.json","./assets/prynce-bible.svg"];
+const SHELL_CACHE = "prynce-bible-shell-v7";
+const API_CACHE = "prynce-bible-api-v2";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./easy-mode.css",
+  "./home-experience.css",
+  "./app.js",
+  "./global-editions.js",
+  "./edition-catalog.js",
+  "./faith-workspace.js",
+  "./rooted-inspired.js",
+  "./study-tools.js",
+  "./inspiration.js",
+  "./easy-mode.js",
+  "./home-experience.js",
+  "./manifest.json",
+  "./assets/prynce-bible.svg"
+];
+
+async function fetchWithTimeout(request, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then(cache => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith("prynce-bible-shell-") && key !== SHELL_CACHE).map(key => caches.delete(key))
-  )).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key =>
+        (key.startsWith("prynce-bible-shell-") && key !== SHELL_CACHE) ||
+        (key.startsWith("prynce-bible-api-") && key !== API_CACHE)
+      )
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
-  const url = new URL(request.url);
 
-  // Cache individual Bible catalogue, book-list and chapter JSON files.
-  // Do not cache the large /complete.json downloads here; IndexedDB owns those.
-  if (url.origin === "https://bible.helloao.org" &&
-      url.pathname.startsWith("/api/") &&
-      url.pathname.endsWith(".json") &&
-      !url.pathname.includes("/complete")) {
+  const url = new URL(request.url);
+  const isBibleJson =
+    url.origin === "https://bible.helloao.org" &&
+    url.pathname.startsWith("/api/") &&
+    url.pathname.endsWith(".json") &&
+    !url.pathname.includes("/complete");
+
+  if (isBibleJson) {
     event.respondWith((async () => {
       const cache = await caches.open(API_CACHE);
       const cached = await cache.match(request);
-      const isCatalogue = url.pathname.endsWith("/available_translations.json");
-      if (cached && !isCatalogue) return cached;
-      try {
-        const fresh = await fetch(request);
-        if (fresh && fresh.ok) await cache.put(request, fresh.clone());
-        return fresh;
-      } catch (error) {
-        if (cached) return cached;
-        throw error;
+
+      // Return cached chapters immediately on repeat visits, while refreshing
+      // them in the background so a slow connection does not block reading.
+      const refresh = fetchWithTimeout(request, 12000).then(response => {
+        if (response && response.ok) {
+          event.waitUntil(cache.put(request, response.clone()));
+        }
+        return response;
+      });
+
+      if (cached) {
+        event.waitUntil(refresh.catch(() => undefined));
+        return cached;
       }
+
+      try {
+        const fresh = await refresh;
+        if (fresh) return fresh;
+      } catch (_) {
+        // Fall through to a clear offline response when no cached copy exists.
+      }
+
+      return new Response(JSON.stringify({
+        error: "offline",
+        message: "This Bible chapter is not saved on this device yet. Connect briefly to load it, then save it for offline reading."
+      }), {
+        status: 503,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+      });
     })());
     return;
   }
 
   if (url.origin !== self.location.origin) return;
+
   if (request.mode === "navigate") {
     event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
       try {
-        const fresh = await fetch(request);
+        const fresh = await fetchWithTimeout(request, 5000);
         if (fresh && fresh.ok) {
-          const cache = await caches.open(SHELL_CACHE);
           await cache.put("./index.html", fresh.clone());
         }
         return fresh;
-      } catch {
-        const cache = await caches.open(SHELL_CACHE);
+      } catch (_) {
         return (await cache.match("./index.html")) || (await cache.match("./"));
       }
     })());
@@ -67,8 +125,17 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(SHELL_CACHE);
     const cached = await cache.match(request);
     if (cached) return cached;
-    const response = await fetch(request);
-    if (response && response.ok && response.type === "basic") await cache.put(request, response.clone());
-    return response;
+    try {
+      const response = await fetchWithTimeout(request, 12000);
+      if (response && response.ok && response.type === "basic") {
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (error) {
+      return new Response("This item is not available offline.", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+    }
   })());
 });
