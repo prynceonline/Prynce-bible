@@ -5,13 +5,23 @@ const { chromium } = require("playwright");
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("requestfailed", request => errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")));
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForFunction(() => {
       const select = document.querySelector("#bibleTranslation");
-      return select && select.options.length > 0 && select.value;
+      return select && select.options.length > 1 && select.value && !select.value.includes("Loading");
     }, { timeout: 45000 });
-    await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    try {
+      await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    } catch (error) {
+      const debug = await page.evaluate(() => ({
+        readerStatus: document.querySelector("#readerStatus")?.textContent,
+        translationOptions: [...(document.querySelector("#bibleTranslation")?.options || [])].map(option => ({ value: option.value, text: option.textContent })),
+        bookOptions: [...(document.querySelector("#bibleBook")?.options || [])].map(option => ({ value: option.value, text: option.textContent }))
+      }));
+      throw new Error("Reader did not render. " + JSON.stringify(debug) + " " + error.message);
+    }
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 2, { timeout: 30000 });
