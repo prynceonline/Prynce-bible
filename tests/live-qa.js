@@ -47,9 +47,19 @@ const { chromium } = require("playwright");
     for (const id of ["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"]) {
       if (!compactIds.includes(id)) throw new Error("Low-data Ghanaian Bible edition missing: " + id);
     }
-    for (const filter of ["twi","ewe","dangme","nzema"]) {
+    const languageExpectations = {
+      twi: ["twi_asa","twi_aka"],
+      ewe: ["ewe_bib"],
+      dangme: ["ada_bib"],
+      nzema: ["nzi_bib"]
+    };
+    for (const [filter, expected] of Object.entries(languageExpectations)) {
       await page.locator("#bibleLanguage").selectOption(filter);
-      await page.waitForFunction(value => document.querySelector("#bibleLanguage")?.value === value && document.querySelector("#bibleTranslation")?.options.length > 0, filter, { timeout: 15000 });
+      await page.waitForFunction(({ value, ids }) => {
+        const select = document.querySelector("#bibleTranslation");
+        const actual = [...(select?.options || [])].map(option => option.value);
+        return document.querySelector("#bibleLanguage")?.value === value && ids.every(id => actual.includes(id));
+      }, { value: filter, ids: expected }, { timeout: 15000 });
     }
     await page.locator("#bibleLanguage").selectOption("ga");
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 1 && document.querySelector("#bibleTranslation")?.value === "", { timeout: 15000 });
