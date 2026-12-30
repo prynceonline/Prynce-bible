@@ -12,6 +12,10 @@ const { chromium } = require("playwright");
       return select && select.options.length > 0 && select.value;
     }, { timeout: 45000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    const lowData = page.locator("#lowDataMode");
+    await lowData.check();
+    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 3, { timeout: 30000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
     const firstChapterVerses = await page.locator("#verseList .verse-item").count();
     if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
 
