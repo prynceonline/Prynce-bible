@@ -39,23 +39,23 @@
     const style = create("style");
     style.id = "prynceEditionStyles";
     style.textContent = `
-      #prynceEditionLibrary{margin:2rem auto;max-width:1100px;padding:1.25rem;border:1px solid rgba(130,100,220,.2);border-radius:22px;background:var(--card,#fff)}
-      #prynceEditionLibrary .edition-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
-      #prynceEditionLibrary .edition-card{border:1px solid rgba(110,90,160,.2);border-radius:15px;padding:15px;background:var(--surface,#fff);display:flex;flex-direction:column;gap:9px;min-width:0}
-      #prynceEditionLibrary .edition-card h3{font-size:1rem;margin:0;line-height:1.35}
-      #prynceEditionLibrary .edition-meta{font-size:.82rem;opacity:.78;line-height:1.45}
-      #prynceEditionLibrary .edition-status{font-size:.78rem;font-weight:650}
-      #prynceEditionLibrary .edition-card button{border:0;border-radius:999px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--purple,#6541b8);color:white;margin-top:auto}
-      #prynceEditionLibrary .edition-card button:disabled{opacity:.5;cursor:not-allowed}
+      #editionLibrary{margin:2rem auto;max-width:1100px;padding:1.25rem;border:1px solid rgba(130,100,220,.2);border-radius:22px;background:var(--card,#fff)}
+      #editionLibrary .edition-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+      #editionLibrary .edition-card{border:1px solid rgba(110,90,160,.2);border-radius:15px;padding:15px;background:var(--surface,#fff);display:flex;flex-direction:column;gap:9px;min-width:0}
+      #editionLibrary .edition-card h3{font-size:1rem;margin:0;line-height:1.35}
+      #editionLibrary .edition-meta{font-size:.82rem;opacity:.78;line-height:1.45}
+      #editionLibrary .edition-status{font-size:.78rem;font-weight:650}
+      #editionLibrary .edition-card button{border:0;border-radius:999px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--purple,#6541b8);color:white;margin-top:auto}
+      #editionLibrary .edition-card button:disabled{opacity:.5;cursor:not-allowed}
     `;
     document.head.appendChild(style);
   }
   function mount(translations) {
     const reader = document.getElementById("read");
-    if (!reader || document.getElementById("prynceEditionLibrary")) return;
+    if (!reader || document.getElementById("editionLibrary")) return;
     addStyles();
     const section = create("section");
-    section.id = "prynceEditionLibrary";
+    section.id = "editionLibrary";
     const eyebrow = create("p","eyebrow","PRYNCE BIBLE LIBRARY · EDITIONS 29–40");
     const heading = create("h2","","Your Bible editions, inside PRYNCE");
     const intro = create("p","intro","Choose an edition to open it in the PRYNCE reader. Available chapter recordings use the built-in PRYNCE player.");
@@ -103,10 +103,10 @@
     .then(data => mount((data.translations || []).filter(t => t.availableFormats?.includes("json"))))
     .catch(error => {
       const reader = document.getElementById("read");
-      if (!reader || document.getElementById("prynceEditionLibrary")) return;
+      if (!reader || document.getElementById("editionLibrary")) return;
       addStyles();
       const notice = create("section");
-      notice.id = "prynceEditionLibrary";
+      notice.id = "editionLibrary";
       notice.append(create("h2","","PRYNCE Bible editions 29–40"),create("p","status","The live edition catalogue could not be reached. No edition has been marked playable. " + error.message));
       reader.appendChild(notice);
     });
