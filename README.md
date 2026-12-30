@@ -1,47 +1,60 @@
 # PRYNCE BIBLE
 
-**Read. Study. Grow.**
+**Read. Listen. Study. Grow.**
 
-PRYNCE BIBLE is a global Bible reading, study, prayer and audio platform being developed as part of the Prynce digital ecosystem.
+PRYNCE BIBLE is a free-to-use Scripture reader and mobile-first Bible study app in the Prynce ecosystem.
 
-## Project areas
+## Live website
 
-- **Bible Library:** book, chapter and verse navigation with legally distributable translations.
-- **Study Centre:** study notes, cross-references and guided learning resources.
-- **Audio Bible:** licensed or public-domain audio with accessible playback controls.
-- **Prayer & Reflection:** personal prayer notes and reflection tools.
-- **Future capabilities:** reading plans, bookmarks, offline access and community features.
+https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/
 
-## Current status
+## What it includes
 
-The repository currently contains the first responsive website foundation:
+- **Bible reader:** translation, book, chapter and verse navigation, verse search, comparison, bookmarks and reading progress.
+- **Free Bible editions:** the reader enables only editions with explicit public-domain status or licence terms allowing commercial use and derivatives. Each translation's own notice is displayed with the text.
+- **Low-data mode:** a compact list of public-domain English editions is loaded instead of the full translation catalogue. Turn it off to browse the wider verified open catalogue.
+- **Offline reading:** save individual chapters to IndexedDB. The project-owned service worker caches the app shell and individual Bible JSON responses. A complete translation download is optional and should preferably be done on Wi-Fi.
+- **Audio player:** uses available chapter narration or a speech voice already installed on the device. Continuous reading can advance to the next chapter when narration ends; browser autoplay restrictions may require the first tap.
+- **Inspiration:** official BibleProject video embeds paired with tappable Scripture references. PRYNCE does not re-upload those videos.
+- **Private study:** SOAP notes, journal, sermon notes, prayer list, bookmarks and progress are stored locally on the device.
+- **Mobile app:** Capacitor-based Android build with an installable debug APK workflow.
 
-- Responsive landing page and navigation
-- Four clearly identified platform feature areas
-- Mobile-friendly layout
-- Accessible menu toggle
-- No third-party runtime dependencies
+## Bible text source and licensing
 
-The landing page is a foundation, not a completed Bible reader. Bible text editions, translations and audio sources have not yet been connected. They will be added only after their licensing, attribution and distribution permissions are verified.
+The app uses the [Free Use Bible API](https://bible.helloao.org/docs/guide/getting-started.html), a static JSON API that does not require an API key or account. The API software is MIT-licensed, but each Bible translation has its own licence. PRYNCE filters editions using explicit public-domain or permissive reuse metadata and displays the translation's attribution/licence notice when supplied.
 
-## Run locally
+The app itself is free to use. Internet access may still use the visitor's mobile data for first-time loading, online chapter requests and video/audio streaming. Saved chapters can be read offline. No app can guarantee zero delay on every device or network.
 
-Open `index.html` in a browser. No build step is required.
+## Build and QA
 
-## Source
+- Android build workflow: `.github/workflows/build-android.yml`
+- Live browser QA workflow: `.github/workflows/qa-live.yml`
+- Playwright test: `tests/live-qa.js`
 
-GitHub: https://github.com/prynceonline/Prynce-bible
+Run locally:
+
+```bash
+npm install
+npm run android:sync
+npm run android:build
+```
+
+The Android Actions workflow also checks JavaScript syntax, creates the Capacitor Android project and uploads an installable debug APK artifact.
+
+## Data and privacy
+
+Study notes, prayer intentions, bookmarks, highlights and reading progress are stored locally in the browser/app storage. They are not synced to a cloud account by this project.
+
+## Rights and attribution
+
+- Bible text is subject to each translation's licence and attribution notice.
+- Audio remains hosted by its source provider and is streamed, not copied into the repository.
+- Inspiration videos are embedded from the official publisher channel.
+- Prynce branding and supplied media remain separate from the upstream Bible/API and video rights.
 
 ## Ownership
 
 Project identity: **PRYNCE BIBLE**  
 Owner: **Prince Shocker Links Enterprise**
 
-No license is declared yet. Do not assume that repository contents or future Bible texts/audio are licensed for reuse.
-
-## Deployment
-
-The website is published through the GitHub Actions workflow at `.github/workflows/deploy-pages.yml`.
-The workflow enables GitHub Pages and deploys the static site from the repository root whenever changes are pushed to `main`.
-
-Expected project URL: https://prynceonline.github.io/Prynce-bible/
+No open-source licence is declared for the PRYNCE application source or brand assets. Do not assume that the app source, logo or supplied media may be redistributed.
