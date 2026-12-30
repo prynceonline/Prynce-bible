@@ -37,6 +37,19 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#lowDataMode").isChecked())) throw new Error("Low-data mode must be enabled for first-time visitors.");
     const eagerCatalogueFetch = await page.evaluate(() => performance.getEntriesByType("resource").some(entry => new URL(entry.name).pathname.endsWith("/available_translations.json")));
     if (eagerCatalogueFetch) throw new Error("Default low-data mode fetched the full worldwide translation catalogue.");
+    // Wait for the initial Bible data request to finish before testing chapter playback.
+    try {
+      await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
+    } catch (error) {
+      const readerDiagnostic = await page.evaluate(() => ({
+        status: document.querySelector("#readerStatus")?.textContent,
+        translation: document.querySelector("#bibleTranslation")?.value,
+        book: document.querySelector("#bibleBook")?.value,
+        chapter: document.querySelector("#bibleChapter")?.value,
+        verseMarkup: document.querySelector("#verseList")?.innerText?.slice(0, 500)
+      }));
+      throw new Error("Initial Scripture chapter failed to load: " + JSON.stringify({readerDiagnostic,browserErrors:errors}) + "; " + error.message);
+    }
     if (!(await page.locator("#pauseSpeaking").isDisabled())) throw new Error("Speech pause must be disabled until narration starts.");
     await page.locator("#playbackSpeed").selectOption("1.25");
     const appliedRate = await page.locator("#prynceAudio").evaluate(audio => audio.playbackRate);
