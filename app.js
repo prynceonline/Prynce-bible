@@ -5,7 +5,7 @@
   const API = "https://bible.helloao.org/api";
   const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleLanguage","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation","lowDataMode"];
   const el = Object.fromEntries(ids.map(id => [id,$(id)]));
-  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",lowDataMode:localStorage.getItem("prynce-low-data-mode")!=="false",speechQueue:[],speechIndex:0,speechActive:false,speechPaused:false,speechRate:Number(localStorage.getItem("prynce-playback-speed"))||1};
+  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",lowDataMode:localStorage.getItem("prynce-low-data-mode")!=="false",speechQueue:[],speechIndex:0,speechActive:false,speechPaused:false,speechRate:Number(localStorage.getItem("prynce-playback-speed"))||1,loadGeneration:0,chapterGeneration:0};
   const DB_NAME="prynce-bible-library",DB_VERSION=2;
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("translations"))db.createObjectStore("translations",{keyPath:"id"});if(!db.objectStoreNames.contains("chapters"))db.createObjectStore("chapters",{keyPath:"key"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -28,7 +28,25 @@
     {id:"eng_kjv",name:"King James Version",englishName:"King James Version",shortName:"KJV",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseUrl:"https://ebible.org/Scriptures/details.php?id=eng-kjv",licenseNotice:"Public domain · King James Version."},
     {id:"BSB",name:"Berean Standard Bible",englishName:"Berean Standard Bible",shortName:"BSB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · Berean Standard Bible."},
     {id:"ENGWEBP",name:"World English Bible",englishName:"World English Bible",shortName:"WEB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · World English Bible."},
+    {id:"twi_asa",name:"Biblica® Wɔnhia ɛho kwamma nwoma Asante Twi Nkwa Asɛm",englishName:"Asante Twi Bible",shortName:"ASA",language:"twi",languageName:"Akan",languageEnglishName:"Akan",availableFormats:["json"],numberOfBooks:66,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://ebible.org/Scriptures/details.php?id=twiasante"},
+    {id:"twi_aka",name:"Biblica® Wonhia ɛho kwamma nhoma Akuapem Twi Nkwa Asɛm",englishName:"Akuapem Twi Bible",shortName:"AKA",language:"twi",languageName:"Akan",languageEnglishName:"Akan",availableFormats:["json"],numberOfBooks:66,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://ebible.org/Scriptures/details.php?id=twi"},
+    {id:"ewe_bib",name:"Biblica® Se aɖeke mebla Biblia zazã o Agbenya La™",englishName:"Éwé Bible",shortName:"BIB",language:"ewe",languageName:"Eʋegbe",languageEnglishName:"Ewe",availableFormats:["json"],numberOfBooks:66,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://ebible.org/Scriptures/details.php?id=ewe"},
+    {id:"ada_bib",name:"Open Dangme Living New Testament & Psalms",englishName:"Open Dangme Living New Testament & Psalms",shortName:"ODL",language:"ada",languageName:"Adangme",languageEnglishName:"Adangme",availableFormats:["json"],numberOfBooks:28,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
+    {id:"nzi_bib",name:"Open Nzema Word of Life",englishName:"Open Nzema Word of Life",shortName:"NWL",language:"nzi",languageName:"Nzima",languageEnglishName:"Nzima",availableFormats:["json"],numberOfBooks:5,license:{attribution:"required",commercialUse:"allowed",derivatives:"allowed",copyleft:true,publicDomain:false},licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",licenseNotice:"Biblica, Inc."},
   ];
+  const GHANA_EXTERNAL_LINKS={
+    ga:{name:"Ga",url:"https://www.bible.com/languages/gaa"},
+    fante:{name:"Fante / Mfantse",url:"https://www.bible.com/languages/fat"},
+    dagbani:{name:"Dagbani",url:"https://www.bible.com/languages/dag"},
+    dagaare:{name:"Dagaare",url:"https://www.bible.com/languages/dga"},
+    esahie:{name:"Esahie",url:"https://www.bible.com/versions/2710"},
+    komba:{name:"Komba",url:"https://www.bible.com/languages/kpf"},
+    konkomba:{name:"Konkomba",url:"https://www.bible.com/languages/xon"},
+    farefare:{name:"Farefare / Gurene",url:"https://www.bible.com/languages/gur"},
+    kusaal:{name:"Kusaal",url:"https://www.bible.com/languages/kus"},
+    gonja:{name:"Gonja",url:"https://www.bible.com/languages/gjn"},
+    mampruli:{name:"Mampruli",url:"https://www.bible.com/languages/maw"}
+  };
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
   async function getJSON(url) {
@@ -82,8 +100,14 @@
       const open=document.createElement("button");open.type="button";open.className="verse-open";open.textContent="Open passage";open.setAttribute("aria-label","Open "+reference);open.addEventListener("click",()=>searchReference(reference));buttons.append(open,save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
     });
     const translation=data.translation||selectedTranslation();
-    const notice=translation?.licenseNotice||translation?.licenseNotes||"Edition licence applies to this text.";
-    el.readerAttribution.textContent=(translation?.name||translationId)+" · "+count+" verses · "+notice;
+    const notice=translation?.licenseNotice||translation?.licenseNotes||(translation?.license?.attribution==="required"?"Attribution required · publisher reuse terms apply.":"Edition licence applies to this text.");
+    el.readerAttribution.replaceChildren(document.createTextNode((translation?.englishName||translation?.name||translationId)+" · "+count+" verses · "+notice+" "));
+    if(translation?.licenseUrl){
+      const licenceLink=document.createElement("a");
+      licenceLink.href=translation.licenseUrl;licenceLink.target="_blank";licenceLink.rel="noopener noreferrer";
+      licenceLink.textContent="View licence and attribution";
+      el.readerAttribution.append(licenceLink);
+    }
     setStatus((data.book?.commonName||data.book?.name||state.book)+" "+state.chapterNumber+" · "+count+" verses · "+(navigator.onLine?"Online":"Offline copy"));
     setupAudio(data);
     if(el.saveOffline)el.saveOffline.textContent="↓ Save chapter offline";
@@ -194,22 +218,28 @@
     }
   }
   async function loadChapter(useCache=true) {
-    state.translation=el.bibleTranslation.value;state.book=el.bibleBook.value;state.chapterNumber=Number(el.bibleChapter.value);
-    const key=cacheKey(state.translation,state.book,state.chapterNumber);
-    setStatus("Loading "+(BOOK_NAMES[state.book]||state.book)+" "+state.chapterNumber+"…");
-    const downloaded=state.fullBible?.id===state.translation?chapterFromDownloadedBible(state.fullBible,state.book,state.chapterNumber):null;
-    if(downloaded){state.chapter=downloaded;renderChapter(downloaded,state.translation);setStatus("Downloaded Bible · "+(downloaded.book?.commonName||state.book)+" "+state.chapterNumber+" · works offline");return;}
+    const generation=++state.chapterGeneration;
+    const translation=el.bibleTranslation.value,bookId=el.bibleBook.value,chapterNumber=Number(el.bibleChapter.value);
+    if(!translation||!bookId){state.autoPlayOnLoad=false;return;}
+    state.translation=translation;state.book=bookId;state.chapterNumber=chapterNumber;
+    const current=()=>generation===state.chapterGeneration&&translation===el.bibleTranslation.value&&bookId===el.bibleBook.value&&chapterNumber===Number(el.bibleChapter.value);
+    const key=cacheKey(translation,bookId,chapterNumber);
+    setStatus("Loading "+(BOOK_NAMES[bookId]||bookId)+" "+chapterNumber+"…");
+    const downloaded=state.fullBible?.id===translation?chapterFromDownloadedBible(state.fullBible,bookId,chapterNumber):null;
+    if(downloaded){if(!current())return;state.chapter=downloaded;renderChapter(downloaded,translation);setStatus("Downloaded Bible · "+(downloaded.book?.commonName||bookId)+" "+chapterNumber+" · works offline");return;}
     if(useCache&&!navigator.onLine){
-      try{const cached=await dbGetChapter(key);if(cached){state.chapter=cached;renderChapter(cached,state.translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||state.book)+" "+state.chapterNumber);return;}}catch{}
+      try{const cached=await dbGetChapter(key);if(!current())return;if(cached){state.chapter=cached;renderChapter(cached,translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||bookId)+" "+chapterNumber);return;}}catch{}
     }
     try{
-      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/"+encodeURIComponent(state.book)+"/"+state.chapterNumber+".json");
-      state.chapter=data;renderChapter(data,state.translation);
+      const data=await getJSON(API+"/"+encodeURIComponent(translation)+"/"+encodeURIComponent(bookId)+"/"+chapterNumber+".json");
+      if(!current())return;
+      state.chapter=data;renderChapter(data,translation);
       try{await dbPutChapter(key,data);}catch{}
     }catch(error){
+      if(!current())return;
       state.autoPlayOnLoad=false;
-      if(useCache){try{const cached=await dbGetChapter(key);if(cached){state.chapter=cached;renderChapter(cached,state.translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||state.book)+" "+state.chapterNumber);return;}}catch{}}
-      setStatus("Could not load this chapter. Check your connection or open a chapter saved offline. "+error.message);
+      if(useCache){try{const cached=await dbGetChapter(key);if(!current())return;if(cached){state.chapter=cached;renderChapter(cached,translation);setStatus("Saved offline chapter · "+(cached.book?.commonName||bookId)+" "+chapterNumber);return;}}catch{}}
+      if(current())setStatus("Could not load this chapter. Check your connection or open a chapter saved offline. "+error.message);
     }
   }
   async function advanceChapter(){
@@ -224,19 +254,27 @@
   }
   async function loadChapterWithAudio(){state.autoPlayOnLoad=true;try{await loadChapter();}catch(error){state.autoPlayOnLoad=false;throw error;}}
   async function loadBooks() {
-    state.translation=el.bibleTranslation.value;
+    const generation=++state.loadGeneration;
+    const translation=el.bibleTranslation.value;
+    state.chapterGeneration++;
+    if(!translation){state.books=[];state.fullBible=null;setStatus("Choose an available Bible edition first.");return;}
+    state.translation=translation;
     state.fullBible=null;
-    try{state.fullBible=await dbGet(state.translation);}catch{}
-    setStatus("Loading books for "+state.translation+"…");
+    try{state.fullBible=await dbGet(translation);}catch{}
+    if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
+    setStatus("Loading books for "+translation+"…");
     let bookList;
     if(state.fullBible?.books?.length){
       bookList=state.fullBible.books;
     }else{
-      const data=await getJSON(API+"/"+encodeURIComponent(state.translation)+"/books.json");
+      const data=await getJSON(API+"/"+encodeURIComponent(translation)+"/books.json");
+      if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
       bookList=data.books||[];
     }
+    if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
     state.books=bookList;
-    if(!state.fullBible?.downloadedAt){try{await dbPut({id:state.translation,translation:selectedTranslation(),books:bookList,catalogOnly:true});}catch{}}
+    if(!state.fullBible?.downloadedAt){try{await dbPut({id:translation,translation:selectedTranslation(),books:bookList,catalogOnly:true});}catch{}}
+    if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
     addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name);
     const activeBook=state.books.find(b=>b.id===el.bibleBook.value);
     const chapters=Array.from({length:activeBook?.numberOfChapters||1},(_,i)=>i+1);
@@ -253,7 +291,9 @@
       ga:()=>code==="gaa"||/ga bible|ga-dangme|ga-adangbe/.test(name),
       fante:()=>code==="fat"||/fante/.test(name),
       ewe:()=>code==="ewe"||/ewe/.test(name),
-      dangme:()=>code==="ada"||/dangme|dangme-ada/.test(name)
+      dangme:()=>code==="ada"||t.id==="ada_bib"||/dangme|adangme/.test(name),
+      nzema:()=>code==="nzi"||t.id==="nzi_bib"||/nzema|nzima/.test(name),
+      ghana:()=>["twi","ewe","ada","nzi"].includes(code)||["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"].includes(t.id)
     };
     return filter==="all"||!!map[filter]?.();
   }
@@ -291,8 +331,21 @@
     const storedId=localStorage.getItem("prynce-bible-translation");
     const requestedId=preferredId||storedId||"eng_kjv";
     const chosen=state.visibleTranslations.find(t=>t.id===requestedId)||state.visibleTranslations.find(t=>t.id==="eng_kjv")||state.visibleTranslations.find(t=>t.id==="twi_asa")||state.visibleTranslations.find(t=>t.id==="twi_aka")||state.visibleTranslations.find(t=>t.id==="ENGWEBP")||state.visibleTranslations[0];
+    const external=GHANA_EXTERNAL_LINKS[filter];
+    const externalLink=$("ghanaExternalLink");
+    if(externalLink){
+      externalLink.hidden=!external;
+      if(external){externalLink.href=external.url;externalLink.textContent="Open the official free "+external.name+" Bible reader";externalLink.setAttribute("aria-label","Open official "+external.name+" Bible reader in a new tab");}
+    }
     if(chosen)el.bibleTranslation.value=chosen.id;
-    else setStatus(state.lowDataMode?"Low-data mode shows a compact English Bible list. Turn it off to browse other verified free languages.":"No edition for this language is currently in the verified open catalogue.");
+    else {
+      const option=document.createElement("option");
+      option.value="";
+      option.textContent="Not available inside PRYNCE yet";
+      el.bibleTranslation.append(option);
+      if(external)setStatus(external.name+" Bible is available through its official free online reader. PRYNCE does not copy the copyrighted text without redistribution permission.");
+      else setStatus("No edition for this language is currently in the verified open catalogue.");
+    }
   }
   async function loadTranslations() {
     setStatus("Loading Bible translations and Ghanaian languages…");
@@ -303,8 +356,8 @@
       renderFeaturedTranslations();
       if(!state.visibleTranslations.length)renderTranslationChoices("ENGWEBP");
       await loadBooks();
-      const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme/.test((t.englishName||"")+" "+(t.name||"")));
-      setStatus(state.lowDataMode?state.translations.length+" compact public-domain English Bibles ready · low-data mode avoids downloading the full language catalogue. Turn off Low-data mode to browse all verified open editions.":state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified open reuse terms. No subscription or account required.");
+      const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada","nzi"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme|adangme|nzema|nzima/.test((t.englishName||"")+" "+(t.name||"")));
+      setStatus(state.lowDataMode?state.translations.length+" compact low-data Bible editions ready, including "+ghana.length+" Ghanaian-language editions. Ga and Fante are not yet in this connected catalogue.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified reuse terms. No subscription or account required.");
     }catch(error){
       const saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));
       if(!saved.length)throw error;
@@ -399,7 +452,7 @@
   el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
   if(el.year)el.year.textContent=new Date().getFullYear();
   if(el.lowDataMode){el.lowDataMode.checked=state.lowDataMode;el.lowDataMode.addEventListener("change",()=>{state.lowDataMode=el.lowDataMode.checked;localStorage.setItem("prynce-low-data-mode",String(state.lowDataMode));window.location.reload();});}
-  el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}});
+  el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}else{state.loadGeneration++;state.chapterGeneration++;state.autoPlayOnLoad=false;state.books=[];state.fullBible=null;}});
   el.bibleTranslation?.addEventListener("change",()=>{localStorage.setItem("prynce-bible-translation",el.bibleTranslation.value);state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});});
   el.bibleBook?.addEventListener("change",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);const chapters=Array.from({length:book?.numberOfChapters||1},(_,i)=>i+1);addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));loadChapterWithAudio().catch(e=>setStatus(e.message));});
   el.bibleChapter?.addEventListener("change",()=>loadChapterWithAudio().catch(e=>setStatus(e.message)));

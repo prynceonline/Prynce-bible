@@ -41,8 +41,50 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
-    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 3, { timeout: 30000 });
+    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    const compactIds = await page.locator("#bibleTranslation option").evaluateAll(options => options.map(option => option.value));
+    for (const id of ["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"]) {
+      if (!compactIds.includes(id)) throw new Error("Low-data Ghanaian Bible edition missing: " + id);
+    }
+    const languageExpectations = {
+      ghana: ["twi_asa","twi_aka","ewe_bib","ada_bib","nzi_bib"],
+      twi: ["twi_asa","twi_aka"],
+      asante: ["twi_asa"],
+      akuapem: ["twi_aka"],
+      ewe: ["ewe_bib"],
+      dangme: ["ada_bib"],
+      nzema: ["nzi_bib"]
+    };
+    for (const [filter, expected] of Object.entries(languageExpectations)) {
+      await page.locator("#bibleLanguage").selectOption(filter);
+      await page.waitForFunction(({ value, ids }) => {
+        const select = document.querySelector("#bibleTranslation");
+        const actual = [...(select?.options || [])].map(option => option.value);
+        return document.querySelector("#bibleLanguage")?.value === value && ids.every(id => actual.includes(id));
+      }, { value: filter, ids: expected }, { timeout: 15000 });
+    }
+    for (const [filter, label, href] of [
+      ["ga","Ga","https://www.bible.com/languages/gaa"],
+      ["fante","Fante / Mfantse","https://www.bible.com/languages/fat"],
+      ["dagbani","Dagbani","https://www.bible.com/languages/dag"],
+      ["dagaare","Dagaare","https://www.bible.com/languages/dga"],
+      ["esahie","Esahie","https://www.bible.com/versions/2710"],
+      ["komba","Komba","https://www.bible.com/languages/kpf"],
+      ["konkomba","Konkomba","https://www.bible.com/languages/xon"],
+      ["farefare","Farefare / Gurene","https://www.bible.com/languages/gur"],
+      ["kusaal","Kusaal","https://www.bible.com/languages/kus"],
+      ["gonja","Gonja","https://www.bible.com/languages/gjn"],
+      ["mampruli","Mampruli","https://www.bible.com/languages/maw"]
+    ]) {
+      await page.locator("#bibleLanguage").selectOption(filter);
+      await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 1 && document.querySelector("#bibleTranslation")?.value === "", { timeout: 15000 });
+      const link = page.locator("#ghanaExternalLink");
+      await page.waitForFunction(() => { const a=document.querySelector("#ghanaExternalLink"); return a && !a.hidden && a.href; }, { timeout: 15000 });
+      if (await link.getAttribute("href") !== href) throw new Error("Wrong official Bible link for " + label);
+    }
+    await page.locator("#bibleLanguage").selectOption("all");
+    await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 15000 });
     const firstChapterVerses = await page.locator("#verseList .verse-item").count();
     if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
     const verseQuote = page.locator("#verseList .verse-text-link").first();
@@ -82,12 +124,13 @@ const { chromium } = require("playwright");
       }
       throw new Error(label + " failed after retries: " + (lastError?.message || "unknown error"));
     }
-    for (const editionId of ["eng_kjv", "BSB", "ENGWEBP"]) {
+    for (const editionId of ["eng_kjv", "BSB", "ENGWEBP", "twi_asa", "twi_aka", "ewe_bib", "ada_bib", "nzi_bib"]) {
       const catalogue = await fetchCheckedJson(bibleApi + "/" + editionId + "/books.json", editionId + " book catalogue");
       const books = catalogue.books || [];
-      if (books.length !== 66) throw new Error(editionId + " should expose 66 books; found " + books.length + ".");
+      const expectedBooks = Number(catalogue.translation?.numberOfBooks || 0);
+      if (!expectedBooks || books.length !== expectedBooks) throw new Error(editionId + " book catalogue mismatch: expected " + expectedBooks + ", found " + books.length + ".");
       const ids = new Set(books.map(book => book.id));
-      if (ids.size !== 66) throw new Error(editionId + " contains duplicate or missing book identifiers.");
+      if (ids.size !== books.length) throw new Error(editionId + " contains duplicate or missing book identifiers.");
       if (books.some(book => !Number.isInteger(Number(book.numberOfChapters)) || Number(book.numberOfChapters) < 1)) {
         throw new Error(editionId + " has a book with missing or invalid chapter counts.");
       }
@@ -109,6 +152,8 @@ const { chromium } = require("playwright");
         }
       });
       await Promise.all(workers);
+      const expectedChapters = Number(catalogue.translation?.totalNumberOfChapters || 0);
+      if (expectedChapters && routes.length !== expectedChapters) throw new Error(editionId + " chapter count mismatch: expected " + expectedChapters + ", found " + routes.length + ".");
       editionChecks[editionId] = {
         books: books.length,
         chapters: routes.length,
@@ -150,7 +195,16 @@ const { chromium } = require("playwright");
     await page.context().setOffline(false);
 
     if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
-    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, scriptureSearch: "John 3:16", editionChecks, inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
+    const ghanaSamples = {};
+    for (const [id, book] of [["twi_asa","GEN"],["twi_aka","GEN"],["ewe_bib","GEN"],["ada_bib","PSA"],["nzi_bib","LUK"]]) {
+      const response = await fetch(bibleApi + "/" + id + "/" + book + "/1.json");
+      if (!response.ok) throw new Error(id + " sample chapter failed: HTTP " + response.status);
+      const chapter = await response.json();
+      const verses = (chapter.chapter?.content || []).filter(item => item.type === "verse");
+      if (!verses.length) throw new Error(id + " sample chapter returned no verses.");
+      ghanaSamples[id] = { book, verses: verses.length };
+    }
+    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, ghanaSamples, scriptureSearch: "John 3:16", editionChecks, inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
   } finally {
     await browser.close();
   }
