@@ -14,3 +14,36 @@
 .brand-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.85fr);align-items:center;gap:clamp(18px,5vw,60px);padding:42px clamp(16px,8vw,100px);background:#fff}.brand-story img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #eeeaf5}.brand-story h2{max-width:480px}.brand-story .intro{max-width:430px;line-height:1.7;margin:12px 0 20px}
 #editionLibrary{scroll-margin-top:90px}
 @media(max-width:720px){.welcome-clean{grid-template-columns:1fr;gap:22px;padding-top:34px}.welcome-clean h1{font-size:58px}.founder-hero{max-height:390px;aspect-ratio:4/3;object-position:center 38%}.quick-clean{grid-template-columns:1fr;padding:12px}.quick-clean a{padding:13px}.brand-story{grid-template-columns:1fr;padding:30px 16px}.brand-story img{max-height:310px;object-fit:cover;object-position:center 25%}}
+
+
+/* PRYNCE BIBLE clean desktop/mobile homepage refresh */
+.welcome-clean{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.95fr);align-items:center;gap:28px;min-height:520px;padding:44px clamp(18px,7vw,92px);background:#fff;color:#17152a}
+.welcome-clean .welcome-copy{max-width:620px}
+.welcome-clean h1{font-size:clamp(48px,7vw,86px);color:#17152a;line-height:.96;letter-spacing:-.065em}
+.welcome-clean h1 em{color:#6741b8}
+.welcome-clean>p,.welcome-clean .welcome-copy>p:not(.eyebrow){color:#596174;max-width:460px}
+.welcome-clean .eyebrow{color:#6741b8}
+.welcome-clean .primary{background:#20152f;padding:14px 20px}
+.welcome-clean .welcome-tagline{font-size:12px;letter-spacing:.08em;margin-top:20px}
+.founder-hero{display:block;width:100%;height:500px;max-height:62vw;object-fit:contain;object-position:center bottom;background:#faf9fc;border-radius:16px}
+.quick-clean{padding:18px clamp(18px,7vw,92px);grid-template-columns:repeat(3,minmax(0,1fr));background:#faf9fc}
+.quick-clean a{background:#fff;border-color:#e9e5f1}
+.featured-translations{background:#fff;padding-top:44px;padding-bottom:44px}
+.featured-translations h2,.reader h2,.player h2,.study h2,.brand-story h2{color:#1c1930}
+.featured-card{box-shadow:none;border-color:#e8e4ef}
+.featured-card button{background:#6741b8}
+.reader{background:#faf9fc}
+.reader-box,.search,.compare,.player-box{box-shadow:none}
+.player{background:#fff}
+.brand-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:30px;padding:44px clamp(18px,7vw,92px);background:#faf9fc}
+.brand-story img{width:100%;max-height:360px;object-fit:cover;border-radius:14px}
+.brand-story .primary{margin-top:16px}
+footer{background:#20152f}
+@media(max-width:720px){
+ .welcome-clean{grid-template-columns:1fr;gap:14px;padding:32px 18px 20px;min-height:0}
+ .welcome-clean h1{font-size:56px}
+ .founder-hero{height:auto;max-height:none;max-width:100%;object-fit:contain}
+ .quick-clean{grid-template-columns:1fr;padding:12px}
+ .brand-story{grid-template-columns:1fr;padding:28px 18px;gap:18px}
+ .brand-story img{max-height:300px}
+}
