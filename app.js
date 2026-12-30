@@ -3,9 +3,9 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const API = "https://bible.helloao.org/api";
-  const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleLanguage","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation"];
+  const ids = ["menuToggle","mainNav","year","prynceAudio","audioFile","audioUrl","loadAudio","playerStatus","bibleLanguage","bibleTranslation","bibleBook","bibleChapter","loadChapter","verseSearch","verseReference","compareTranslation","compareButton","saveOffline","previousChapter","nextChapter","fontDown","fontUp","readerStatus","verseList","readerAttribution","chapterAudioPanel","chapterAudioVoice","playChapterAudio","downloadTranslation","lowDataMode"];
   const el = Object.fromEntries(ids.map(id => [id,$(id)]));
-  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",speechQueue:[],speechIndex:0,speechActive:false};
+  const state = {translations:[],visibleTranslations:[],books:[],chapter:null,chapterData:null,compareData:null,translation:null,book:null,chapterNumber:1,fontSize:18,audioObjectUrl:null,fullBible:null,autoPlayOnLoad:false,autoContinue:localStorage.getItem("prynce-continuous-reading")==="true",lowDataMode:localStorage.getItem("prynce-low-data-mode")==="true"||(localStorage.getItem("prynce-low-data-mode")===null&&(navigator.connection?.saveData===true||["slow-2g","2g"].includes(navigator.connection?.effectiveType||""))),speechQueue:[],speechIndex:0,speechActive:false};
   const DB_NAME="prynce-bible-library",DB_VERSION=2;
   function openBibleDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("translations"))db.createObjectStore("translations",{keyPath:"id"});if(!db.objectStoreNames.contains("chapters"))db.createObjectStore("chapters",{keyPath:"key"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
   async function dbGet(id){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("translations").objectStore("translations").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -14,7 +14,7 @@
   async function dbGetChapter(key){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("chapters").objectStore("chapters").get(key);req.onsuccess=()=>resolve(req.result?.data||null);req.onerror=()=>reject(req.error);});}
   async function dbPutChapter(key,data){const db=await openBibleDB();return new Promise((resolve,reject)=>{const req=db.transaction("chapters","readwrite").objectStore("chapters").put({key,data,savedAt:new Date().toISOString()});req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error);});}
   function chapterFromDownloadedBible(full,bookId,chapterNumber){
-    if(!full?.books?.length)return null;
+    if(!full?.downloadedAt||!full.books?.length)return null;
     const book=full.books.find(item=>item.id===bookId);
     if(!book?.chapters?.length)return null;
     const entry=book.chapters.find(item=>Number(item.number??item.chapter?.number)===Number(chapterNumber))||book.chapters[Number(chapterNumber)-1];
@@ -24,6 +24,11 @@
     return {translation:full.translation,book,chapter,thisChapterAudioLinks:entry.thisChapterAudioLinks||{},thisChapterAudioTimings:entry.thisChapterAudioTimings||{}};
   }
   const BOOK_NAMES = {GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth","1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Kings","2KI":"2 Kings","1CH":"1 Chronicles","2CH":"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Solomon",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans","1CO":"1 Corinthians","2CO":"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians","1TH":"1 Thessalonians","2TH":"2 Thessalonians","1TI":"1 Timothy","2TI":"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James","1PE":"1 Peter","2PE":"2 Peter","1JN":"1 John","2JN":"2 John","3JN":"3 John",JUD:"Jude",REV:"Revelation"};
+  const LOW_DATA_TRANSLATIONS=[
+    {id:"BSB",name:"Berean Standard Bible",englishName:"Berean Standard Bible",shortName:"BSB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · Berean Standard Bible."},
+    {id:"ENGWEBP",name:"World English Bible",englishName:"World English Bible",shortName:"WEB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · World English Bible."},
+    {id:"AAB",name:"Accessible Ancients Bible",englishName:"Accessible Ancients Bible",shortName:"AAB",language:"eng",languageName:"English",languageEnglishName:"English",availableFormats:["json"],numberOfBooks:66,license:{attribution:"not-required",commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:true},licenseNotice:"Public domain · Accessible Ancients Bible."}
+  ];
   const text = value => String(value ?? "");
   const setStatus = message => { if(el.readerStatus) el.readerStatus.textContent = message; };
   async function getJSON(url) {
@@ -224,6 +229,7 @@
       bookList=data.books||[];
     }
     state.books=bookList;
+    if(!state.fullBible?.downloadedAt){try{await dbPut({id:state.translation,translation:selectedTranslation(),books:bookList,catalogOnly:true});}catch{}}
     addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name);
     const activeBook=state.books.find(b=>b.id===el.bibleBook.value);
     const chapters=Array.from({length:activeBook?.numberOfChapters||1},(_,i)=>i+1);
@@ -248,10 +254,10 @@
     const host=$("featuredTranslationGrid");
     if(!host)return;
     const featured=[
-      {title:"King James Version",match:t=>/king james version|\\bkjv\\b/i.test((t.englishName||"")+" "+(t.name||""))},
-      {title:"New King James Version",match:t=>/new king james|\\bnkjv\\b/i.test((t.englishName||"")+" "+(t.name||""))},
-      {title:"New International Version",match:t=>/new international version|\\bniv\\b/i.test((t.englishName||"")+" "+(t.name||""))},
-      {title:"New World Translation",match:t=>/new world translation|\\bnwt\\b/i.test((t.englishName||"")+" "+(t.name||""))}
+      {title:"Berean Standard Bible",match:t=>t.id==="BSB"},
+      {title:"World English Bible",match:t=>t.id==="ENGWEBP"},
+      {title:"Accessible Ancients Bible",match:t=>t.id==="AAB"},
+      {title:"King James Version",match:t=>/king james version|\\bkjv\\b/i.test((t.englishName||"")+" "+(t.name||""))}
     ];
     host.replaceChildren();
     featured.forEach(item=>{
@@ -283,14 +289,14 @@
   async function loadTranslations() {
     setStatus("Loading Bible translations and Ghanaian languages…");
     try{
-      const data=await getJSON(API+"/available_translations.json");
+      const data=state.lowDataMode?{translations:LOW_DATA_TRANSLATIONS}:await getJSON(API+"/available_translations.json");
       state.translations=(data.translations||[]).filter(t=>t.availableFormats?.includes("json")&&(t.license?.publicDomain===true||(t.license?.commercialUse==="allowed"&&t.license?.derivatives==="allowed"))).sort((a,b)=>(a.languageEnglishName||a.language||"").localeCompare(b.languageEnglishName||b.language||"")||a.englishName.localeCompare(b.englishName));
       renderTranslationChoices("twi_asa");
       renderFeaturedTranslations();
       if(!state.visibleTranslations.length)renderTranslationChoices("ENGWEBP");
       await loadBooks();
       const ghana=state.translations.filter(t=>["twi","gaa","fat","ewe","ada"].includes((t.language||"").toLowerCase())||/twi|akan|fante|ga bible|ewe|dangme/.test((t.englishName||"")+" "+(t.name||"")));
-      setStatus(state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified open reuse terms. No subscription or account required.");
+      setStatus(state.lowDataMode?state.translations.length+" compact public-domain English Bibles ready · low-data mode avoids downloading the full language catalogue. Turn off Low-data mode to browse all verified open editions.":" "+state.translations.length+" free-to-use Bible editions loaded · "+ghana.length+" Ghanaian-language edition(s) with verified open reuse terms. No subscription or account required.");
     }catch(error){
       const saved=(await dbGetAll()).filter(item=>item.translation?.license?.publicDomain===true||(item.translation?.license?.commercialUse==="allowed"&&item.translation?.license?.derivatives==="allowed"));
       if(!saved.length)throw error;
@@ -307,7 +313,7 @@
     const match=reference.trim().match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
     if(!match){
       const full=state.fullBible||await dbGet(el.bibleTranslation.value);
-      if(!full){setStatus("Search by verse reference, or download the selected complete Bible to enable word search across every verse offline.");return;}
+      if(!full?.downloadedAt){setStatus("Search by verse reference, or download the complete Bible to search every verse offline.");return;}
       state.fullBible=full;
       const term=reference.trim().toLocaleLowerCase();
       if(!term){setStatus("Enter a word or phrase to search.");return;}
@@ -382,6 +388,7 @@
   el.menuToggle?.addEventListener("click",()=>{const open=el.mainNav.classList.toggle("open");el.menuToggle.setAttribute("aria-expanded",String(open));});
   el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
   if(el.year)el.year.textContent=new Date().getFullYear();
+  if(el.lowDataMode){el.lowDataMode.checked=state.lowDataMode;el.lowDataMode.addEventListener("change",()=>{state.lowDataMode=el.lowDataMode.checked;localStorage.setItem("prynce-low-data-mode",String(state.lowDataMode));loadTranslations().catch(error=>setStatus("Could not load Bible editions: "+error.message));});}
   el.bibleLanguage?.addEventListener("change",()=>{const previous=el.bibleTranslation.value;renderTranslationChoices(previous);if(state.visibleTranslations.length){state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});}});
   el.bibleTranslation?.addEventListener("change",()=>{state.autoPlayOnLoad=true;loadBooks().catch(e=>{state.autoPlayOnLoad=false;setStatus(e.message);});});
   el.bibleBook?.addEventListener("change",()=>{const book=state.books.find(b=>b.id===el.bibleBook.value);const chapters=Array.from({length:book?.numberOfChapters||1},(_,i)=>i+1);addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));loadChapterWithAudio().catch(e=>setStatus(e.message));});
