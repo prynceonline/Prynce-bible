@@ -32,8 +32,9 @@
     const read=document.createElement("button");read.type="button";read.className="inspiration-read";read.textContent="Read Scripture";read.addEventListener("click",()=>{
       const input=$("verseReference");if(input){input.value=video.reference; $("verseSearch")?.requestSubmit();$("read")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
     });
+    card.append(heading,ref,desc,source,watch,read);
     (video.relatedReferences||[]).forEach(reference=>{const related=document.createElement("button");related.type="button";related.className="inspiration-reference";related.textContent="📖 "+reference;related.setAttribute("aria-label","Open Scripture "+reference);related.addEventListener("click",()=>{const input=$("verseReference");if(input){input.value=reference;$("verseSearch")?.requestSubmit();$("read")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}});card.insertBefore(related,desc);});
-    card.append(heading,ref,desc,source,watch,read);grid?.append(card);
+    grid?.append(card);
 
   });
 })();
