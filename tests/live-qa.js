@@ -110,10 +110,11 @@ const { chromium } = require("playwright");
       }
       throw new Error(label + " failed after retries: " + (lastError?.message || "unknown error"));
     }
-    for (const editionId of ["eng_kjv", "BSB", "ENGWEBP"]) {
+    for (const editionId of ["eng_kjv", "BSB", "ENGWEBP", "twi_asa", "twi_aka", "ewe_bib", "ada_bib", "nzi_bib"]) {
       const catalogue = await fetchCheckedJson(bibleApi + "/" + editionId + "/books.json", editionId + " book catalogue");
       const books = catalogue.books || [];
-      if (books.length !== 66) throw new Error(editionId + " should expose 66 books; found " + books.length + ".");
+      const expectedBooks = Number(catalogue.translation?.numberOfBooks || 0);
+      if (!expectedBooks || books.length !== expectedBooks) throw new Error(editionId + " book catalogue mismatch: expected " + expectedBooks + ", found " + books.length + ".");
       const ids = new Set(books.map(book => book.id));
       if (ids.size !== 66) throw new Error(editionId + " contains duplicate or missing book identifiers.");
       if (books.some(book => !Number.isInteger(Number(book.numberOfChapters)) || Number(book.numberOfChapters) < 1)) {
@@ -137,6 +138,8 @@ const { chromium } = require("playwright");
         }
       });
       await Promise.all(workers);
+      const expectedChapters = Number(catalogue.translation?.totalNumberOfChapters || 0);
+      if (expectedChapters && routes.length !== expectedChapters) throw new Error(editionId + " chapter count mismatch: expected " + expectedChapters + ", found " + routes.length + ".");
       editionChecks[editionId] = {
         books: books.length,
         chapters: routes.length,
