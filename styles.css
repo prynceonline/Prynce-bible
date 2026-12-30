@@ -71,3 +71,21 @@
 .reader-attribution{margin-top:16px;color:var(--muted);font-size:10px;line-height:1.7}
 .reader-attribution a{color:var(--purple);text-decoration:underline}
 @media(max-width:700px){.reader-heading{align-items:start;flex-direction:column}.reader-stats{grid-template-columns:repeat(2,1fr)}.reader-toolbar{grid-template-columns:1fr 1fr}.reader-toolbar label:first-child{grid-column:span 2}.reader-toolbar button{grid-column:span 2}.reader-tools{grid-template-columns:1fr}.verse-item{grid-template-columns:25px 1fr}.verse-buttons{grid-column:2;justify-content:start}.compare-row{grid-template-columns:1fr}.chapter-audio{grid-template-columns:1fr}.verse-text{font-size:16px}}
+
+/* Professional responsive study resource cards and PWA installation */
+.button-install{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font:inherit;padding:13px 18px;border-radius:999px}
+.study-resources{padding-top:32px;padding-bottom:48px}
+.study-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:26px}
+.study-card{display:flex;flex-direction:column;gap:10px;min-height:220px;padding:23px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 8px 28px rgba(37,16,68,.045);transition:transform .2s ease,box-shadow .2s ease}
+.study-card:hover,.app-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(37,16,68,.1)}
+.study-card>span{font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--purple)}
+.study-card h3{font-size:19px;margin:2px 0}
+.study-card p{font-size:14px;line-height:1.6;color:var(--muted);margin:0;flex:1}
+.study-card b{font-size:13px;color:var(--purple)}
+.app-grid{align-items:stretch}
+.app-card{min-width:0}
+.reader-toolbar select,.reader-tools input,.reader-tools select{min-width:0;max-width:100%}
+.reader-actions{display:flex;flex-wrap:wrap;gap:9px}
+.reader-button:disabled{opacity:.6;cursor:wait}
+@media(max-width:900px){.study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.study-grid{grid-template-columns:1fr}.study-card{min-height:170px}.hero-actions{align-items:stretch;flex-wrap:wrap}.button-install{width:100%}.reader-toolbar{grid-template-columns:1fr}.reader-tools>div,.reader-tools form>div{min-width:0}}
