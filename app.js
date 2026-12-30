@@ -56,10 +56,8 @@
       buttons.append(save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
     });
     const translation=data.translation||selectedTranslation();
-    const notice=translation?.licenseNotice||translation?.licenseNotes||"Review this edition's licence before reproducing or redistributing its text.";
-    el.readerAttribution.firstChild.textContent=(translation?.name||translationId)+" · "+count+" verses · "+notice+" ";
-    const licenseLink=document.createElement("a");licenseLink.href=translation?.licenseUrl||"https://bible.helloao.org/docs/reference/translations/";licenseLink.target="_blank";licenseLink.rel="noopener";licenseLink.textContent="Edition licence ↗";el.readerAttribution.appendChild(licenseLink);
-    el.readerAttribution.append(" · Scripture data: Free Use Bible API.");
+    const notice=translation?.licenseNotice||translation?.licenseNotes||"Edition licence applies to this text.";
+    el.readerAttribution.textContent=(translation?.name||translationId)+" · "+count+" verses · "+notice;
     setStatus((data.book?.commonName||data.book?.name||state.book)+" "+state.chapterNumber+" · "+count+" verses · "+(navigator.onLine?"Online":"Offline copy"));
     setupAudio(data);
     if(el.saveOffline)el.saveOffline.textContent="↓ Save chapter offline";
@@ -335,6 +333,18 @@
       setStatus("Side-by-side comparison · "+state.book+" "+state.chapterNumber+" · "+state.translation+" vs "+other);
     }catch(error){setStatus("Could not compare this edition: "+error.message);}
   }
+  document.addEventListener("prynce:open-edition",event=>{
+    const id=event.detail?.id;
+    const translation=state.translations.find(item=>item.id===id);
+    if(!translation){setStatus("This edition is not connected to the reader's JSON text catalogue.");return;}
+    el.bibleLanguage.value="all";
+    renderTranslationChoices(id);
+    el.bibleTranslation.value=id;
+    state.autoPlayOnLoad=true;
+    loadBooks().catch(error=>{state.autoPlayOnLoad=false;setStatus("Could not open this edition: "+error.message);});
+    $("read")?.scrollIntoView({behavior:"smooth"});
+    $("listen")?.setAttribute("data-active-edition",id);
+  });
   el.menuToggle?.addEventListener("click",()=>{const open=el.mainNav.classList.toggle("open");el.menuToggle.setAttribute("aria-expanded",String(open));});
   el.mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{el.mainNav.classList.remove("open");el.menuToggle?.setAttribute("aria-expanded","false");}));
   if(el.year)el.year.textContent=new Date().getFullYear();
