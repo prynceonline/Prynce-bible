@@ -123,5 +123,6 @@ button,a,select,input{touch-action:manipulation}
  .reader-box label,.reader-box select{min-width:0;width:100%}
  .welcome-clean{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)!important}
  .bible-visual{min-width:0;max-width:100%}
- .founder-profile,.player-box,.reader-box,.search,.compare{max-width:100%;min-width:0}
+ .founder-profile{width:auto!important;max-width:100%;min-width:0}
+ .player-box,.reader-box,.search,.compare{max-width:100%;min-width:0}
 }
