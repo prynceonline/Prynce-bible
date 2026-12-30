@@ -263,3 +263,6 @@ button{min-height:46px!important;padding:11px 15px!important;border-radius:12px!
 .inspiration-video-card .inspiration-reference{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;background:#f5f0fb;border:1px solid #e5d9f1;border-radius:10px;color:#573484}
 .inspiration-video-card .inspiration-reference:focus-visible{outline:3px solid #c79a4a;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bible-book{animation:none!important;will-change:auto}}
+
+.low-data-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid #e6dff0;border-radius:12px;background:#faf7fd;color:#4d3866;font-size:13px;font-weight:700}
+.low-data-toggle input{width:20px;height:20px;min-height:20px!important;accent-color:#573484;flex:0 0 auto}
