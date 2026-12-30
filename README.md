@@ -38,3 +38,10 @@ Project identity: **PRYNCE BIBLE**
 Owner: **Prince Shocker Links Enterprise**
 
 No license is declared yet. Do not assume that repository contents or future Bible texts/audio are licensed for reuse.
+
+## Deployment
+
+The website is published through the GitHub Actions workflow at `.github/workflows/deploy-pages.yml`.
+The workflow enables GitHub Pages and deploys the static site from the repository root whenever changes are pushed to `main`.
+
+Expected project URL: https://prynceonline.github.io/Prynce-bible/
