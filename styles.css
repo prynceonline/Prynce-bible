@@ -47,3 +47,20 @@ footer{background:#20152f}
  .brand-story{grid-template-columns:1fr;padding:28px 18px;gap:18px}
  .brand-story img{max-height:300px}
 }
+
+/* PRYNCE study workspace — calm, accessible, responsive */
+.study-workspace{padding:42px clamp(16px,8vw,100px);background:#f8f7fb}
+.study-workspace h2{color:#20152f}
+.workspace-tabs{display:flex;gap:7px;overflow-x:auto;padding:12px 0}
+.workspace-tabs button,.workspace-panel>button,.workspace-panel button{border:1px solid #e5e0ed;border-radius:8px;background:#fff;color:#302343;padding:10px 13px;font-size:12px;font-weight:700;white-space:nowrap}
+.workspace-tabs button[aria-selected="true"],.workspace-panel>button.primary{background:#20152f;color:#fff;border-color:#20152f}
+.workspace-panel{max-width:850px;padding:20px;background:#fff;border:1px solid #e8e3ef;border-radius:12px}
+.workspace-panel h3{margin:0 0 14px;color:#20152f}
+.workspace-panel label{display:flex;flex-direction:column;gap:6px;margin:12px 0;color:#555064;font-size:12px;font-weight:700}
+.workspace-panel input,.workspace-panel textarea{width:100%;box-sizing:border-box;border:1px solid #e4e0e9;border-radius:8px;padding:11px;background:#fff;color:#20152f;font:14px/1.5 inherit}
+.workspace-panel textarea{resize:vertical}
+.saved-items{display:grid;gap:8px;margin-top:14px}
+.saved-item{padding:12px;border:1px solid #e8e3ef;border-radius:9px;background:#fff}
+.saved-item small{display:block;color:#777;margin-bottom:5px}
+.review-summary{padding:14px;border-radius:9px;background:#f8f7fb;line-height:1.65;color:#383246}
+@media(max-width:600px){.study-workspace{padding:30px 14px}.workspace-panel{padding:14px}.workspace-tabs button{font-size:11px;padding:9px}}
