@@ -13,7 +13,7 @@
     <a class="brand" href="#home" aria-label="PRYNCE BIBLE home"><span class="brand-mark">P</span><span>PRYNCE <b>BIBLE</b></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
     <nav id="mainNav" aria-label="Main navigation">
-      <a href="#read">Read</a><a href="#study">Study</a><a href="#audio">Audio</a><a href="#prayer">Prayer</a>
+      <a href="#scripture-reader">Read</a><a href="#study">Study</a><a href="#audio">Audio</a><a href="#prayer">Prayer</a>
     </nav>
     <a class="header-cta" href="#read">Explore Bible <span>↗</span></a>
   </header>
@@ -47,6 +47,20 @@
 
     <section class="reading-panel section-wrap" id="reading-status">
       <div class="reading-symbol">✦</div><div><p class="eyebrow purple">FOUNDATION IN PROGRESS</p><h2>Your next chapter starts here.</h2><p>The reading interface is being prepared. Bible text editions and audio will be connected only after their distribution permissions and source reliability are verified.</p></div><a class="button button-purple" href="https://github.com/prynceonline/Prynce-bible" target="_blank" rel="noopener">View project on GitHub ↗</a>
+    </section>
+
+    <section class="scripture-reader section-wrap" id="scripture-reader">
+      <div class="reader-heading"><div><p class="eyebrow purple">READ THE SCRIPTURES</p><h2>The Bible, chapter by chapter.</h2></div><p>Browse real Scripture text from open and public-domain editions. Choose a translation, book and chapter, or search for a passage.</p></div>
+      <div class="reader-toolbar">
+        <label>Translation<select id="bibleTranslation"><option value="web">World English Bible — Public Domain</option></select></label>
+        <label>Book<select id="bibleBook"><option value="GEN">Genesis</option></select></label>
+        <label>Chapter<select id="bibleChapter"><option value="1">1</option></select></label>
+        <button class="reader-button" id="loadChapter" type="button">Read chapter</button>
+      </div>
+      <form class="verse-search" id="verseSearch"><label for="verseReference">Find a verse or passage</label><div><input id="verseReference" type="search" placeholder="e.g. John 3:16 or Psalm 23" autocomplete="off"><button class="reader-button" type="submit">Search Scripture</button></div></form>
+      <div class="reader-status" id="readerStatus" role="status" aria-live="polite">Loading available Bible translations…</div>
+      <div class="verse-list" id="verseList" aria-live="polite"><p class="reader-placeholder">Your selected Scripture will appear here.</p></div>
+      <p class="reader-attribution">Text service: bible-api.com and its open-bibles collection. Editions are shown with their reported license. Availability and service limits may change. <a href="https://bible-api.com/data" target="_blank" rel="noopener">View translation catalogue ↗</a></p>
     </section>
 
     <section class="app-hub section-wrap" id="bible-apps">
