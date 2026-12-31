@@ -691,3 +691,7 @@ body:has(#read.reader) .bible-hero,body:has(#read.reader) .quick,body:has(#read.
 @media(max-width:760px){.church-watchnight{grid-template-columns:1fr 1fr}.church-watchnight-heading{grid-column:1/-1}.church-watchnight-official{grid-column:1/-1}}
 @media(max-width:520px){.church-tv-remote{align-items:stretch;flex-direction:column;padding:16px}.church-tv-tune{width:100%;min-width:0;justify-content:space-between;gap:6px}.church-tv-tune button{flex:0 0 auto;padding:8px 9px;font-size:9px}.church-tv-tune>span{min-width:0;flex:1}.church-watchnight{grid-template-columns:1fr}.church-watchnight-heading,.church-watchnight-official{grid-column:auto}.church-watchnight-event{min-height:116px}}
 @media(prefers-reduced-motion:reduce){.church-tv-remote,.church-watchnight{scroll-behavior:auto;transition:none}}
+
+/* Original Grace Mountain event artwork — supplied by the ministry website. */
+.church-brand-gmm{background:linear-gradient(145deg,#14264f,#c28c2c)}
+.church-brand-gmm .church-brand-logo{width:100%;height:170px;object-fit:cover;object-position:top center;border-radius:10px;background:#fff;filter:none}
