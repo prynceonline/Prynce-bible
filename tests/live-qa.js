@@ -88,6 +88,11 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#ghanaLanguageHub a[href*='biblesociety-ghana.org']").count())) throw new Error("Bible Society of Ghana translation source link is missing.");
     if (!(await page.locator("#ghanaLanguageHub a[href*='arc.dbs.org']").count())) throw new Error("Digital Bible Society Ghana catalogue link is missing.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
+    const initialBookCount = await page.locator("#bibleBook option").count();
+    if (initialBookCount !== 66) throw new Error("KJV book selector should contain all 66 books; found " + initialBookCount + ".");
+    if ((await page.locator("#bibleBook").inputValue()) !== "GEN") throw new Error("Genesis should be the initial KJV book.");
+    const genesisChapterCount = await page.locator("#bibleChapter option").count();
+    if (genesisChapterCount !== 50) throw new Error("Genesis should expose all 50 chapter choices; found " + genesisChapterCount + ".");
     try {
       await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
     } catch (error) {
