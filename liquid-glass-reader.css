@@ -262,3 +262,159 @@ body:has(#read.reader) .bible-hero,body:has(#read.reader) .quick,body:has(#read.
  #read .verse-text{font-size:20px!important;line-height:1.88!important}
 }
 @media(prefers-reduced-motion:reduce){#read .verse-list{transform:none!important}}
+
+
+/* PRYNCE BIBLE — transparent crystal reader / immersive glass profile.
+   CSS-first progressive enhancement inspired by open glass design systems.
+   Scripture remains readable; no remote runtime, canvas or WebGL required. */
+:root{
+ --prynce-night:#061326;
+ --prynce-blue:#0a2440;
+ --prynce-cyan:#7deaff;
+ --prynce-glass:rgba(190,226,255,.105);
+ --prynce-glass-edge:rgba(203,239,255,.36);
+ --prynce-white:rgba(246,251,255,.96);
+}
+html{background:#061326!important;scroll-padding-top:70px}
+body{
+ color:var(--prynce-white)!important;
+ background:
+  radial-gradient(ellipse at 12% 20%,rgba(0,177,255,.20),transparent 33%),
+  radial-gradient(ellipse at 88% 8%,rgba(82,123,255,.18),transparent 32%),
+  radial-gradient(ellipse at 72% 72%,rgba(0,220,235,.12),transparent 34%),
+  linear-gradient(145deg,#020814 0%,#071a31 48%,#101b42 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(circle at 8% 32%,rgba(88,211,255,.24) 0 2px,transparent 4px),
+  radial-gradient(circle at 92% 22%,rgba(88,211,255,.2) 0 3px,transparent 6px),
+  radial-gradient(circle at 78% 88%,rgba(255,255,255,.12) 0 2px,transparent 5px);
+}
+.watermark{opacity:.07!important;filter:drop-shadow(0 0 30px rgba(76,214,255,.35))}
+.topbar{
+ background:rgba(7,20,39,.34)!important;
+ border:1px solid rgba(207,240,255,.20)!important;
+ border-top:0!important;border-radius:0 0 24px 24px!important;
+ box-shadow:0 14px 44px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.18)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(165%)!important;
+ backdrop-filter:blur(28px) saturate(165%)!important;
+}
+.topbar,.topbar a,.topbar button{color:#f5fbff!important}
+.topbar .brand small{color:#a9eaff!important}
+.top-action,.primary,.reader-box button{
+ background:linear-gradient(135deg,rgba(114,225,255,.88),rgba(91,164,255,.78))!important;
+ color:#06182b!important;border:1px solid rgba(255,255,255,.52)!important;
+ box-shadow:0 8px 30px rgba(0,177,255,.20),inset 0 1px rgba(255,255,255,.72)!important;
+}
+main{max-width:1120px!important;margin-inline:auto!important}
+#read.reader{
+ width:calc(100% - 12px)!important;max-width:1080px!important;
+ margin:8px auto 24px!important;padding:clamp(15px,3vw,30px)!important;
+ border-radius:30px!important;
+ background:linear-gradient(135deg,rgba(188,226,255,.13),rgba(78,151,219,.065) 52%,rgba(255,255,255,.045))!important;
+ border:1px solid var(--prynce-glass-edge)!important;
+ box-shadow:0 30px 90px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.30),inset 0 -1px rgba(255,255,255,.08)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(155%)!important;
+ backdrop-filter:blur(30px) saturate(155%)!important;
+ transform:perspective(1500px) rotateX(.45deg)!important;
+ transform-origin:top center;
+}
+#read>.eyebrow{color:#8ceaff!important;letter-spacing:.22em!important}
+#read>h2{color:#fff!important;font-size:clamp(30px,5vw,48px)!important;letter-spacing:-.045em!important;text-shadow:0 3px 28px rgba(90,211,255,.18)}
+#read>.intro{color:rgba(235,246,255,.78)!important;max-width:650px!important}
+#read .reader-box{
+ background:linear-gradient(135deg,rgba(190,228,255,.16),rgba(101,163,222,.075))!important;
+ border:1px solid rgba(206,240,255,.32)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.24),0 18px 44px rgba(0,0,0,.16)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(160%)!important;
+ backdrop-filter:blur(28px) saturate(160%)!important;
+}
+#read .reader-box label{color:#dff7ff!important}
+#read .reader-box select,#read .search input{
+ background:rgba(242,249,255,.94)!important;color:#10243b!important;
+ border:1px solid rgba(255,255,255,.76)!important;
+ box-shadow:inset 0 1px 2px rgba(15,40,70,.08),0 5px 18px rgba(0,0,0,.12)!important;
+}
+#read .low-data-toggle,#read .search>label{color:#d9efff!important}
+#read .search{
+ background:rgba(174,218,255,.08)!important;border:1px solid rgba(202,237,255,.16)!important;
+ border-radius:18px!important;
+}
+#read .reader-actions{
+ background:rgba(5,18,36,.42)!important;border:1px solid rgba(201,238,255,.28)!important;
+ box-shadow:0 16px 40px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.20)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(170%)!important;
+ backdrop-filter:blur(28px) saturate(170%)!important;
+}
+#read .reader-actions button,#read .verse-buttons button{
+ color:#eaf8ff!important;background:rgba(214,240,255,.11)!important;
+ border:1px solid rgba(208,241,255,.22)!important;
+}
+#read .status{color:#aeeaff!important}
+#read .digital-reader-progress{
+ background:rgba(5,18,36,.44)!important;border:1px solid rgba(192,232,255,.22)!important;
+ -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+#read .verse-list{
+ min-height:70vh!important;padding:clamp(24px,5vw,64px) clamp(18px,7vw,104px) 76px!important;
+ color:#f4faff!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(152,220,255,.13),transparent 65%),
+  linear-gradient(150deg,rgba(15,39,67,.58),rgba(4,18,35,.42))!important;
+ border:1px solid rgba(202,239,255,.30)!important;border-radius:26px!important;
+ box-shadow:0 28px 76px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.22),inset 0 -1px rgba(255,255,255,.06)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+ backdrop-filter:blur(26px) saturate(145%)!important;
+ transform:perspective(1400px) rotateX(.55deg)!important;
+ transform-origin:top center;
+}
+#read .verse-heading{color:#9ceaff!important;border-color:rgba(177,232,255,.23)!important}
+#read .verse-item{border-color:rgba(205,237,255,.14)!important}
+#read .verse-number{color:#76ddff!important}
+#read .verse-text{
+ color:#f5f9ff!important;text-shadow:0 1px 12px rgba(0,0,0,.24)!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+}
+#read .verse-buttons{opacity:1!important}
+#read .compare,#read .chapter-audio,#read .original-study{
+ color:#f0f8ff!important;background:rgba(190,226,255,.10)!important;
+ border:1px solid rgba(203,239,255,.24)!important;border-radius:20px!important;
+}
+#founderProfile{
+ margin:20px auto!important;padding:clamp(20px,4vw,38px)!important;
+ border-radius:28px!important;background:rgba(183,221,255,.09)!important;
+ border:1px solid rgba(204,239,255,.28)!important;
+ box-shadow:0 24px 65px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.22)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(155%)!important;
+ backdrop-filter:blur(26px) saturate(155%)!important;
+ color:#f3faff!important;
+}
+#founderProfile h2,#founderProfile .founder-intro{color:#fff!important}
+#founderProfile .founder-role,#founderProfile .founder-contact-grid span{color:#a9eaff!important}
+#founderProfile .founder-contact-grid>a,#founderProfile .founder-address{
+ background:rgba(220,241,255,.09)!important;border:1px solid rgba(211,241,255,.20)!important;
+ border-radius:16px!important;color:#f5fbff!important;
+}
+#founderProfile address,#founderProfile strong{color:#f5fbff!important}
+footer{color:rgba(230,244,255,.72)!important;background:rgba(4,15,30,.28)!important}
+#discover,#growthDashboard,#featuredTranslations,#studyWorkspace,#inspiration{
+ display:none!important;
+}
+@media(max-width:560px){
+ #read.reader{width:calc(100% - 8px)!important;margin:5px auto 16px!important;padding:12px!important;border-radius:23px!important;transform:none!important}
+ #read>h2{font-size:clamp(29px,8vw,36px)!important}
+ #read .verse-list{min-height:72vh!important;padding:24px 16px 56px!important;border-radius:20px!important;transform:none!important}
+ #read .verse-text{font-size:clamp(19px,5.4vw,22px)!important;line-height:1.9!important}
+ #founderProfile{margin:14px 8px!important;border-radius:22px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #read.reader,#read .verse-list{transform:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ #read.reader,#read .reader-box,#read .reader-actions,#read .verse-list,#founderProfile{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  background:#0b2039!important;
+ }
+}
