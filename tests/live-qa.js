@@ -104,7 +104,7 @@ const { chromium } = require("playwright");
     if (hubDiagnostic.hubFound || hubDiagnostic.visibleHub || hubDiagnostic.hubScriptLoaded) throw new Error("Obsolete Ghana directory must not load in the Scripture-first home flow: " + JSON.stringify(hubDiagnostic));
     if (!hubDiagnostic.languageSelector || !hubDiagnostic.verseList) throw new Error("Bible language selector and Scripture reader must remain available.");
     if (!(await page.locator("#bibleLanguage option[value='twi']").count())) throw new Error("Ghanaian language choices must remain inside the Bible language selector.");
-    if (!(await page.locator("#mainNav a[href="#founderProfile"]").count())) throw new Error("Founder profile navigation must remain available.");
+    if (!(await page.locator('#mainNav a[href="#founderProfile"]').count())) throw new Error("Founder profile navigation must remain available.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
     const initialBookCount = await page.locator("#bibleBook option").count();
     if (initialBookCount !== 66) throw new Error("KJV book selector should contain all 66 books; found " + initialBookCount + ".");
