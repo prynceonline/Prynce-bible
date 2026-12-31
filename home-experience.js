@@ -1,7 +1,7 @@
 /* PRYNCE BIBLE — accessible simple mode for young and first-time readers. */
 (() => {
   "use strict";
-  const KEY = "prynce-simple-home";
+  const KEY = "prynce-simple-home-v2";
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   function readPreference() {
     try { return localStorage.getItem(KEY) !== "false"; }
