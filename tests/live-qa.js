@@ -274,6 +274,24 @@ const { chromium } = require("playwright");
       throw new Error("Offline Genesis reopen diagnostic: " + JSON.stringify(offlineDiagnostic) + "; " + error.message);
     }
     const offlineVerses = await page.locator("#verseList .verse-item").count();
+    // Verify the continuous reader saves a visible verse anchor and restores it after reload.
+    const positionKey = "prynce-digital-position:" + [
+      await page.locator("#bibleTranslation").inputValue(),
+      await page.locator("#bibleBook").inputValue(),
+      await page.locator("#bibleChapter").inputValue()
+    ].join(":");
+    await page.locator("#verseList .verse-item").nth(4).scrollIntoViewIfNeeded();
+    await page.waitForFunction(key => !!localStorage.getItem(key), positionKey, { timeout: 10000 });
+    const savedPosition = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), positionKey);
+    if (!savedPosition?.verse) throw new Error("Digital reader did not persist the current verse position.");
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    await page.waitForFunction(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const target = [...document.querySelectorAll("#verseList .verse-item")].find(item => item.querySelector(".verse-number")?.textContent?.trim() === String(saved?.verse));
+      return !!target && Math.abs(target.getBoundingClientRect().top - (document.querySelector(".topbar")?.getBoundingClientRect().height || 0) - Number(saved.offset)) < 80;
+    }, positionKey, { timeout: 15000 });
+
     if (await page.locator("#digitalReaderProgress").count() !== 1) throw new Error("Digital reading progress bar is missing.");
     if (await page.locator(".digital-listen-dock").count() !== 1) throw new Error("Digital listening dock is missing.");
     if (!offlineVerses) throw new Error("Previously loaded Scripture did not reopen offline.");
