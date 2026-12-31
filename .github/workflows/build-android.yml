@@ -27,7 +27,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
       - name: Install app tooling
         run: npm install
       - name: Check JavaScript syntax
@@ -46,9 +46,46 @@ jobs:
       - name: Prepare mobile web bundle
         run: |
           mkdir -p www
-          cp index.html styles.css apple-ecosystem.css liquid-glass-reader.css easy-mode.css easy-mode.js home-experience.css home-experience.js digital-reader.js global-editions.js app.js edition-catalog.js faith-workspace.js rooted-inspired.js study-tools.js inspiration.js scripture-video-library.js prynce-sw.js manifest.json ghana-language-hub.js ghana-language-hub.css www/
+          cp index.html manifest.json prynce-sw.js www/
+          cp ./*.css ./*.js www/
           cp -R assets www/assets
           if [ -f 1000138783.jpg ]; then cp 1000138783.jpg www/1000138783.jpg; fi
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+
+          class LocalAssets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.paths = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "link" and "stylesheet" in attrs.get("rel", "").lower().split():
+                      self.paths.append(attrs.get("href", ""))
+                  elif tag == "script":
+                      self.paths.append(attrs.get("src", ""))
+
+          parser = LocalAssets()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          missing = []
+          for value in parser.paths:
+              if not value:
+                  continue
+              parsed = urlsplit(value)
+              if parsed.scheme or parsed.netloc or not parsed.path:
+                  continue
+              path = Path(unquote(parsed.path).lstrip("/"))
+              if ".." in path.parts:
+                  missing.append(value)
+                  continue
+              if not (Path("www") / path).is_file():
+                  missing.append(value)
+          if missing:
+              raise SystemExit("Missing local Android web assets: " + ", ".join(missing))
+          print(f"Verified {len(parser.paths)} local stylesheet/script references in Android bundle.")
+          PY
+          find www -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Generate Android project
         run: npx cap add android
       - name: Copy PRYNCE BIBLE into Android app
