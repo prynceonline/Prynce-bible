@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 22
       - name: Install Playwright
-        run: npm install --no-save playwright @lhci/cli@0.18.0
+        run: npm install --no-save playwright@1.66.1 @lhci/cli@0.18.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start local preview for pull-request QA
