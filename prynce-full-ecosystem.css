@@ -102,3 +102,7 @@ html body.prynce-simple-mode .quick-clean a[href="#studyWorkspace"] {
 .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
   gap: clamp(5px, .8vw, 12px);
 }
+
+#featuredTranslations {
+  scroll-margin-top: 100px;
+}
