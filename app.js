@@ -121,7 +121,7 @@
       const buttons=document.createElement("div");buttons.className="verse-buttons";
       const currentBook=data.book?.commonName||data.book?.name||BOOK_NAMES[state.book]||state.book;
       const reference=currentBook+" "+state.chapterNumber+":"+item.number;
-      verse.classList.add("verse-text-link");verse.setAttribute("role","link");verse.tabIndex=0;verse.setAttribute("aria-label","Open "+reference);
+      verse.classList.add("verse-text-link");verse.setAttribute("role","link");verse.tabIndex=0;
       const openVerse=()=>searchReference(reference);
       verse.addEventListener("click",openVerse);
       verse.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openVerse();}});
@@ -130,7 +130,7 @@
       updateSave();save.addEventListener("click",()=>{saveBookmark(reference,verseText(item),translationId);updateSave();});
       const share=document.createElement("button");share.type="button";share.className="verse-share";share.textContent="Share";
       share.addEventListener("click",async()=>{const payload=reference+" ("+translationId+") "+item.text;try{if(navigator.share)await navigator.share({title:"PRYNCE BIBLE · "+reference,text:payload});else if(navigator.clipboard){await navigator.clipboard.writeText(payload);share.textContent="Copied";}}catch{}});
-      const open=document.createElement("button");open.type="button";open.className="verse-open";open.textContent="Open passage";open.setAttribute("aria-label","Open "+reference);open.addEventListener("click",()=>searchReference(reference));buttons.append(open,save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
+      const open=document.createElement("button");open.type="button";open.className="verse-open";open.textContent="Open passage";open.setAttribute("aria-label","Open passage: "+reference);open.addEventListener("click",()=>searchReference(reference));buttons.append(open,save,share);row.append(number,verse,buttons);el.verseList.appendChild(row);
     });
     const translation=data.translation||selectedTranslation();
     const notice=translation?.licenseNotice||translation?.licenseNotes||(translation?.license?.attribution==="required"?"Attribution required · publisher reuse terms apply.":"Edition licence applies to this text.");
@@ -626,5 +626,5 @@
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false;});
   installButton?.addEventListener("click",async()=>{if(!installPrompt){if(el.playerStatus)el.playerStatus.textContent="Use your browser menu and choose Add to Home screen to install PRYNCE BIBLE.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;});
   window.addEventListener("appinstalled",()=>{if(installButton)installButton.hidden=true;if(el.playerStatus)el.playerStatus.textContent="PRYNCE BIBLE installed on this device.";});
-  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./prynce-sw.js?v=20261231-v45",{scope:"./",updateViaCache:"none"}).catch(()=>{}));
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./prynce-sw.js?v=20261231-v46",{scope:"./",updateViaCache:"none"}).catch(()=>{}));
 })();
