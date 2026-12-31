@@ -38,6 +38,7 @@ const { chromium } = require("playwright");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCz6a36meqgnQZXKhE9dNa6Q"]').count())) throw new Error("Action Chapel official channel must be connected.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCeh1L-lPq4_YWIOu-AMwhuQ"]').count())) throw new Error("Perez Chapel official channel must be connected.");
     if (!(await page.locator('#churchCardGrid [data-official-url="https://ewc.live"]').count())) throw new Error("Empowerment Worship Centre official live service must be connected.");
+    if (!(await page.locator('#churchCardGrid .church-brand-ewc img').getAttribute("src")).includes("static.wixstatic.com/media/b4e436_d63a44a8e7164d119e1df7a35c2c7510")) throw new Error("EWC card must use its imported original logo from Wix Media Manager.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCtSyweTUP8dhTWfsybLFdRw"]').count())) throw new Error("Grace Mountain official Alpha Hour channel must be connected.");
     if (!(await page.locator('#churchCardGrid img[alt*="Alpha Hour Convocation"]').getAttribute("src")).includes("static.wixstatic.com/media/b4e436_17a78ee4932c404986a76c0ec1ac5db2")) throw new Error("Grace Mountain must use its original official event poster.");
     for (const section of ["#scriptureVideos", "#churchLiveHub", "#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
