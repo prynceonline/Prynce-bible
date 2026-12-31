@@ -15,7 +15,11 @@
    else bible.append(node);
   });
   main.append(bible,live);
-  for(const selector of ["#churchLiveHub","#scriptureVideos"]){\n   const section=main.querySelector(selector);\n   if(section&&section.parentElement!==live)live.append(section);\n  }\n  const church=live.querySelector("#churchLiveHub"),videos=live.querySelector("#scriptureVideos");
+  for(const selector of ["#churchLiveHub","#scriptureVideos"]){
+   const section=main.querySelector(selector);
+   if(section&&section.parentElement!==live)live.append(section);
+  }
+  const church=live.querySelector("#churchLiveHub"),videos=live.querySelector("#scriptureVideos");
   if(church&&videos)live.insertBefore(church,videos);
   const additions=new MutationObserver(records=>{
    for(const record of records)for(const node of record.addedNodes){
