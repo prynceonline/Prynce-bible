@@ -144,3 +144,27 @@ body { background-attachment: initial !important; }
 #compareTranslation { display: block !important; visibility: visible !important; }
 #downloadTranslation { display: inline-flex !important; visibility: visible !important; }
 #read #ghanaLanguageNote { display: block !important; visibility: visible !important; }
+
+/* Override older simple-mode and reader-focus rules with stronger, explicit selectors. */
+body.prynce-simple-mode #discover,
+body.prynce-simple-mode #growthDashboard,
+body.prynce-simple-mode #featuredTranslations,
+body.prynce-simple-mode #studyWorkspace,
+body.prynce-simple-mode #study,
+body.prynce-simple-mode .brand-story,
+body:has(#read.reader) .bible-hero,
+body:has(#read.reader) .quick,
+body:has(#read.reader) .campaign-strip {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+body:has(#read.reader) .bible-hero,
+body:has(#read.reader) .quick,
+body:has(#read.reader) .campaign-strip,
+body.prynce-simple-mode .quick.quick-clean {
+  display: grid !important;
+}
+body:has(#read.reader) .brand-story { display: grid !important; }
