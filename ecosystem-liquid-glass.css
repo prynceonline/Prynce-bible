@@ -1,0 +1,189 @@
+/* PRYNCE BIBLE — unified Liquid Glass ecosystem v2.
+   Native CSS only: no remote fonts, scripts, generated artwork or proprietary Apple assets.
+   Scripture remains a readable content layer; glass is reserved for controls and navigation. */
+:root{
+ --eco-ink:#191820;--eco-muted:#6e6d77;--eco-accent:#6842b5;
+ --eco-glass:rgba(255,255,255,.66);--eco-glass-strong:rgba(255,255,255,.84);
+ --eco-line:rgba(255,255,255,.76);--eco-shadow:0 12px 40px rgba(28,22,44,.10);
+ --eco-content:rgba(255,255,255,.76);
+}
+html{scroll-padding-top:138px}
+body{background:
+ radial-gradient(ellipse at 12% 4%,rgba(184,157,242,.22),transparent 38%),
+ radial-gradient(ellipse at 92% 28%,rgba(146,211,235,.20),transparent 38%),
+ linear-gradient(145deg,#f7f6fa 0%,#eef1f7 55%,#f7f4fa 100%)!important;
+ background-attachment:fixed!important;color:var(--eco-ink)!important}
+.topbar{
+ position:sticky!important;top:0!important;z-index:60!important;
+ background:rgba(255,255,255,.70)!important;border:1px solid rgba(255,255,255,.84)!important;
+ border-radius:0 0 22px 22px!important;box-shadow:0 8px 30px rgba(30,24,45,.07)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(180%)!important;backdrop-filter:blur(28px) saturate(180%)!important
+}
+.topbar .brand b,.topbar nav a,.topbar .top-action{color:#191820!important}
+.topbar .top-action{background:linear-gradient(135deg,rgba(205,242,255,.94),rgba(224,212,255,.94))!important;color:#28213b!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 7px 22px rgba(102,81,150,.13)!important}
+#prynceEcosystemDock{
+ position:sticky;top:68px;z-index:55;display:flex;align-items:center;gap:8px;
+ width:min(1120px,calc(100% - 28px));margin:10px auto 14px;padding:7px 9px;
+ border:1px solid rgba(255,255,255,.82);border-radius:20px;
+ background:rgba(255,255,255,.62);box-shadow:0 10px 32px rgba(29,23,44,.09);
+ -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+}
+#prynceEcosystemDock .eco-nav{display:flex;align-items:center;gap:4px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none}
+#prynceEcosystemDock .eco-nav::-webkit-scrollbar{display:none}
+#prynceEcosystemDock a,#prynceEcosystemDock button{
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:38px;padding:8px 13px;border:1px solid transparent;border-radius:13px;
+ background:transparent;color:#55515f;text-decoration:none;font:650 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ white-space:nowrap;cursor:pointer;transition:background .18s ease,transform .18s ease,border-color .18s ease
+}
+#prynceEcosystemDock a[aria-current="location"]{background:rgba(104,66,181,.12);border-color:rgba(104,66,181,.12);color:#54358f}
+#prynceEcosystemDock button{background:rgba(255,255,255,.72);border-color:rgba(70,55,100,.10);color:#49356c}
+#prynceEcosystemDock button[aria-pressed="true"]{background:linear-gradient(135deg,#6d4ab0,#4f3287);color:white;box-shadow:0 5px 16px rgba(79,50,135,.18)}
+#prynceEcosystemDock a:focus-visible,#prynceEcosystemDock button:focus-visible{outline:3px solid rgba(104,66,181,.45);outline-offset:2px}
+main{width:min(100% - 24px,1120px)!important;max-width:1120px!important;margin:0 auto 42px!important}
+#read.reader{
+ max-width:100%!important;width:100%!important;margin:0 auto 24px!important;
+ padding:clamp(18px,3.2vw,38px)!important;border:1px solid rgba(255,255,255,.82)!important;
+ border-radius:30px!important;background:rgba(255,255,255,.56)!important;color:#191820!important;
+ box-shadow:var(--eco-shadow)!important;-webkit-backdrop-filter:blur(28px) saturate(170%)!important;backdrop-filter:blur(28px) saturate(170%)!important
+}
+#read>.eyebrow{color:var(--eco-accent)!important;letter-spacing:.15em!important;font-weight:800!important}
+#read>h2{font-size:clamp(32px,5vw,56px)!important;letter-spacing:-.06em!important;line-height:1.02!important;color:#191820!important;text-shadow:none!important}
+#read>.intro{max-width:700px;color:#6e6d77!important}
+#read .reader-box,#read .search,#read .compare,#read .chapter-audio{
+ background:rgba(255,255,255,.65)!important;border:1px solid rgba(255,255,255,.88)!important;border-radius:22px!important;
+ box-shadow:0 8px 26px rgba(32,25,48,.05)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important
+}
+#read .reader-box select,#read .search input,#read .compare select{
+ min-height:48px!important;border-radius:14px!important;background:rgba(255,255,255,.84)!important;
+ border:1px solid rgba(88,67,124,.15)!important;color:#25222d!important
+}
+#read .reader-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+#read .reader-actions button,#read .verse-buttons button{
+ min-height:42px!important;border-radius:14px!important;background:rgba(255,255,255,.78)!important;
+ border:1px solid rgba(88,67,124,.13)!important;color:#4c3673!important;font-weight:650!important
+}
+#read #loadChapter,#read .reader-box button.primary,#read button.primary{
+ background:linear-gradient(135deg,#704cba,#50328d)!important;color:#fff!important;border:0!important;
+ box-shadow:0 8px 22px rgba(85,54,145,.20)!important
+}
+#read .verse-list{
+ width:100%!important;max-width:100%!important;margin:14px auto 0!important;padding:clamp(14px,3vw,34px)!important;
+ border:1px solid rgba(255,255,255,.88)!important;border-radius:26px!important;
+ background:rgba(255,255,255,.78)!important;color:#26232d!important;
+ box-shadow:0 14px 42px rgba(32,25,48,.065)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(160%)!important;backdrop-filter:blur(24px) saturate(160%)!important
+}
+#read .verse-item{grid-template-columns:34px minmax(0,1fr)!important;gap:10px 14px!important;padding:14px 0!important;border-bottom:1px solid rgba(74,59,98,.09)!important}
+#read .verse-number{color:#6842b5!important;font-weight:800!important}
+#read .verse-text{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(18px,2.1vw,22px)!important;line-height:1.88!important;color:#292630!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+#read .verse-buttons{grid-column:2!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#digitalReaderProgress{margin:14px 0 20px!important}
+#digitalReaderProgress .digital-reader-track{height:5px!important;border-radius:99px!important;background:rgba(104,66,181,.13)!important;overflow:hidden}
+#digitalReaderProgress #digitalReaderBar{border-radius:99px!important;background:linear-gradient(90deg,#7a58c6,#60b9d7)!important}
+#listen.player,.founder-profile,#discover,#growthDashboard,#studyWorkspace{
+ margin:22px 0!important;padding:clamp(18px,3vw,32px)!important;border:1px solid rgba(255,255,255,.84)!important;
+ border-radius:28px!important;background:rgba(255,255,255,.60)!important;color:#201d28!important;
+ box-shadow:var(--eco-shadow)!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important;backdrop-filter:blur(26px) saturate(170%)!important
+}
+#listen h2,.founder-profile h2,#discover h2,#growthDashboard h2,#studyWorkspace h2{color:#191820!important;text-shadow:none!important;letter-spacing:-.05em!important}
+#listen .player-box,.founder-contact-grid a,.founder-address,.rooted-feature,.growth-stats article,.workspace-panel,.reader-study-panel{
+ background:rgba(255,255,255,.70)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:20px!important;
+ box-shadow:0 8px 24px rgba(32,25,48,.055)!important
+}
+#listen input,#listen select,#studyWorkspace input,#studyWorkspace textarea{
+ min-height:44px;border-radius:13px!important;border:1px solid rgba(88,67,124,.16)!important;
+ background:rgba(255,255,255,.88)!important;color:#24212b!important
+}
+#listen button,#studyWorkspace button,#growthDashboard button{
+ min-height:42px;border-radius:14px!important
+}
+.founder-profile{display:block!important}
+.founder-profile-heading{display:flex!important;align-items:center!important;gap:18px!important}
+.founder-portrait{width:clamp(92px,15vw,132px)!important;height:clamp(108px,17vw,152px)!important;object-fit:cover!important;border-radius:24px!important;box-shadow:0 12px 30px rgba(32,25,48,.16)!important}
+.founder-contact-grid{gap:10px!important}
+.founder-contact-grid a,.founder-address{padding:14px!important}
+.founder-contact-grid span{color:#77717f!important}
+.founder-contact-grid strong,.founder-contact-grid address{color:#292531!important}
+#discover .rooted-feature-grid{gap:14px!important}
+.rooted-feature{padding:22px!important;transition:transform .18s ease,box-shadow .18s ease!important}
+.rooted-feature:hover{transform:translateY(-3px)!important;box-shadow:0 16px 36px rgba(32,25,48,.10)!important}
+#growthDashboard .growth-stats article{padding:18px!important}
+#studyWorkspace .workspace-tabs{display:flex!important;gap:7px!important;overflow-x:auto!important;scrollbar-width:thin!important}
+#studyWorkspace .workspace-tabs button{flex:0 0 auto!important;border-radius:14px!important}
+.digital-listen-dock{
+ background:rgba(255,255,255,.78)!important;color:#191820!important;border:1px solid rgba(255,255,255,.88)!important;
+ box-shadow:0 16px 48px rgba(29,23,44,.17)!important;-webkit-backdrop-filter:blur(30px) saturate(185%)!important;backdrop-filter:blur(30px) saturate(185%)!important
+}
+.digital-dock-controls button{border-radius:50%!important}
+footer{background:rgba(255,255,255,.64)!important;border-top:1px solid rgba(255,255,255,.82)!important;color:#706d78!important}
+button,a,select,input,textarea{touch-action:manipulation}
+:focus-visible{outline:3px solid rgba(104,66,181,.48)!important;outline-offset:3px}
+@media(max-width:720px){
+ html{scroll-padding-top:126px}
+ #prynceEcosystemDock{top:60px;width:calc(100% - 14px);margin:7px auto 10px;padding:6px;border-radius:17px;gap:5px}
+ #prynceEcosystemDock a,#prynceEcosystemDock button{min-height:36px;padding:8px 10px;font-size:11px}
+ #prynceEcosystemDock .eco-actions{display:flex;gap:4px}
+ main{width:calc(100% - 14px)!important;margin-bottom:28px!important}
+ #read.reader{padding:16px 12px!important;border-radius:23px!important}
+ #read .reader-box{grid-template-columns:1fr!important}
+ #read .reader-box label,#read .reader-box button{grid-column:auto!important}
+ #read .verse-list{padding:14px 12px!important;border-radius:19px!important}
+ #read .verse-item{grid-template-columns:27px minmax(0,1fr)!important;gap:8px 10px!important}
+ #read .verse-text{font-size:18px!important;line-height:1.82!important}
+ .founder-profile-heading{align-items:center!important}
+ .founder-contact-grid{grid-template-columns:1fr!important}
+ .digital-listen-dock{width:calc(100% - 16px)!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #prynceEcosystemDock,.topbar,.digital-listen-dock{background:#fff!important}
+}
+body.prynce-focus-mode main>section:not(#read),body.prynce-focus-mode main>.compare{display:none!important}
+body.prynce-focus-mode #read.reader{margin-top:8px!important}
+body.prynce-night-mode{
+ color-scheme:dark!important;background:
+ radial-gradient(ellipse at 12% 4%,rgba(92,62,143,.20),transparent 38%),
+ linear-gradient(145deg,#15141b 0%,#1d1b27 55%,#181923 100%)!important;color:#f2eff8!important
+}
+body.prynce-night-mode .topbar,body.prynce-night-mode #prynceEcosystemDock,body.prynce-night-mode .digital-listen-dock{
+ background:rgba(35,32,45,.78)!important;border-color:rgba(255,255,255,.13)!important;color:#f4f0fb!important
+}
+body.prynce-night-mode .topbar .brand b,body.prynce-night-mode .topbar nav a,body.prynce-night-mode .topbar .top-action,
+body.prynce-night-mode #prynceEcosystemDock a,body.prynce-night-mode #prynceEcosystemDock button,
+body.prynce-night-mode .digital-dock-copy strong,body.prynce-night-mode .digital-dock-copy small{color:#f1edf8!important}
+body.prynce-night-mode #prynceEcosystemDock a[aria-current="location"]{background:rgba(179,145,244,.22)!important}
+body.prynce-night-mode #read.reader,body.prynce-night-mode #listen.player,body.prynce-night-mode .founder-profile,
+body.prynce-night-mode #discover,body.prynce-night-mode #growthDashboard,body.prynce-night-mode #studyWorkspace{
+ background:rgba(39,36,49,.78)!important;border-color:rgba(255,255,255,.12)!important;color:#f1edf8!important
+}
+body.prynce-night-mode #read>h2,body.prynce-night-mode #listen h2,body.prynce-night-mode .founder-profile h2,
+body.prynce-night-mode #discover h2,body.prynce-night-mode #growthDashboard h2,body.prynce-night-mode #studyWorkspace h2,
+body.prynce-night-mode #read .verse-text,body.prynce-night-mode .founder-contact-grid strong,
+body.prynce-night-mode .founder-contact-grid address{color:#f2eff8!important}
+body.prynce-night-mode #read>.intro,body.prynce-night-mode #listen .intro,body.prynce-night-mode .founder-intro,
+body.prynce-night-mode .founder-role,body.prynce-night-mode .founder-contact-grid span,
+body.prynce-night-mode #discover .intro,body.prynce-night-mode #growthDashboard .intro,
+body.prynce-night-mode #studyWorkspace .intro{color:#c0bacb!important}
+body.prynce-night-mode #read .reader-box,body.prynce-night-mode #read .search,body.prynce-night-mode #read .compare,
+body.prynce-night-mode #read .verse-list,body.prynce-night-mode #listen .player-box,
+body.prynce-night-mode .founder-contact-grid a,body.prynce-night-mode .founder-address,
+body.prynce-night-mode .rooted-feature,body.prynce-night-mode .growth-stats article,
+body.prynce-night-mode .workspace-panel,body.prynce-night-mode .reader-study-panel{
+ background:rgba(28,26,37,.84)!important;border-color:rgba(255,255,255,.12)!important;color:#f2eff8!important
+}
+body.prynce-night-mode #read .reader-box select,body.prynce-night-mode #read .search input,
+body.prynce-night-mode #read .compare select,body.prynce-night-mode #listen input,
+body.prynce-night-mode #listen select,body.prynce-night-mode #studyWorkspace input,
+body.prynce-night-mode #studyWorkspace textarea{
+ background:#252231!important;border-color:rgba(255,255,255,.15)!important;color:#f4f0fb!important
+}
+body.prynce-night-mode #read .reader-actions button,body.prynce-night-mode #read .verse-buttons button,
+body.prynce-night-mode #studyWorkspace .workspace-tabs button{background:#302b3c!important;border-color:rgba(255,255,255,.14)!important;color:#f1eaff!important}
+body.prynce-night-mode footer{background:rgba(35,32,45,.78)!important;color:#c0bacb!important}
+body.prynce-night-mode .digital-dock-controls button{background:#704cba!important;color:white!important}
+body.prynce-wide-reading #read .verse-list{max-width:100%!important}
+body.prynce-wide-reading #read .verse-text{font-size:clamp(19px,2.35vw,24px)!important;line-height:1.92!important}
+body.prynce-wide-reading #read.reader{max-width:100%!important}
