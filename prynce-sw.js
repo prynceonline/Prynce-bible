@@ -1,9 +1,9 @@
-/* PRYNCE BIBLE custom service worker v15.
+/* PRYNCE BIBLE custom service worker v16.
  * Wix reserves /sw.js for its own worker; this app worker must remain /prynce-sw.js.
  * Cache the app shell and small Bible JSON responses only. Complete Bible downloads
  * stay in IndexedDB. Only PRYNCE-owned cache namespaces are removed.
  */
-const SHELL_CACHE = "prynce-bible-shell-v47";
+const SHELL_CACHE = "prynce-bible-shell-v48";
 const API_CACHE = "prynce-bible-api-v2";
 const SHELL = [
   "./",
@@ -23,7 +23,7 @@ const SHELL = [
   "./synchronized-listening-dock.css",
   "./synchronized-listening-dock.js",
   "./scripture-video-library.js",
-  "./scripture-video-library.js?v=20261231-churchhub4",
+  "./scripture-video-library.js?v=20261231-churchhub5",
   "./reader-study.css",
   "./reader-study.js",
   "./easy-mode.css",
