@@ -226,3 +226,39 @@ body:has(#read.reader) .bible-hero,body:has(#read.reader) .quick,body:has(#read.
 }
 @media(prefers-reduced-motion:reduce){#read .verse-list{transform:none}}
 @media(prefers-reduced-transparency:reduce){#read .reader-box,#read .reader-actions{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0a1b33!important}}
+
+
+/* PRYNCE BIBLE — focused mobile scripture experience, informed by GlassKit's
+   CSS-first, framework-free and safe-area-aware design approach. */
+#read>.intro{max-width:620px!important;margin-bottom:12px!important;font-size:13px!important;line-height:1.45!important}
+#read #ghanaLanguageNote{display:none!important}
+#read .reader-box{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:10px!important;margin-bottom:9px!important}
+#read .reader-box label{min-width:0!important;gap:4px!important;font-size:10px!important;letter-spacing:.02em}
+#read .reader-box label:first-child{grid-column:1/-1!important}
+#read .reader-box select{min-height:43px!important;height:43px!important;padding:0 12px!important;font-size:14px!important;border-radius:12px!important}
+#read .reader-box #loadChapter{grid-column:1/-1!important;min-height:45px!important;height:45px!important;margin-top:1px!important}
+#read .low-data-toggle{font-size:10px!important;margin:0 2px 8px!important;opacity:.8}
+#read .search{margin:0 0 8px!important;padding:8px 10px!important}
+#read .search>label{font-size:11px!important}
+#read .search input{min-height:40px!important}
+#read .reader-actions{margin-bottom:8px!important}
+#read .status{font-size:11px!important;margin:5px 2px 8px!important}
+#read .verse-list{margin-top:0!important;min-height:72vh!important}
+#read .verse-heading{margin-top:0!important}
+@media(max-width:560px){
+ #read.reader{width:calc(100% - 8px)!important;margin:4px auto 14px!important;padding:10px!important;border-radius:20px!important}
+ #read>.eyebrow{font-size:9px!important;margin:0 0 4px!important}
+ #read>h2{font-size:clamp(25px,7vw,32px)!important;line-height:1.03!important;margin-bottom:5px!important}
+ #read>.intro{font-size:12px!important;margin-bottom:9px!important}
+ #read .reader-box{grid-template-columns:1fr 1fr!important;gap:7px!important;padding:9px!important;border-radius:16px!important}
+ #read .reader-box label:first-child{grid-column:1/-1!important}
+ #read .reader-box select{height:41px!important;min-height:41px!important;font-size:13px!important}
+ #read .reader-box #loadChapter{height:43px!important;min-height:43px!important;font-size:12px!important}
+ #read .low-data-toggle{font-size:9px!important;margin:0 2px 6px!important}
+ #read .search{padding:7px 9px!important;margin-bottom:6px!important}
+ #read .reader-actions{top:56px!important;padding:6px!important;gap:4px!important}
+ #read .reader-actions button{min-height:34px!important;font-size:10px!important;padding:6px 8px!important}
+ #read .verse-list{padding:20px 15px 48px!important;min-height:78vh!important}
+ #read .verse-text{font-size:20px!important;line-height:1.88!important}
+}
+@media(prefers-reduced-motion:reduce){#read .verse-list{transform:none!important}}
