@@ -15,6 +15,15 @@
    else bible.append(node);
   });
   main.append(bible,live);
+  const church=live.querySelector("#churchLiveHub"),videos=live.querySelector("#scriptureVideos");
+  if(church&&videos)live.insertBefore(church,videos);
+  const additions=new MutationObserver(records=>{
+   for(const record of records)for(const node of record.addedNodes){
+    if(node.nodeType!==Node.ELEMENT_NODE||node.parentElement!==main||node===bible||node===live)continue;
+    (node.id==="churchLiveHub"||node.id==="scriptureVideos"?live:bible).append(node);
+   }
+  });
+  additions.observe(main,{childList:true});
   nav.innerHTML='<a href="#biblePage" data-primary-page="bible">Bible</a><a href="#livePage" data-primary-page="live">Live</a>';
   const top=document.querySelector(".top-action"),menu=document.getElementById("menuToggle");
   if(top)top.href="#biblePage";
