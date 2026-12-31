@@ -14,8 +14,8 @@ const { chromium } = require("playwright");
   const errors = [];
   let offline = false;
   page.on("pageerror", error => errors.push("PAGE "+error.message));
-  page.on("response", response => { if ((response.url().includes("app.js") || response.url().includes("prynce-sw.js")) && response.status() >= 400) errors.push("RESPONSE "+response.status()+" "+response.url()); });
-  page.on("requestfailed", request => { if (!offline) errors.push("REQUEST " + request.url() + " " + (request.failure()?.errorText || "")); });
+  page.on("response", response => { if (!offline && response.status() >= 400) errors.push("HTTP " + response.status() + " " + response.url()); });
+  page.on("requestfailed", request => { const failure=request.failure()?.errorText||""; if (!offline && failure!=="net::ERR_ABORTED") errors.push("REQUEST " + request.url() + " " + failure); });
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
