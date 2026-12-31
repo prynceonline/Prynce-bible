@@ -93,3 +93,12 @@ html body.prynce-simple-mode .quick-clean a[href="#studyWorkspace"] {
     transition: none !important;
   }
 }
+
+/* Keep reader targets clear of the sticky navigation and floating audio dock. */
+#verseList .verse-item,
+#verseList .verse-text-link {
+  scroll-margin-block: 150px;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+  gap: clamp(5px, .8vw, 12px);
+}
