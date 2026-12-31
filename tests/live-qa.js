@@ -19,6 +19,23 @@ const { chromium } = require("playwright");
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
+    const readerFirst = await page.evaluate(() => ({
+      simpleMode: document.body.classList.contains("prynce-simple-mode"),
+      churchVisible: !!document.querySelector("#churchLiveHub") && getComputedStyle(document.querySelector("#churchLiveHub")).display !== "none",
+      videosVisible: !!document.querySelector("#scriptureVideos") && getComputedStyle(document.querySelector("#scriptureVideos")).display !== "none",
+      founderVisible: !!document.querySelector("#founderProfile") && getComputedStyle(document.querySelector("#founderProfile")).display !== "none",
+      address: document.querySelector("#founderProfile address")?.textContent || ""
+    }));
+    if (!readerFirst.simpleMode || readerFirst.churchVisible || readerFirst.videosVisible || !readerFirst.founderVisible || !readerFirst.address.includes("Gbawe Topbass")) {
+      throw new Error("Reader-first mobile homepage or founder profile failed: " + JSON.stringify(readerFirst));
+    }
+    await page.evaluate(() => sessionStorage.setItem("prynce-qa-full-home", "true"));
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("prynce-qa-full-home") === "true") {
+        document.addEventListener("DOMContentLoaded", () => document.body.classList.add("prynce-full-home"), { once: true });
+      }
+    });
+    await page.locator("body").evaluate(el => el.classList.add("prynce-full-home"));
     await page.addScriptTag({ path: require.resolve("axe-core") });
     const accessibility = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
     const blockingAccessibility = accessibility.violations.filter(item => item.impact === "critical" || item.impact === "serious");
