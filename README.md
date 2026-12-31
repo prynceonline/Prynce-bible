@@ -31,7 +31,7 @@ The app itself is free to use. Internet access may still use the visitor's mobil
 - Continuous vertical chapter reading with true scroll progress and per-chapter verse-position restoration on the same device.
 - Floating listening dock and sticky reading controls designed for mobile safe areas and reduced-motion / reduced-transparency preferences.
 - The simple public navigation stays focused on Read, Listen and Founder. Secondary study and discovery sections remain in the source and local data but are hidden from the primary experience.
-- Founder identity and the supplied business contact/address remain visible. The repository currently contains the PRYNCE emblem but no separate founder portrait.
+- Founder identity, original founder portrait (reused from the existing Prynce Wix Media asset), business contact details and Gbawe Topbass address remain visible.
 
 ## Build and QA
 
