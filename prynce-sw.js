@@ -21,6 +21,7 @@ const SHELL = [
   "./immersive-chapter-deck.js",
   "./synchronized-listening-dock.css",
   "./synchronized-listening-dock.js",
+  "./scripture-video-library.js",
   "./reader-study.css",
   "./reader-study.js",
   "./easy-mode.css",
