@@ -47,3 +47,21 @@ footer{color:#c0d5e9!important}footer img{filter:drop-shadow(0 0 12px rgba(80,21
  #read .reader-box{margin-top:12px!important}
  #read .verse-list{scroll-margin-top:122px!important}
 }
+
+
+/* Read-along: make the exact spoken verse unmistakable without disrupting the glass reader. */
+#read .verse-item.is-speaking-verse{
+  position:relative!important;
+  margin-inline:-10px!important;
+  padding-inline:10px!important;
+  border-radius:16px!important;
+  background:linear-gradient(100deg,rgba(75,205,255,.20),rgba(122,174,255,.10))!important;
+  box-shadow:inset 3px 0 0 rgba(105,229,255,.95),0 8px 28px rgba(0,160,255,.12)!important;
+  transition:background .22s ease,box-shadow .22s ease;
+}
+#read .verse-item.is-speaking-verse .verse-number{color:#fff!important;text-shadow:0 0 14px rgba(87,220,255,.9)!important}
+#read .verse-item.is-speaking-verse .verse-text{color:#fff!important;text-shadow:0 0 18px rgba(91,205,255,.22)!important}
+#read .verse-item{scroll-margin-top:calc(var(--reader-sticky-offset,86px) + 14px)}
+.digital-listen-dock{background:rgba(5,18,36,.76)!important;border:1px solid rgba(189,232,255,.34)!important;box-shadow:0 18px 55px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important}
+.digital-listen-dock button{box-shadow:0 5px 18px rgba(65,187,255,.20)!important}
+@media(prefers-reduced-motion:reduce){#read .verse-item.is-speaking-verse{transition:none!important}}
