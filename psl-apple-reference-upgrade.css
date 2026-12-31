@@ -103,7 +103,7 @@ body.prynce-focus-mode #discover,body.prynce-focus-mode #scriptureVideos,body.pr
 }
 @media(max-width:420px){
  .topbar .top-action{font-size:11px;padding:9px 11px}
- .eco-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .eco-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .scripture-video-grid{grid-template-columns:1fr}
  #prynceEcosystemDock{padding-inline:9px}
 }
