@@ -23,7 +23,7 @@ const status=message=>{const node=$("readerStudyStatus");if(node)node.textConten
 const panel=document.createElement("details");
 panel.className="reader-study-panel";
 panel.id="readerStudyPanel";
-panel.innerHTML='<summary><span>My Scripture study</span><small id="readerStudyCounts">Private notes and highlights</small></summary><div class="reader-study-panel-body"><div class="reader-study-panel-actions"><button type="button" id="readerStudyExport">Export my study</button><button type="button" id="readerStudyRefresh">Refresh</button></div><div id="readerStudySavedItems" class="reader-study-saved-items"></div><p class="reader-study-privacy">Your notes and highlights stay in this browser or on this device. Export a backup before clearing browser data.</p><p id="readerStudyStatus" role="status" aria-live="polite"></p></div>';
+panel.innerHTML='<summary><span>My Scripture study</span><small id="readerStudyCounts">Private notes and highlights</small></summary><div class="reader-study-panel-body"><div class="reader-study-panel-actions"><button type="button" id="readerStudyExport">Export my study</button><button type="button" id="readerStudyImport">Import backup</button><input type="file" id="readerStudyImportFile" accept="application/json,.json" hidden><button type="button" id="readerStudyRefresh">Refresh</button></div><div id="readerStudySavedItems" class="reader-study-saved-items"></div><p class="reader-study-privacy">Your notes and highlights stay in this browser or on this device. Export a backup before clearing browser data.</p><p id="readerStudyStatus" role="status" aria-live="polite"></p></div>';
 list.insertAdjacentElement("afterend",panel);
 const actions=reader.querySelector(".reader-actions");
 if(actions){
@@ -94,6 +94,20 @@ $("readerStudyExport")?.addEventListener("click",()=>{
  const payload={format:"prynce-bible-study-backup",version:1,exportedAt:new Date().toISOString(),bookmarks:read("prynce-bible-bookmarks",[]),highlights:highlights(),notes:notes(),readingPositions:Object.keys(localStorage).filter(key=>key.startsWith("prynce-digital-position:")).reduce((out,key)=>{out[key]=read(key,null);return out;},{})};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="prynce-bible-study-backup.json";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);status("Study backup exported. Keep the JSON file somewhere safe.");
+});
+$("readerStudyImport")?.addEventListener("click",()=>$("readerStudyImportFile")?.click());
+$("readerStudyImportFile")?.addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=="prynce-bible-study-backup"||data.version!==1)throw new Error("This is not a supported PRYNCE BIBLE study backup.");
+  const merge=(key,incoming)=>{const current=read(key,{});Object.entries(incoming||{}).forEach(([id,value])=>{if(value&&typeof value==="object")current[id]=value;});write(key,current);};
+  merge(HKEY,data.highlights);merge(NKEY,data.notes);
+  if(Array.isArray(data.bookmarks)){const current=read("prynce-bible-bookmarks",[]);const map=new Map(current.map(item=>[(item.translation||"")+":"+(item.reference||""),item]));data.bookmarks.forEach(item=>map.set((item.translation||"")+":"+(item.reference||""),item));write("prynce-bible-bookmarks",[...map.values()]);}
+  Object.entries(data.readingPositions||{}).forEach(([key,value])=>{if(key.startsWith("prynce-digital-position:"))localStorage.setItem(key,JSON.stringify(value));});
+  decorate();status("Backup imported. Your existing notes were kept and matching entries updated.");
+ }catch(error){status("Backup could not be imported: "+error.message);}
+ event.target.value="";
 });
 window.addEventListener("storage",renderSaved);
 })();
