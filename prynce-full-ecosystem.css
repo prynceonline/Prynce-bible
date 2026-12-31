@@ -1,8 +1,8 @@
 /* PRYNCE BIBLE — complete ecosystem visibility and navigation.
    Original publisher artwork, cards, study data and media remain intact.
    Glass styling stays on controls; content stays readable and discoverable. */
-html body.prynce-simple-mode:not(.prynce-full-home) main > section,
-html body.prynce-focus-mode main > section,
+html body.prynce-simple-mode:not(.prynce-full-home) main > section:not(#read):not(#listen):not(#founderProfile):not(#easyStart),
+html body.prynce-focus-mode main > section:not(#read),
 html body.prynce-focus-mode main > .compare,
 html body.prynce-simple-mode:not(.prynce-full-home) main > .compare,
 html body.prynce-simple-mode:not(.prynce-full-home) .brand-story {
