@@ -1,0 +1,78 @@
+/* PRYNCE BIBLE — Liquid Glass reader layer.
+   Adapted from open glass UI patterns; original PRYNCE implementation.
+   No runtime dependencies, remote fonts, WebGL or external assets. */
+:root{
+ --glass-ink:#17171b;--glass-muted:#777780;--glass-line:rgba(30,30,38,.10);
+ --glass-surface:rgba(255,255,255,.76);--glass-tint:rgba(255,255,255,.62);
+ --glass-violet:#6842b5;--glass-shadow:0 10px 34px rgba(27,20,44,.08);
+}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{background:#f6f5f8!important;color:var(--glass-ink)!important}
+.topbar{
+ background:rgba(250,249,252,.76)!important;
+ border-bottom:1px solid rgba(255,255,255,.72)!important;
+ box-shadow:0 5px 24px rgba(34,26,52,.06)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(175%);
+ backdrop-filter:blur(22px) saturate(175%);
+}
+.topbar nav a{font-weight:650}
+.top-action,.primary,.reader-box button,.speech-actions button,.chapter-audio button{
+ border-radius:999px!important;box-shadow:0 5px 16px rgba(104,66,181,.18);
+}
+.welcome-clean,.bible-hero{
+ background:radial-gradient(ellipse at 90% 10%,rgba(133,104,197,.13),transparent 44%),#fff!important;
+}
+.reader{padding:clamp(22px,4vw,48px) clamp(14px,5vw,64px)!important}
+.reader h2{font-size:clamp(28px,4vw,42px)!important;letter-spacing:-.055em}
+.reader-box,.player-box,.founder-profile,.compare,.search{
+ background:var(--glass-surface)!important;border:1px solid rgba(255,255,255,.9)!important;
+ box-shadow:var(--glass-shadow)!important;border-radius:24px!important;
+ -webkit-backdrop-filter:blur(18px) saturate(155%);backdrop-filter:blur(18px) saturate(155%);
+}
+.reader-box{gap:12px!important;padding:clamp(14px,2vw,22px)!important}
+.reader-box label{font-size:12px;font-weight:650;color:var(--glass-muted)}
+.reader-box select,.reader-box input,.search input,.compare select,.player-box input,.player-box select{
+ min-height:48px!important;border-radius:15px!important;border:1px solid var(--glass-line)!important;
+ background:rgba(255,255,255,.88)!important;color:var(--glass-ink)!important;
+}
+#verseList{
+ max-width:920px;margin:24px auto 0;padding:clamp(20px,4vw,48px)!important;
+ background:#fff!important;border:1px solid rgba(30,30,38,.07)!important;
+ border-radius:26px!important;box-shadow:0 8px 30px rgba(25,22,35,.045)!important;
+ color:#24232a!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(18px,2vw,21px)!important;line-height:1.95!important;
+}
+#verseList>*{max-width:100%}
+#verseList p{margin:0 0 1.05em!important;line-height:1.95!important}
+#verseList button{font-family:Arial,sans-serif}
+#listen{padding:26px clamp(14px,5vw,64px)!important}
+.player-box{max-width:920px;margin:0 auto;padding:clamp(18px,3vw,30px)!important}
+.player-box audio{width:100%;margin:12px 0}
+.founder-profile{margin:28px clamp(14px,5vw,64px)!important;padding:clamp(20px,4vw,38px)!important}
+.founder-contact-grid>*,.founder-contact-grid a{
+ border:1px solid var(--glass-line)!important;border-radius:18px!important;background:rgba(255,255,255,.72)!important;
+}
+.campaign-strip,.rooted-features,.growth-dashboard,.featured-translations,.brand-story,
+.study-workspace,.inspiration-centre,.study{display:none!important}
+.quick-clean{padding:14px clamp(14px,5vw,64px)!important}
+.quick-clean a{border:1px solid rgba(255,255,255,.95)!important;border-radius:20px!important;
+ background:rgba(255,255,255,.72)!important;box-shadow:var(--glass-shadow)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .topbar,.reader-box,.player-box,.founder-profile,.quick-clean a{background:#fff!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ .topbar,.reader-box,.player-box,.founder-profile,.quick-clean a{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(max-width:720px){
+ .topbar{min-height:62px;padding:8px 14px!important}
+ .reader-box{grid-template-columns:1fr 1fr!important}
+ .reader-box label{min-width:0}
+ .reader-box button{grid-column:1/-1;width:100%}
+ #verseList{padding:22px 18px!important;border-radius:18px!important;font-size:19px!important}
+ .founder-profile{margin:18px 12px!important}
+}
+@media(max-width:420px){.reader-box{grid-template-columns:1fr!important}}
