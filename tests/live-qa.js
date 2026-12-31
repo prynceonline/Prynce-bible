@@ -390,6 +390,7 @@ const { chromium } = require("playwright");
     if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
     const verseQuote = page.locator("#verseList .verse-text-link").first();
     if (!(await verseQuote.count())) throw new Error("Bible verse quotation is not tappable.");
+    await verseQuote.evaluate(element => element.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" }));
     await verseQuote.click();
     await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
     await page.locator("#verseReference").fill("John 3:16");
