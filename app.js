@@ -252,6 +252,7 @@
     const translation=el.bibleTranslation.value,bookId=el.bibleBook.value,chapterNumber=Number(el.bibleChapter.value);
     if(!translation||!bookId){state.autoPlayOnLoad=false;return;}
     state.translation=translation;state.book=bookId;state.chapterNumber=chapterNumber;
+    try{localStorage.setItem("prynce-last-reading",JSON.stringify({translation,book:bookId,chapter:chapterNumber,savedAt:Date.now()}));}catch{}
     const current=()=>generation===state.chapterGeneration&&translation===el.bibleTranslation.value&&bookId===el.bibleBook.value&&chapterNumber===Number(el.bibleChapter.value);
     const key=cacheKey(translation,bookId,chapterNumber);
     setStatus("Loading "+(BOOK_NAMES[bookId]||bookId)+" "+chapterNumber+"…");
@@ -315,10 +316,18 @@
     state.books=bookList;
     if(!state.fullBible?.downloadedAt){try{await dbPut({id:translation,translation:selectedTranslation(),books:bookList,catalogOnly:true});}catch{}}
     if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
-    addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name);
+    // Resume the last book and chapter for this translation on this device.
+    let lastReading=null;
+    try{lastReading=JSON.parse(localStorage.getItem("prynce-last-reading")||"null");}catch{}
+    const resume=lastReading&&lastReading.translation===translation&&state.books.some(b=>b.id===lastReading.book);
+    if(resume)el.bibleBook.value=lastReading.book;
     const activeBook=state.books.find(b=>b.id===el.bibleBook.value);
     const chapters=Array.from({length:activeBook?.numberOfChapters||1},(_,i)=>i+1);
     addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));
+    if(resume&&Number.isInteger(Number(lastReading.chapter))&&Number(lastReading.chapter)>=1&&Number(lastReading.chapter)<=chapters.length){
+      el.bibleChapter.value=String(Number(lastReading.chapter));
+      if(el.readerStatus)el.readerStatus.textContent="Welcome back · resuming "+(activeBook.commonName||activeBook.name)+" "+lastReading.chapter;
+    }
     await loadChapter();
   }
   function languageMatches(t,filter) {
