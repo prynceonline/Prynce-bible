@@ -14,6 +14,7 @@ const SHELL = [
   "./prynce-full-ecosystem.css",
   "./psl-apple-reference-upgrade.css",
   "./two-page-shell.js",
+  "./two-page-shell.css",
   "./apple-ecosystem.css",
   "./liquid-glass-reader.css",
   "./prynce-visibility-restoration.css",
