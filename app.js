@@ -103,6 +103,9 @@
   function cacheKey(translation,book,chapter){return "prynce-chapter:"+translation+":"+book+":"+chapter;}
   function renderChapter(data,translationId) {
     state.chapterData=data; state.compareData=null;
+    el.verseList.dataset.book=state.book;
+    el.verseList.dataset.chapter=String(state.chapterNumber);
+    el.verseList.dataset.translation=translationId;
     const content=data.chapter?.content||[];
     const contentText=value=>typeof value==="string"?value:(value?.text||value?.heading||"");
     const verseText=item=>item.text??(item.content||[]).map(contentText).join("");
