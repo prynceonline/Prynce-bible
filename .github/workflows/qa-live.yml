@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'styles.css'
+      - '*.css'
       - '*.js'
       - 'tests/**'
       - '.github/workflows/qa-live.yml'
@@ -14,6 +15,7 @@ on:
     paths:
       - 'index.html'
       - 'styles.css'
+      - '*.css'
       - '*.js'
       - 'tests/**'
       - '.github/workflows/qa-live.yml'
