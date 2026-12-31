@@ -3,13 +3,14 @@
  * Cache the app shell and small Bible JSON responses only. Complete Bible downloads
  * stay in IndexedDB. Only PRYNCE-owned cache namespaces are removed.
  */
-const SHELL_CACHE = "prynce-bible-shell-v48";
+const SHELL_CACHE = "prynce-bible-shell-v49";
 const API_CACHE = "prynce-bible-api-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./church-tv-ecosystem.css",
+  "./church-tv-ecosystem.css?v=20261231-biblefirst2",
   "./apple-ecosystem.css",
   "./liquid-glass-reader.css",
   "./prynce-visibility-restoration.css",
