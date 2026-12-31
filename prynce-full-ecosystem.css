@@ -209,3 +209,51 @@ html body.prynce-simple-mode .quick-clean a[href="#studyWorkspace"] {
     transform: none;
   }
 }
+
+
+/* Final visibility guard: legacy simple/focus styles must never hide ecosystem sections. */
+html body.prynce-simple-mode main > section#scriptureVideos,
+html body.prynce-simple-mode main > section#churchLiveHub,
+html body.prynce-simple-mode main > section#discover,
+html body.prynce-simple-mode main > section#growthDashboard,
+html body.prynce-simple-mode main > section#featuredTranslations,
+html body.prynce-simple-mode main > section#studyWorkspace,
+html body.prynce-simple-mode main > section#study,
+html body.prynce-simple-mode main > section#originalStudy,
+html body.prynce-simple-mode main > section#inspiration,
+html body.prynce-simple-mode main > section#listen,
+html body.prynce-simple-mode main > section#founderProfile,
+html body.prynce-simple-mode main > section#easyStart,
+html body.prynce-simple-mode main > section#read,
+html body.prynce-simple-mode main > section.rooted-features,
+html body.prynce-simple-mode main > section.growth-dashboard,
+html body.prynce-simple-mode main > section.featured-translations,
+html body.prynce-simple-mode main > section.brand-story,
+html body.prynce-simple-mode main > section.campaign-strip,
+html body.prynce-simple-mode main > section.study-workspace,
+html body.prynce-focus-mode main > section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  content-visibility: visible !important;
+}
+html body.prynce-simple-mode main > section[hidden],
+html body.prynce-focus-mode main > section[hidden] {
+  display: block !important;
+  visibility: visible !important;
+}
+#verseSearch,
+#verseSearch button[type="submit"],
+#verseReference,
+.reader-box,
+.reader-box button {
+  scroll-margin-block: 170px;
+}
+body {
+  scroll-padding-bottom: 180px;
+}
