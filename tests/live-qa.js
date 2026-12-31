@@ -116,7 +116,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v37");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v38");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -179,6 +179,8 @@ const { chromium } = require("playwright");
     await page.locator("#pauseSpeaking").click();
     if ((await page.locator("#pauseSpeaking").textContent()).trim() !== "Pause reading") throw new Error("Speech resume control did not switch back to Pause.");
     await page.locator("#stopSpeaking").click();
+    if ((await page.locator("#prynceListeningDock").getAttribute("data-active")) !== "false") throw new Error("Floating listening dock did not close when narration stopped.");
+    if (await page.locator("#verseList .verse-item.is-speaking").count()) throw new Error("Active verse highlight was not cleared after narration stopped.");
     await page.locator("#playbackSpeed").selectOption("1");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Expected three simple, child-friendly start actions.");
     if (!(await page.locator("#easyStart .easy-start-card").filter({ hasText: "Founder profile" }).count())) throw new Error("Founder profile must be one of the three simple start actions.");
@@ -357,8 +359,8 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v37");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js"];
+      const cache = await caches.open("prynce-bible-shell-v38");
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js", "synchronized-listening-dock.css", "synchronized-listening-dock.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
