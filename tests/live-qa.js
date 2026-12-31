@@ -19,6 +19,11 @@ const { chromium } = require("playwright");
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.addScriptTag({ path: require.resolve("axe-core") });
+    const accessibility = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
+    const criticalAccessibility = accessibility.violations.filter(item => item.impact === "critical");
+    if (criticalAccessibility.length) throw new Error("Critical accessibility violations: " + criticalAccessibility.map(item => item.id + " (" + item.nodes.length + ")").join(", "));
+    console.log("axe-core WCAG scan: " + accessibility.passes.length + " passed, " + accessibility.violations.length + " violations; no critical violations.");
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     await page.locator("#scriptureVideoGrid .scripture-video-card img").first().waitFor({ state: "visible" });
