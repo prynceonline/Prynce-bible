@@ -43,6 +43,26 @@ const { chromium } = require("playwright");
     if (await page.locator("#verseList").evaluate(el => getComputedStyle(el).getPropertyValue("--prynce-verse-leading").trim()) !== "2.05") throw new Error("Relaxed Scripture line spacing did not apply.");
     await page.locator('#prynceReadingSettings [data-leading="1.88"]').click();
     if (await page.locator("#verseList").evaluate(el => getComputedStyle(el).getPropertyValue("--prynce-verse-leading").trim()) !== "1.88") throw new Error("Comfort Scripture line spacing did not restore.");
+    await page.locator("#ecoChapterDeck").waitFor({ state: "visible" });
+    if (await page.locator("#ecoChapterTrack .eco-chapter-card").count() < 2) throw new Error("Immersive chapter deck did not render chapter cards.");
+    const startingChapter = await page.locator("#bibleChapter").inputValue();
+    await page.locator("#ecoChapterNext").click();
+    await page.waitForFunction(previous => document.querySelector("#bibleChapter")?.value !== previous, startingChapter, { timeout: 15000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
+    const activeDeckChapter = await page.locator("#ecoChapterTrack [aria-current='step'] strong").textContent();
+    if (activeDeckChapter.trim() !== await page.locator("#bibleChapter").inputValue()) throw new Error("Chapter deck active card is out of sync with the live Bible chapter.");
+    const verseCount = await page.locator("#verseList .verse-item").count();
+    if (Number(await page.locator("#ecoVerseScrubber").getAttribute("max")) !== verseCount) throw new Error("Verse scrubber does not match the rendered Scripture verse count.");
+    await page.locator("#ecoVerseScrubber").evaluate(el => { el.value = String(Math.min(5, Number(el.max))); el.dispatchEvent(new Event("input", { bubbles: true })); });
+    if (!(await page.locator("#ecoVerseOutput").textContent()).includes("/")) throw new Error("Verse scrubber status is missing.");
+    const beforeSwipe = await page.locator("#bibleChapter").inputValue();
+    await page.locator("#verseList").evaluate(el => {
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", clientX: 300, clientY: 450 }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerType: "touch", clientX: 100, clientY: 452 }));
+    });
+    await page.waitForFunction(previous => document.querySelector("#bibleChapter")?.value !== previous, beforeSwipe, { timeout: 15000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
+
 
     if (await page.locator("#prynceEcosystemDock a[data-section]").count() !== 5) throw new Error("Unified ecosystem navigation is incomplete.");
     for (const section of ["#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
@@ -96,7 +116,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v36");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v37");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -331,8 +351,8 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v36");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js"];
+      const cache = await caches.open("prynce-bible-shell-v37");
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
