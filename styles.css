@@ -517,3 +517,78 @@ footer img{filter:drop-shadow(0 0 12px rgba(80,210,255,.28))}
  #read .verse-buttons{grid-column:2}
  #read .verse-text{font-size:17px;line-height:1.9}
 }
+
+
+/* PRYNCE BIBLE — reference-led glass identity layer.
+   CSS-only: no external images, no WebGL, no framework or runtime dependency. */
+:root{--prynce-glass-edge:rgba(125,226,255,.68);--prynce-glass-fill:rgba(9,24,46,.72);--prynce-cyan:#75e6ff;--prynce-violet:#a78bfa}
+html{scroll-padding-top:88px}
+body{background-color:#071426}
+.topbar{
+ background:linear-gradient(120deg,rgba(7,22,42,.88),rgba(12,27,54,.72))!important;
+ border:1px solid rgba(146,220,255,.16);
+ box-shadow:0 8px 34px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.1);
+}
+.bible-hero,.founder-profile,#listen.player{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid rgba(130,221,255,.34)!important;
+ background:
+  radial-gradient(ellipse at 8% 15%,rgba(0,190,255,.20),transparent 42%),
+  radial-gradient(ellipse at 92% 85%,rgba(143,101,255,.17),transparent 45%),
+  linear-gradient(145deg,rgba(7,25,48,.92),rgba(12,20,43,.82))!important;
+ box-shadow:0 20px 70px rgba(0,0,0,.27),0 0 38px rgba(24,173,255,.09),inset 0 1px rgba(255,255,255,.19)!important;
+ backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);
+}
+.bible-hero:before,.founder-profile:before,#listen.player:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;
+ background:linear-gradient(112deg,transparent 15%,rgba(255,255,255,.10) 48%,transparent 64%);
+ opacity:.48;
+}
+.bible-hero:after,.founder-profile:after{
+ content:"";position:absolute;inset:1px;pointer-events:none;border-radius:inherit;
+ border:1px solid rgba(255,255,255,.075);
+}
+.founder-profile{padding:clamp(22px,4vw,38px)!important}
+.founder-profile .founder-profile-heading{align-items:center;gap:20px}
+.founder-profile .founder-profile-heading img{
+ width:clamp(92px,13vw,132px);height:clamp(92px,13vw,132px);object-fit:cover;
+ border:2px solid rgba(120,226,255,.85);box-shadow:0 0 0 5px rgba(255,255,255,.045),0 0 32px rgba(0,190,255,.28);
+}
+.founder-profile .founder-profile-heading h2{letter-spacing:-.035em}
+.founder-profile .founder-contact-grid{gap:12px}
+.founder-profile .founder-contact-grid>a,.founder-profile .founder-address{
+ min-width:0;border-radius:17px!important;border:1px solid rgba(178,222,255,.20)!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.045))!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.13),0 8px 22px rgba(0,0,0,.12);
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.founder-profile .founder-contact-grid>a:focus-visible,.founder-profile .founder-contact-grid>a:hover{
+ border-color:var(--prynce-cyan)!important;box-shadow:0 0 0 3px rgba(117,230,255,.13),0 0 25px rgba(0,190,255,.15);
+}
+.profile-highlights a span{transition:transform .22s ease,box-shadow .22s ease}
+.profile-highlights a:hover span{transform:translateY(-3px);box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 30px rgba(53,207,255,.38),inset 0 1px rgba(255,255,255,.4)}
+.digital-listen-dock{
+ border:1px solid rgba(164,219,255,.34)!important;border-radius:999px!important;
+ background:linear-gradient(110deg,rgba(14,32,63,.91),rgba(33,37,77,.82))!important;
+ box-shadow:0 16px 44px rgba(0,0,0,.4),0 0 30px rgba(0,164,255,.13),inset 0 1px rgba(255,255,255,.18)!important;
+ backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);
+}
+.digital-listen-dock button{
+ border:1px solid rgba(183,224,255,.22)!important;background:rgba(255,255,255,.10)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.14);
+}
+.digital-listen-dock button:focus-visible{outline:2px solid var(--prynce-cyan);outline-offset:3px}
+#read .digital-reader-progress{border-radius:16px;background:rgba(7,22,42,.88);border:1px solid rgba(125,226,255,.23);box-shadow:inset 0 1px rgba(255,255,255,.1)}
+#read .digital-reader-track{background:rgba(255,255,255,.13)}
+#read .digital-reader-track span{background:linear-gradient(90deg,#42d7ff,#a78bfa);box-shadow:0 0 14px rgba(66,215,255,.48)}
+@media(max-width:560px){
+ .founder-profile .founder-profile-heading{align-items:flex-start}
+ .founder-profile .founder-contact-grid{grid-template-columns:1fr}
+ .digital-listen-dock{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto}
+}
+@media(prefers-reduced-motion:reduce){.profile-highlights a span{transition:none}}
+@media(prefers-reduced-transparency:reduce){
+ .topbar,.bible-hero,.founder-profile,#listen.player,.digital-listen-dock{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0a1b33!important
+ }
+}

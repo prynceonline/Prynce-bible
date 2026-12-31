@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v27");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v28");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -50,6 +50,29 @@ const { chromium } = require("playwright");
       }));
       throw new Error("Initial Scripture chapter failed to load: " + JSON.stringify({readerDiagnostic,browserErrors:errors}) + "; " + error.message);
     }
+    // Private verse tools: highlights, notes, theme selection and portable export.
+    await page.evaluate(() => { window.prompt = () => "QA private note for this verse"; });
+    const firstVerse = page.locator("#verseList .verse-item").first();
+    await firstVerse.locator(".reader-highlight").click();
+    if (!(await firstVerse.evaluate(row => row.classList.contains("reader-highlighted")))) throw new Error("Verse highlight did not apply.");
+    const savedHighlight = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("prynce-reader-highlights-v1") || "{}")).length);
+    if (savedHighlight !== 1) throw new Error("Verse highlight was not saved locally.");
+    await firstVerse.locator(".reader-note").click();
+    const savedNote = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("prynce-reader-notes-v1") || "{}"))[0]?.text);
+    if (savedNote !== "QA private note for this verse") throw new Error("Private verse note was not saved.");
+    await page.locator("#readerStudyPanel").locator("summary").click();
+    if (!(await page.locator("#readerStudyCounts").textContent()).includes("1 notes")) throw new Error("Saved study panel did not count the private note.");
+    await page.locator("#readerThemeToggle").click();
+    if ((await page.locator("html").getAttribute("data-reader-theme")) !== "sepia") throw new Error("Sepia reading theme did not activate.");
+    const [studyBackup] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#readerStudyExport").click()
+    ]);
+    if (studyBackup.suggestedFilename() !== "prynce-bible-study-backup.json") throw new Error("Study backup export filename is incorrect.");
+    await page.locator("#readerThemeToggle").click();
+    if ((await page.locator("html").getAttribute("data-reader-theme")) !== "dark") throw new Error("Dark reading theme did not activate.");
+    await page.locator("#readerThemeToggle").click();
+    if ((await page.locator("html").getAttribute("data-reader-theme")) !== "light") throw new Error("Light reading theme did not restore.");
     if (!(await page.locator("#pauseSpeaking").isDisabled())) throw new Error("Speech pause must be disabled until narration starts.");
     await page.locator("#playbackSpeed").selectOption("1.25");
     const appliedRate = await page.locator("#prynceAudio").evaluate(audio => audio.playbackRate);
@@ -259,8 +282,8 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v27");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css"];
+      const cache = await caches.open("prynce-bible-shell-v28");
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
