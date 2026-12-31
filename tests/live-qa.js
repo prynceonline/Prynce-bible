@@ -273,7 +273,7 @@ const { chromium } = require("playwright");
       if (layout.startCards !== 3) throw new Error("Simple start actions missing at " + width + "px.");
     }
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const selector of ["#discover", "#growthDashboard", "#featuredTranslations", "#studyWorkspace", "#inspiration"]) {
+    for (const selector of ["#discover", "#growthDashboard", "#featuredTranslations", "#studyWorkspace", "#inspiration", "#study", ".brand-story", ".compare", "#downloadTranslation", "#ghanaLanguageNote"]) {
       if (!(await page.locator(selector).isVisible())) throw new Error("Existing Bible ecosystem section must remain visible: " + selector);
     }
 
