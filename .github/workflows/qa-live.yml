@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 22
       - name: Install Playwright
-        run: npm install --no-save playwright
+        run: npm install --no-save playwright@1.66.1 @lhci/cli@0.18.0 axe-core@4.14.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start local preview for pull-request QA
@@ -56,3 +56,14 @@ jobs:
         env:
           BASE_URL: https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/
         run: node tests/live-qa.js
+      - name: Run Lighthouse CI performance and accessibility audit
+        env:
+          LHCI_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173/' || 'https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/' }}
+        run: npx lhci autorun --collect.url="$LHCI_URL" --collect.numberOfRuns=1 --upload.target=filesystem --upload.outputDir=.lighthouseci
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prynce-bible-lighthouse-report
+          path: .lighthouseci/
+          if-no-files-found: ignore
