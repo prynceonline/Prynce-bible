@@ -10,6 +10,7 @@ const SHELL = [
   "./index.html",
   "./styles.css",
   "./church-tv-ecosystem.css",
+  "./church-tv-ecosystem.css?v=20261231-biblefirst2",
   "./apple-ecosystem.css",
   "./liquid-glass-reader.css",
   "./prynce-visibility-restoration.css",
