@@ -24,8 +24,15 @@
     toggle.id = "homeModeToggle";
     toggle.type = "button";
     toggle.setAttribute("aria-pressed", String(simple));
+    const applyPageVisibility = () => {
+      document.querySelectorAll("main > section").forEach(section => {
+        if (["read", "listen", "founderProfile", "easyStart"].includes(section.id)) return;
+        section.hidden = simple;
+      });
+    };
     const update = () => {
       document.body.classList.toggle("prynce-simple-mode", simple);
+      applyPageVisibility();
       toggle.textContent = simple ? "Show all Bible tools" : "Keep it simple";
       toggle.setAttribute("aria-pressed", String(simple));
       toggle.setAttribute("aria-label", simple ? "Show all Bible tools and study features" : "Show the simple Bible home");
