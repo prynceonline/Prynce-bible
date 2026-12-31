@@ -418,3 +418,37 @@ footer{color:rgba(230,244,255,.72)!important;background:rgba(4,15,30,.28)!import
   background:#0b2039!important;
  }
 }
+
+
+/* Tablet-width containment repair.
+   Keep the continuous Scripture surface inside the viewport at 761–900px.
+   This is a layout correction only: chapter content, study tools and controls stay intact. */
+@media (min-width:761px) and (max-width:900px){
+  html,body{max-width:100%;overflow-x:clip}
+  main{width:100%!important;max-width:100%!important;margin-inline:auto!important}
+  #read.reader{
+    box-sizing:border-box!important;
+    width:calc(100% - 24px)!important;
+    max-width:100%!important;
+    margin-inline:auto!important;
+    overflow-x:clip!important;
+    transform:none!important;
+  }
+  #read .verse-list{
+    box-sizing:border-box!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    padding-inline:clamp(16px,4vw,32px)!important;
+    transform:none!important;
+  }
+  #read .verse-item{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    grid-template-columns:32px minmax(0,1fr)!important;
+  }
+  #read .verse-text{min-width:0!important;overflow-wrap:anywhere}
+  #read .verse-buttons{min-width:0;flex-wrap:wrap}
+}
