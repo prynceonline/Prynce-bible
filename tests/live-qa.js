@@ -165,6 +165,12 @@ const { chromium } = require("playwright");
     if (appliedRate !== 1.25) throw new Error("Playback speed control did not update the audio player.");
     await page.locator("#speakChapter").click();
     await page.waitForFunction(() => !document.querySelector("#pauseSpeaking")?.disabled, { timeout: 10000 });
+    await page.locator("#prynceListeningDock").waitFor({ state: "attached" });
+    if ((await page.locator("#prynceListeningDock").getAttribute("data-active")) !== "true") throw new Error("Floating listening dock did not activate with chapter narration.");
+    await page.evaluate(() => window.speechSynthesis.lastUtterance?.onstart?.());
+    if (!(await page.locator("#verseList .verse-item.is-speaking").count())) throw new Error("Narration did not highlight and synchronize the active Scripture verse.");
+    if (!(await page.locator("#listenDockReference").textContent()).includes("Verse")) throw new Error("Listening dock did not display the active verse reference.");
+
     const speechRate = await page.evaluate(() => window.speechSynthesis.lastUtterance?.rate);
     if (speechRate !== 1.25) throw new Error("Device speech did not receive the selected playback speed.");
     await page.locator("#pauseSpeaking").click();
