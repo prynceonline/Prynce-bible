@@ -21,21 +21,25 @@ const { chromium } = require("playwright");
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     const readerFirst = await page.evaluate(() => ({
       simpleMode: document.body.classList.contains("prynce-simple-mode"),
-      churchVisible: !!document.querySelector("#churchLiveHub") && getComputedStyle(document.querySelector("#churchLiveHub")).display !== "none",
-      videosVisible: !!document.querySelector("#scriptureVideos") && getComputedStyle(document.querySelector("#scriptureVideos")).display !== "none",
-      founderVisible: !!document.querySelector("#founderProfile") && getComputedStyle(document.querySelector("#founderProfile")).display !== "none",
+      sections: [...document.querySelectorAll("main > section")].map(section => ({
+        id: section.id,
+        hidden: section.hidden,
+        display: getComputedStyle(section).display,
+        visibility: getComputedStyle(section).visibility
+      })),
       address: document.querySelector("#founderProfile address")?.textContent || ""
     }));
-    if (!readerFirst.simpleMode || readerFirst.churchVisible || readerFirst.videosVisible || !readerFirst.founderVisible || !readerFirst.address.includes("Gbawe Topbass")) {
-      throw new Error("Reader-first mobile homepage or founder profile failed: " + JSON.stringify(readerFirst));
+    const hiddenSections = readerFirst.sections.filter(section =>
+      section.hidden || section.display === "none" || section.visibility === "hidden"
+    );
+    if (readerFirst.simpleMode || hiddenSections.length || !readerFirst.address.includes("Gbawe Topbass")) {
+      throw new Error("Complete Bible ecosystem must be visible by default: " + JSON.stringify({ readerFirst, hiddenSections }));
     }
-    await page.evaluate(() => sessionStorage.setItem("prynce-qa-full-home", "true"));
-    await page.addInitScript(() => {
-      if (sessionStorage.getItem("prynce-qa-full-home") === "true") {
-        document.addEventListener("DOMContentLoaded", () => { document.body.classList.add("prynce-full-home"); document.querySelectorAll("main > section").forEach(section => { section.hidden = false; }); }, { once: true });
+    for (const href of ["#read", "#featuredTranslations", "#listen", "#scriptureVideos", "#churchLiveHub", "#discover", "#growthDashboard", "#studyWorkspace", "#founderProfile"]) {
+      if (!(await page.locator("#mainNav a[href='" + href + "']").count())) {
+        throw new Error("Complete ecosystem navigation link is missing: " + href);
       }
-    });
-    await page.locator("body").evaluate(el => { el.classList.add("prynce-full-home"); document.querySelectorAll("main > section").forEach(section => { section.hidden = false; }); });
+    }
     await page.addScriptTag({ path: require.resolve("axe-core") });
     const accessibility = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
     const blockingAccessibility = accessibility.violations.filter(item => item.impact === "critical" || item.impact === "serious");
