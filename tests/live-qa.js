@@ -21,21 +21,26 @@ const { chromium } = require("playwright");
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     const readerFirst = await page.evaluate(() => ({
       simpleMode: document.body.classList.contains("prynce-simple-mode"),
-      churchVisible: !!document.querySelector("#churchLiveHub") && getComputedStyle(document.querySelector("#churchLiveHub")).display !== "none",
-      videosVisible: !!document.querySelector("#scriptureVideos") && getComputedStyle(document.querySelector("#scriptureVideos")).display !== "none",
-      founderVisible: !!document.querySelector("#founderProfile") && getComputedStyle(document.querySelector("#founderProfile")).display !== "none",
+      sections: [...document.querySelectorAll("main > section")].map(section => ({
+        id: section.id,
+        hidden: section.hidden,
+        display: getComputedStyle(section).display,
+        visibility: getComputedStyle(section).visibility
+      })),
       address: document.querySelector("#founderProfile address")?.textContent || ""
     }));
-    if (!readerFirst.simpleMode || readerFirst.churchVisible || readerFirst.videosVisible || !readerFirst.founderVisible || !readerFirst.address.includes("Gbawe Topbass")) {
-      throw new Error("Reader-first mobile homepage or founder profile failed: " + JSON.stringify(readerFirst));
+    const hiddenSections = readerFirst.sections.filter(section =>
+      section.hidden || section.display === "none" || section.visibility === "hidden"
+    );
+    if (readerFirst.simpleMode || hiddenSections.length || !readerFirst.address.includes("Gbawe Topbass")) {
+      throw new Error("Complete Bible ecosystem must be visible by default: " + JSON.stringify({ readerFirst, hiddenSections }));
     }
-    await page.evaluate(() => sessionStorage.setItem("prynce-qa-full-home", "true"));
-    await page.addInitScript(() => {
-      if (sessionStorage.getItem("prynce-qa-full-home") === "true") {
-        document.addEventListener("DOMContentLoaded", () => { document.body.classList.add("prynce-full-home"); document.querySelectorAll("main > section").forEach(section => { section.hidden = false; }); }, { once: true });
+    for (const href of ["#read", "#featuredTranslations", "#listen", "#scriptureVideos", "#churchLiveHub", "#discover", "#growthDashboard", "#studyWorkspace", "#founderProfile"]) {
+      if (!(await page.locator("#mainNav a[href='" + href + "']").count())) {
+        throw new Error("Complete ecosystem navigation link is missing: " + href);
       }
-    });
-    await page.locator("body").evaluate(el => { el.classList.add("prynce-full-home"); document.querySelectorAll("main > section").forEach(section => { section.hidden = false; }); });
+      if (!(await page.locator(href).count())) throw new Error("Navigation destination does not exist: " + href);
+    }
     await page.addScriptTag({ path: require.resolve("axe-core") });
     const accessibility = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
     const blockingAccessibility = accessibility.violations.filter(item => item.impact === "critical" || item.impact === "serious");
@@ -386,10 +391,13 @@ const { chromium } = require("playwright");
     if (!firstChapterVerses) throw new Error("Bible reader did not render a chapter.");
     const verseQuote = page.locator("#verseList .verse-text-link").first();
     if (!(await verseQuote.count())) throw new Error("Bible verse quotation is not tappable.");
+    await verseQuote.evaluate(element => element.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" }));
     await verseQuote.click();
     await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
     await page.locator("#verseReference").fill("John 3:16");
-    await page.locator("#verseSearch button[type=submit]").click();
+    const verseSearchSubmit = page.locator("#verseSearch button[type=submit]");
+    await verseSearchSubmit.evaluate(element => element.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" }));
+    await verseSearchSubmit.click();
     await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "JHN" && document.querySelector("#bibleChapter")?.value === "3", { timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
 
@@ -487,7 +495,7 @@ const { chromium } = require("playwright");
       const cacheName = worker.match(/const SHELL_CACHE = "([^"]+)"/)?.[1];
       if (!cacheName) throw new Error("Could not identify the active PRYNCE offline shell cache.");
       const cache = await caches.open(cacheName);
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js", "synchronized-listening-dock.css", "synchronized-listening-dock.js", "scripture-video-library.js"];
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js", "synchronized-listening-dock.css", "synchronized-listening-dock.js", "scripture-video-library.js", "prynce-full-ecosystem.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);

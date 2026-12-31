@@ -1,0 +1,259 @@
+/* PRYNCE BIBLE — complete ecosystem visibility and navigation.
+   Original publisher artwork, cards, study data and media remain intact.
+   Glass styling stays on controls; content stays readable and discoverable. */
+html body.prynce-simple-mode:not(.prynce-full-home) main > section:not(#read):not(#listen):not(#founderProfile):not(#easyStart),
+html body.prynce-focus-mode main > section:not(#read),
+html body.prynce-focus-mode main > .compare,
+html body.prynce-simple-mode:not(.prynce-full-home) main > .compare,
+html body.prynce-simple-mode:not(.prynce-full-home) .brand-story {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  content-visibility: visible !important;
+}
+html body main > section[hidden] {
+  display: block !important;
+  visibility: visible !important;
+}
+html body.prynce-simple-mode:not(.prynce-full-home) #prynceEcosystemDock {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html body.prynce-simple-mode .topbar nav a:not([href="#read"]):not([href="#listen"]):not([href="#founderProfile"]) {
+  display: inline-flex !important;
+  visibility: visible !important;
+}
+html body.prynce-simple-mode .quick-clean a[href="#studyWorkspace"] {
+  display: flex !important;
+  visibility: visible !important;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+  max-width: min(70vw, 1040px);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  flex-wrap: nowrap;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.home-ecosystem-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.home-ecosystem-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #e8e2f0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.82);
+  color: #6842b5;
+  font-size: 12px;
+  font-weight: 700;
+}
+.home-ecosystem-shortcuts a:focus-visible,
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a:focus-visible {
+  outline: 3px solid #8b6bc4;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+    max-width: none;
+    overflow: auto;
+    flex-wrap: nowrap;
+  }
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"].open {
+    max-height: min(72vh, 560px);
+    padding: 14px 18px;
+    align-items: stretch;
+  }
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"].open a {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ecosystem-shortcuts a,
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
+
+/* Keep reader targets clear of the sticky navigation and floating audio dock. */
+#verseList .verse-item,
+#verseList .verse-text-link {
+  scroll-margin-block: 150px;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+  gap: clamp(5px, .8vw, 12px);
+}
+
+#featuredTranslations {
+  scroll-margin-top: 100px;
+}
+
+/* Original-brand Liquid Glass treatment for navigation and active controls only.
+   Editorial cards and publisher artwork stay on standard, readable surfaces. */
+.topbar {
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  background: rgba(255,255,255,.88);
+  border-bottom: 1px solid rgba(104,66,181,.12);
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #51465f;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a:hover,
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a:focus-visible {
+  background: rgba(238,231,249,.88);
+  border-color: rgba(104,66,181,.18);
+  color: #4c2e83;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a:focus-visible {
+  outline: 2px solid #805bc2;
+  outline-offset: 2px;
+}
+.topbar .top-action {
+  border-radius: 999px;
+  box-shadow: 0 5px 16px rgba(70,43,115,.16);
+}
+.scripture-video-library {
+  border-color: rgba(104,66,181,.12);
+  background: linear-gradient(145deg, #fff, #f8f6fb);
+}
+.scripture-video-card {
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(38,25,58,.055);
+}
+.scripture-video-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(38,25,58,.12);
+}
+.scripture-card-art {
+  aspect-ratio: 16 / 9;
+  background: #f0edf5;
+}
+.scripture-card-art img {
+  object-fit: cover;
+}
+.church-stream-card {
+  background: #fff;
+  border-color: rgba(104,66,181,.14);
+  box-shadow: 0 6px 22px rgba(38,25,58,.05);
+}
+@media (max-width: 760px) {
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+    background: rgba(255,255,255,.96);
+    border: 1px solid rgba(104,66,181,.12);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 18px 35px rgba(38,25,58,.12);
+  }
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"].open a {
+    justify-content: flex-start;
+    border-radius: 12px;
+  }
+  .scripture-video-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+}
+@media (max-width: 520px) {
+  .scripture-video-grid {
+    grid-template-columns: 1fr;
+  }
+  .scripture-feature-video {
+    grid-template-columns: 1fr;
+  }
+  .scripture-video-library {
+    margin: 20px 12px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a,
+  .scripture-video-card {
+    transition: none !important;
+  }
+  .scripture-video-card:hover {
+    transform: none;
+  }
+}
+
+
+/* Final visibility guard: legacy simple/focus styles must never hide ecosystem sections. */
+html body.prynce-simple-mode main > section#scriptureVideos,
+html body.prynce-simple-mode main > section#churchLiveHub,
+html body.prynce-simple-mode main > section#discover,
+html body.prynce-simple-mode main > section#growthDashboard,
+html body.prynce-simple-mode main > section#featuredTranslations,
+html body.prynce-simple-mode main > section#studyWorkspace,
+html body.prynce-simple-mode main > section#study,
+html body.prynce-simple-mode main > section#originalStudy,
+html body.prynce-simple-mode main > section#inspiration,
+html body.prynce-simple-mode main > section#listen,
+html body.prynce-simple-mode main > section#founderProfile,
+html body.prynce-simple-mode main > section#easyStart,
+html body.prynce-simple-mode main > section#read,
+html body.prynce-simple-mode main > section.rooted-features,
+html body.prynce-simple-mode main > section.growth-dashboard,
+html body.prynce-simple-mode main > section.featured-translations,
+html body.prynce-simple-mode main > section.brand-story,
+html body.prynce-simple-mode main > section.campaign-strip,
+html body.prynce-simple-mode main > section.study-workspace,
+html body.prynce-focus-mode main > section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  content-visibility: visible !important;
+}
+html body.prynce-simple-mode main > section[hidden],
+html body.prynce-focus-mode main > section[hidden] {
+  display: block !important;
+  visibility: visible !important;
+}
+#verseSearch,
+#verseSearch button[type="submit"],
+#verseReference,
+.reader-box,
+.reader-box button {
+  scroll-margin-block: 170px;
+}
+body {
+  scroll-padding-bottom: 180px;
+}
