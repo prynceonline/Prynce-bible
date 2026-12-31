@@ -53,7 +53,7 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#churchCardGrid [data-church-name=\"Christ Embassy · LoveWorld\"][data-official-url]").count())) throw new Error("Christ Embassy official player fallback must be selectable.");
     if (await page.locator("#churchWatchnightTitle").textContent() === null) throw new Error("31st-night guide must be rendered.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UC18clSai_qCKimZrbYvZj4Q"]').count())) throw new Error("Encounter Jesus official channel must be connected.");
-    if (!(await page.locator('#churchCardGrid .church-brand-encounter img').getAttribute("src")).includes("pbs.twimg.com/profile_images/1703379131944112128/kUHyDNJn.jpg")) throw new Error("Encounter Jesus card must use its official publisher logo artwork.");
+    if (!(await page.locator('#churchCardGrid .church-brand-encounter img').getAttribute("src")).includes("imagecdn.mixlr.com")) throw new Error("Encounter Jesus card must use its official publisher artwork.");
     if (!(await page.locator('#churchCardGrid a[href*="@apostleorokpomichael/live"]').count())) throw new Error("Apostle Michael Orokpo official live channel must be linked.");
     if (!(await page.locator("#churchChannelSearch").count())) throw new Error("Church TV channel search must be present.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCTj7Cw307CYufcKLLizh4MA"]').count())) throw new Error("Dove Television official RCCG channel must be connected.");
