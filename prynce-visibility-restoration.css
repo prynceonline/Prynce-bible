@@ -118,3 +118,29 @@ body { background-attachment: initial !important; }
   #read .verse-buttons { grid-column: 2 !important; min-width: 0 !important; flex-wrap: wrap !important; }
   #read .verse-text { overflow-wrap: anywhere !important; }
 }
+
+/* Restore the complete original navigation and secondary destinations, not only the reader. */
+#discover, #growthDashboard, #featuredTranslations, #studyWorkspace, #inspiration,
+#study, #editionLibrary, #globalEditionLibrary, #rootedFeatures,
+.rooted-features, .growth-dashboard, .featured-translations,
+.study-workspace, .inspiration-centre, .study, .brand-story {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.brand-story { display: grid !important; }
+.campaign-strip, .bible-hero, .quick.quick-clean {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.bible-hero .bible-visual { display: block !important; }
+#read .compare, .compare { display: block !important; visibility: visible !important; }
+#compareTranslation { display: block !important; visibility: visible !important; }
+#downloadTranslation { display: inline-flex !important; visibility: visible !important; }
+#read #ghanaLanguageNote { display: block !important; visibility: visible !important; }
