@@ -64,7 +64,7 @@ const { chromium } = require("playwright");
     await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").nth(0).click();
     if (await page.locator("#churchChannelNumber").textContent() !== "CH 07 / 09") throw new Error("Grace Mountain Watchnight shortcut must tune the Alpha Hour channel.");
     if (!(await page.locator("#churchOpenOfficial").getAttribute("href")).includes("@PastorElvisAgyemang/live")) throw new Error("Grace Mountain official live channel must be active in the player.");
-    await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").nth(1).click();
+    await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").nth(2).click();
     if (await page.locator("#churchChannelNumber").textContent() !== "CH 02 / 09") throw new Error("ICGC Crossover shortcut must tune the shared player to ICGC.");
     await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").nth(3).click();
     if (await page.locator("#churchChannelNumber").textContent() !== "CH 08 / 09") throw new Error("EWC RELOAD shortcut must tune the shared player to the EWC official fallback.");
