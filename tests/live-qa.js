@@ -32,10 +32,10 @@ const { chromium } = require("playwright");
     await page.evaluate(() => sessionStorage.setItem("prynce-qa-full-home", "true"));
     await page.addInitScript(() => {
       if (sessionStorage.getItem("prynce-qa-full-home") === "true") {
-        document.addEventListener("DOMContentLoaded", () => document.body.classList.add("prynce-full-home"), { once: true });
+        document.addEventListener("DOMContentLoaded", () => { document.body.classList.add("prynce-full-home"); document.querySelectorAll("main > section").forEach(section => { section.hidden = false; }); }, { once: true });
       }
     });
-    await page.locator("body").evaluate(el => el.classList.add("prynce-full-home"));
+    await page.locator("body").evaluate(el => { el.classList.add("prynce-full-home"); document.querySelectorAll("main > section").forEach(section => { section.hidden = false; }); });
     await page.addScriptTag({ path: require.resolve("axe-core") });
     const accessibility = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
     const blockingAccessibility = accessibility.violations.filter(item => item.impact === "critical" || item.impact === "serious");
