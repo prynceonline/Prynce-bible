@@ -395,7 +395,9 @@ const { chromium } = require("playwright");
     await verseQuote.click();
     await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
     await page.locator("#verseReference").fill("John 3:16");
-    const verseSearchSubmit = page.locator("#verseSearch button[type=submit]");\n    await verseSearchSubmit.evaluate(element => element.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" }));\n    await verseSearchSubmit.click();
+    const verseSearchSubmit = page.locator("#verseSearch button[type=submit]");
+    await verseSearchSubmit.evaluate(element => element.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" }));
+    await verseSearchSubmit.click();
     await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "JHN" && document.querySelector("#bibleChapter")?.value === "3", { timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
 
