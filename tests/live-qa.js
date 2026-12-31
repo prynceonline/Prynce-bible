@@ -35,7 +35,7 @@ const { chromium } = require("playwright");
     if (readerFirst.simpleMode || hiddenSections.length || !readerFirst.address.includes("Gbawe Topbass")) {
       throw new Error("Complete Bible ecosystem must be visible by default: " + JSON.stringify({ readerFirst, hiddenSections }));
     }
-    for (const href of ["#read", "#featuredTranslations", "#listen", "#scriptureVideos", "#churchLiveHub", "#discover", "#growthDashboard", "#studyWorkspace", "#founderProfile"]) {
+    for (const href of ["#biblePage", "#livePage"]) {
       if (!(await page.locator("#mainNav a[href='" + href + "']").count())) {
         throw new Error("Complete ecosystem navigation link is missing: " + href);
       }
@@ -46,6 +46,16 @@ const { chromium } = require("playwright");
     const blockingAccessibility = accessibility.violations.filter(item => item.impact === "critical" || item.impact === "serious");
     if (blockingAccessibility.length) throw new Error("Serious or critical accessibility violations: " + JSON.stringify(blockingAccessibility.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map(node => ({ html: node.html, failureSummary: node.failureSummary })) }))));
     console.log("axe-core WCAG scan: " + accessibility.passes.length + " passed, " + accessibility.violations.length + " violations; details: " + JSON.stringify(accessibility.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map(node => node.html) }))));
+    if (await page.locator("#mainNav a").count() !== 2) throw new Error("Exactly two primary destinations are required.");
+    if (!(await page.locator("#biblePage").isVisible()) || !(await page.locator("#read").isVisible())) throw new Error("Bible page must open first.");
+    for (const section of ["#originalStudy","#founderProfile","#discover","#growthDashboard","#listen","#studyWorkspace"]) {
+      if (!(await page.locator("#biblePage "+section).count())) throw new Error("Bible feature missing from Bible page: "+section);
+    }
+    await page.locator("#mainNav a[href='#livePage']").click();
+    if (!(await page.locator("#livePage").isVisible()) || !(await page.locator("#churchLiveHub").isVisible())) throw new Error("Live page must contain church player.");
+    if (!(await page.locator("#scriptureVideos").isVisible())) throw new Error("Scripture video cards must remain in Live.");
+    await page.locator("#mainNav a[href='#biblePage']").click();
+    await page.locator("#mainNav a[href='#livePage']").click();
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     await page.locator("#scriptureVideoGrid .scripture-video-card img").first().waitFor({ state: "visible" });
