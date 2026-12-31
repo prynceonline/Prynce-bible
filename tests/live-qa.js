@@ -20,6 +20,38 @@ const { chromium } = require("playwright");
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.locator("#read").waitFor({ state: "visible" });
+    await page.locator("#prynceEcosystemDock").waitFor({ state: "visible" });
+    if (await page.locator("#prynceEcosystemDock a[data-section]").count() !== 5) throw new Error("Unified ecosystem navigation is incomplete.");
+    for (const section of ["#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
+      if (!(await page.locator(section).isVisible())) throw new Error("Ecosystem section should remain visible by default: " + section);
+    }
+    const nightToggle = page.locator('#prynceEcosystemDock [data-eco="night"]');
+    await nightToggle.click();
+    if (!(await page.locator("body").evaluate(el => el.classList.contains("prynce-night-mode")))) throw new Error("Night appearance did not activate.");
+    await nightToggle.click();
+    if (await page.locator("body").evaluate(el => el.classList.contains("prynce-night-mode"))) throw new Error("Day appearance did not restore.");
+    const focusToggle = page.locator('#prynceEcosystemDock [data-eco="focus"]');
+    await focusToggle.click();
+    if (!(await page.locator("body").evaluate(el => el.classList.contains("prynce-focus-mode")))) throw new Error("Focus mode did not activate.");
+    await focusToggle.click();
+    if (await page.locator("body").evaluate(el => el.classList.contains("prynce-focus-mode"))) throw new Error("Focus mode did not exit.");
+    const widthToggle = page.locator('#prynceEcosystemDock [data-eco="wide"]');
+    await widthToggle.click();
+    if (!(await page.locator("body").evaluate(el => el.classList.contains("prynce-wide-reading")))) throw new Error("Wide reading did not activate.");
+    await widthToggle.click();
+    if (await page.locator("body").evaluate(el => el.classList.contains("prynce-wide-reading"))) throw new Error("Wide reading did not restore.");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const standardReadingWidth = await page.locator("#read .verse-list").evaluate(el => el.getBoundingClientRect().width);
+    await widthToggle.click();
+    const wideReadingWidth = await page.locator("#read .verse-list").evaluate(el => el.getBoundingClientRect().width);
+    if (wideReadingWidth <= standardReadingWidth + 80) throw new Error("Wide reading must measurably widen the Scripture column.");
+    await widthToggle.click();
+    await page.setViewportSize({ width: 768, height: 900 });
+    const tabletOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (tabletOverflow > 2) throw new Error("Ecosystem layout overflows tablet viewport by " + tabletOverflow + "px.");
+    await page.setViewportSize({ width: 390, height: 844 });
+
+
     if (await page.locator("#ghanaLanguageHub").count()) throw new Error("Separate Ghana language directory must not be injected.");
     if (await page.locator(".ghana-language-card").count()) throw new Error("Unnecessary language card grid is still present.");
     if (!(await page.locator("#founderProfile").isVisible())) throw new Error("Founder profile must be visible on the main page.");
@@ -41,7 +73,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v33");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v35");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -276,7 +308,7 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v34");
+      const cache = await caches.open("prynce-bible-shell-v35");
       const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
