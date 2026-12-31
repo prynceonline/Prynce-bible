@@ -43,6 +43,26 @@ const { chromium } = require("playwright");
     if (await page.locator("#verseList").evaluate(el => getComputedStyle(el).getPropertyValue("--prynce-verse-leading").trim()) !== "2.05") throw new Error("Relaxed Scripture line spacing did not apply.");
     await page.locator('#prynceReadingSettings [data-leading="1.88"]').click();
     if (await page.locator("#verseList").evaluate(el => getComputedStyle(el).getPropertyValue("--prynce-verse-leading").trim()) !== "1.88") throw new Error("Comfort Scripture line spacing did not restore.");
+    await page.locator("#ecoChapterDeck").waitFor({ state: "visible" });
+    if (await page.locator("#ecoChapterTrack .eco-chapter-card").count() < 2) throw new Error("Immersive chapter deck did not render chapter cards.");
+    const startingChapter = await page.locator("#bibleChapter").inputValue();
+    await page.locator("#ecoChapterNext").click();
+    await page.waitForFunction(previous => document.querySelector("#bibleChapter")?.value !== previous, startingChapter, { timeout: 15000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
+    const activeDeckChapter = await page.locator("#ecoChapterTrack [aria-current='step'] strong").textContent();
+    if (activeDeckChapter.trim() !== await page.locator("#bibleChapter").inputValue()) throw new Error("Chapter deck active card is out of sync with the live Bible chapter.");
+    const verseCount = await page.locator("#verseList .verse-item").count();
+    if (Number(await page.locator("#ecoVerseScrubber").getAttribute("max")) !== verseCount) throw new Error("Verse scrubber does not match the rendered Scripture verse count.");
+    await page.locator("#ecoVerseScrubber").evaluate(el => { el.value = String(Math.min(5, Number(el.max))); el.dispatchEvent(new Event("input", { bubbles: true })); });
+    if (!(await page.locator("#ecoVerseOutput").textContent()).includes("/")) throw new Error("Verse scrubber status is missing.");
+    const beforeSwipe = await page.locator("#bibleChapter").inputValue();
+    await page.locator("#verseList").evaluate(el => {
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", clientX: 300, clientY: 450 }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerType: "touch", clientX: 100, clientY: 452 }));
+    });
+    await page.waitForFunction(previous => document.querySelector("#bibleChapter")?.value !== previous, beforeSwipe, { timeout: 15000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
+
 
     if (await page.locator("#prynceEcosystemDock a[data-section]").count() !== 5) throw new Error("Unified ecosystem navigation is incomplete.");
     for (const section of ["#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
