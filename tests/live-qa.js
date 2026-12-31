@@ -21,6 +21,29 @@ const { chromium } = require("playwright");
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.locator("#read").waitFor({ state: "visible" });
     await page.locator("#prynceEcosystemDock").waitFor({ state: "visible" });
+    await page.locator("#ecoBookGrid .eco-book-card").first().waitFor({ state: "visible", timeout: 30000 });
+    const initialBooks = await page.locator("#bibleBook option").count();
+    const shelfBooks = await page.locator("#ecoBookGrid .eco-book-card").count();
+    if (initialBooks !== shelfBooks) throw new Error("3D Bible shelf does not reflect every available book.");
+    await page.locator("#ecoBookSearch").fill("Genesis");
+    if (await page.locator("#ecoBookGrid .eco-book-card").count() !== 1) throw new Error("Bible book search did not filter Genesis.");
+    await page.locator("#ecoBookSearch").fill("");
+    if (initialBooks >= 40) {
+      await page.locator('#prynceBookLibrary [data-testament="new"]').click();
+      if (!(await page.locator("#ecoBookGrid .eco-book-card").count() < initialBooks)) throw new Error("New Testament filter did not narrow the library.");
+      await page.locator('#prynceBookLibrary [data-testament="all"]').click();
+    }
+    const firstBookValue = await page.locator("#bibleBook option").nth(0).getAttribute("value");
+    const secondBookValue = await page.locator("#bibleBook option").nth(1).getAttribute("value");
+    await page.locator("#ecoBookGrid .eco-book-card").nth(1).click();
+    if (await page.locator("#bibleBook").inputValue() !== secondBookValue) throw new Error("Selecting a 3D book card did not update the active Bible book.");
+    await page.locator("#bibleBook").selectOption(firstBookValue);
+    await page.locator("#prynceReadingSettings summary").click();
+    await page.locator('#prynceReadingSettings [data-leading="2.05"]').click();
+    if (await page.locator("#verseList").evaluate(el => getComputedStyle(el).getPropertyValue("--prynce-verse-leading").trim()) !== "2.05") throw new Error("Relaxed Scripture line spacing did not apply.");
+    await page.locator('#prynceReadingSettings [data-leading="1.88"]').click();
+    if (await page.locator("#verseList").evaluate(el => getComputedStyle(el).getPropertyValue("--prynce-verse-leading").trim()) !== "1.88") throw new Error("Comfort Scripture line spacing did not restore.");
+
     if (await page.locator("#prynceEcosystemDock a[data-section]").count() !== 5) throw new Error("Unified ecosystem navigation is incomplete.");
     for (const section of ["#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
       if (!(await page.locator(section).isVisible())) throw new Error("Ecosystem section should remain visible by default: " + section);
