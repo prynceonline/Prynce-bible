@@ -92,7 +92,7 @@
         if(target&&Number.isFinite(Number(saved.offset))){
           const desired=stickyOffset()+Number(saved.offset);
           const delta=target.getBoundingClientRect().top-desired;
-          window.scrollBy({top:delta,behavior:reduceMotion?"auto":"instant"});
+          window.scrollBy({top:delta,behavior:"auto"});
         }else if(!firstRender){
           const top=verses.getBoundingClientRect().top+window.scrollY-stickyOffset();
           window.scrollTo({top:Math.max(0,top),behavior:reduceMotion?"auto":"smooth"});
@@ -106,7 +106,7 @@
     if(!key)return;
     const firstRender=!activeKey;
     if(key!==activeKey){
-      if(activeKey)savePosition();
+      /* The previous chapter position was persisted during scrolling; do not write new DOM under the old key. */
       activeKey=key;
       label();
       restorePosition(key,firstRender);
