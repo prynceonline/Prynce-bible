@@ -491,7 +491,7 @@ const { chromium } = require("playwright");
       const cacheName = worker.match(/const SHELL_CACHE = "([^"]+)"/)?.[1];
       if (!cacheName) throw new Error("Could not identify the active PRYNCE offline shell cache.");
       const cache = await caches.open(cacheName);
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js", "synchronized-listening-dock.css", "synchronized-listening-dock.js", "scripture-video-library.js"];
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js", "synchronized-listening-dock.css", "synchronized-listening-dock.js", "scripture-video-library.js", "prynce-full-ecosystem.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
