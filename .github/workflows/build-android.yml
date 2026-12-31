@@ -33,6 +33,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check scripture-video-library.js
           node --check digital-reader.js
           node --check prynce-sw.js
           node --check inspiration.js
