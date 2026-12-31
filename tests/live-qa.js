@@ -74,9 +74,7 @@ const { chromium } = require("playwright");
     if (!(await page.locator('#churchCardGrid .church-brand-ewc img').getAttribute("src")).includes("static.wixstatic.com/media/b4e436_d63a44a8e7164d119e1df7a35c2c7510")) throw new Error("EWC card must use its imported original logo from Wix Media Manager.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCtSyweTUP8dhTWfsybLFdRw"]').count())) throw new Error("Grace Mountain official Alpha Hour channel must be connected.");
     if (!(await page.locator('#churchCardGrid img[alt*="Alpha Hour Convocation"]').getAttribute("src")).includes("static.wixstatic.com/media/b4e436_17a78ee4932c404986a76c0ec1ac5db2")) throw new Error("Grace Mountain must use its original official event poster.");
-    for (const section of ["#scriptureVideos", "#churchLiveHub", "#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
-      if (!(await page.locator(section).isVisible())) throw new Error("Every Bible ecosystem section must remain visible: " + section);
-    }
+    if (!(await page.locator("#livePage #scriptureVideos").count()) || !(await page.locator("#livePage #churchLiveHub").count())) throw new Error("Live destination must retain video and church sections.");
     if (await page.locator("#churchCardGrid .church-load-stream").count() !== 14) throw new Error("Every church card must be selectable in the global TV guide.");
     if (await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").count() !== 10) throw new Error("Verified 31st-night service shortcuts must be present.");
     if (!(await page.locator("#churchLiveHub .church-watchnight-event").filter({ hasText: "Empowerment Worship Centre" }).count())) throw new Error("EWC RELOAD Watchnight event must be listed.");
@@ -134,16 +132,19 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#churchOpenOfficial").getAttribute("href")).includes("ewc.live")) throw new Error("EWC official broadcaster link must be active in the shared player.");
     await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").nth(9).click();
     if (await page.locator("#churchChannelNumber").textContent() !== "CH 04 / 14") throw new Error("Action Chapel crossover shortcut must tune its official channel.");
+    await page.locator("#mainNav a[href='#biblePage']").click();
     await page.locator("#read").waitFor({ state: "visible" });
+    await page.locator("#mainNav a[href='#livePage']").click();
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     if (await page.locator("#featuredScriptureVideo source").getAttribute("data-src") === null) throw new Error("Featured video should load on demand, not consume mobile data before play.");
     await page.locator("#prynceEcosystemDock").waitFor({ state: "visible" });
     await page.locator("#prynceBookLibrary").waitFor({ state: "visible" });
     if (!(await page.locator("#psl-apple-reference-upgrade").count()) && !(await page.locator('link[href*="psl-apple-reference-upgrade.css"]').count())) throw new Error("Screenshot-led Prynce visual stylesheet did not load.");
+    await page.locator("#mainNav a[href='#biblePage']").click();
     await page.locator('#prynceEcosystemDock [data-eco="focus"]').click();
-    for (const section of ["#read", "#scriptureVideos", "#churchLiveHub", "#discover", "#growthDashboard", "#studyWorkspace", "#founderProfile", "#listen"]) {
-      if (!(await page.locator(section).isVisible())) throw new Error("Focus preference must not hide ecosystem section " + section);
+    for (const section of ["#read", "#discover", "#growthDashboard", "#studyWorkspace", "#founderProfile", "#listen"]) {
+      if (!(await page.locator(section).isVisible())) throw new Error("Focus preference must not hide Bible feature " + section);
     }
     await page.locator('#prynceEcosystemDock [data-eco="focus"]').click();
     await page.locator("#ecoBookGrid .eco-book-card").first().waitFor({ state: "visible", timeout: 30000 });
@@ -203,9 +204,9 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
 
 
-    if (await page.locator("#prynceEcosystemDock a[data-section]").count() !== 5) throw new Error("Unified ecosystem navigation is incomplete.");
+    if (await page.locator("#prynceEcosystemDock a[data-primary-page]").count() !== 2) throw new Error("Unified ecosystem navigation must expose only Bible and Live.");
     for (const section of ["#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
-      if (!(await page.locator(section).isVisible())) throw new Error("Ecosystem section should remain visible by default: " + section);
+      if (!(await page.locator("#biblePage "+section).count())) throw new Error("Bible feature must remain inside the Bible destination: " + section);
     }
     const nightToggle = page.locator('#prynceEcosystemDock [data-eco="night"]');
     await nightToggle.click();
@@ -324,7 +325,7 @@ const { chromium } = require("playwright");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Expected three simple, child-friendly start actions.");
     if (!(await page.locator("#easyStart .easy-start-card").filter({ hasText: "Founder profile" }).count())) throw new Error("Founder profile must be one of the three simple start actions.");
     await page.locator("#menuToggle").click();
-    if (!(await page.locator("#mainNav a[href=\"#founderProfile\"]").isVisible())) throw new Error("Founder navigation must remain visible after opening the mobile menu.");
+    if (!(await page.locator("#mainNav a[href=\"#biblePage\"]").isVisible()) || !(await page.locator("#mainNav a[href=\"#livePage\"]").isVisible())) throw new Error("Both primary page links must remain visible after opening the mobile menu.");
     if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
     await page.waitForTimeout(800);
     if (await page.locator("#ghanaLanguageHub,.ghana-language-card").count()) throw new Error("Separate Ghana language directory should be removed.");
