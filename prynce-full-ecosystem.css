@@ -106,3 +106,106 @@ html body.prynce-simple-mode .quick-clean a[href="#studyWorkspace"] {
 #featuredTranslations {
   scroll-margin-top: 100px;
 }
+
+/* Original-brand Liquid Glass treatment for navigation and active controls only.
+   Editorial cards and publisher artwork stay on standard, readable surfaces. */
+.topbar {
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  background: rgba(255,255,255,.88);
+  border-bottom: 1px solid rgba(104,66,181,.12);
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #51465f;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a:hover,
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a:focus-visible {
+  background: rgba(238,231,249,.88);
+  border-color: rgba(104,66,181,.18);
+  color: #4c2e83;
+}
+.topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a:focus-visible {
+  outline: 2px solid #805bc2;
+  outline-offset: 2px;
+}
+.topbar .top-action {
+  border-radius: 999px;
+  box-shadow: 0 5px 16px rgba(70,43,115,.16);
+}
+.scripture-video-library {
+  border-color: rgba(104,66,181,.12);
+  background: linear-gradient(145deg, #fff, #f8f6fb);
+}
+.scripture-video-card {
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(38,25,58,.055);
+}
+.scripture-video-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(38,25,58,.12);
+}
+.scripture-card-art {
+  aspect-ratio: 16 / 9;
+  background: #f0edf5;
+}
+.scripture-card-art img {
+  object-fit: cover;
+}
+.church-stream-card {
+  background: #fff;
+  border-color: rgba(104,66,181,.14);
+  box-shadow: 0 6px 22px rgba(38,25,58,.05);
+}
+@media (max-width: 760px) {
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+    background: rgba(255,255,255,.96);
+    border: 1px solid rgba(104,66,181,.12);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 18px 35px rgba(38,25,58,.12);
+  }
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"].open a {
+    justify-content: flex-start;
+    border-radius: 12px;
+  }
+  .scripture-video-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+}
+@media (max-width: 520px) {
+  .scripture-video-grid {
+    grid-template-columns: 1fr;
+  }
+  .scripture-feature-video {
+    grid-template-columns: 1fr;
+  }
+  .scripture-video-library {
+    margin: 20px 12px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar nav[aria-label="PRYNCE BIBLE ecosystem"] a,
+  .scripture-video-card {
+    transition: none !important;
+  }
+  .scripture-video-card:hover {
+    transform: none;
+  }
+}
