@@ -49,3 +49,34 @@
 .church-brand-koinonia .church-brand-logo{width:100%;max-width:100%;height:178px;object-fit:cover;border-radius:12px}
 .church-brand-soj{background:linear-gradient(145deg,#172b3d,#345d78);color:#fff}
 .church-brand-soj .church-brand-logo{width:90%;max-width:240px;height:90px;object-fit:contain}
+
+
+/* PRYNCE BIBLE — reader-first home. Secondary destinations remain in source
+   and are revealed by the existing Show all Bible tools preference. */
+body.prynce-simple-mode:not(.prynce-full-home) main{
+  display:flex!important;flex-direction:column!important;gap:0!important;
+}
+body.prynce-simple-mode:not(.prynce-full-home) main>#read{order:1!important;margin-top:8px!important}
+body.prynce-simple-mode:not(.prynce-full-home) main>#listen{order:2!important}
+body.prynce-simple-mode:not(.prynce-full-home) main>#founderProfile{order:3!important}
+body.prynce-simple-mode:not(.prynce-full-home) main>section:not(#read):not(#listen):not(#founderProfile){
+  display:none!important;visibility:hidden!important;
+}
+body.prynce-simple-mode:not(.prynce-full-home) #prynceEcosystemDock{display:none!important}
+body.prynce-simple-mode:not(.prynce-full-home) #read.reader{
+  width:100%!important;max-width:100%!important;margin-inline:auto!important;
+  border-radius:28px!important;background:rgba(255,255,255,.48)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+  backdrop-filter:blur(24px) saturate(165%)!important;
+}
+body.prynce-simple-mode:not(.prynce-full-home) #read .verse-list{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body.prynce-simple-mode:not(.prynce-full-home) #listen,
+body.prynce-simple-mode:not(.prynce-full-home) #founderProfile{
+  margin-inline:auto!important;width:100%!important;max-width:100%!important;
+}
+@media(max-width:760px){
+  body.prynce-simple-mode:not(.prynce-full-home) main{width:calc(100% - 16px)!important}
+  body.prynce-simple-mode:not(.prynce-full-home) #read.reader{padding:16px 12px!important}
+}
