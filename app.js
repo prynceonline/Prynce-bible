@@ -112,7 +112,7 @@
       if(item.type==="heading"){const heading=document.createElement("h3");heading.className="verse-heading";heading.textContent=item.text|| (item.content||[]).map(contentText).join(" ");el.verseList.appendChild(heading);return;}
       if(item.type!=="verse") return;
       count++;
-      const row=document.createElement("article");row.className="verse-item";
+      const row=document.createElement("article");row.className="verse-item";row.dataset.verseNumber=String(item.number);
       const number=document.createElement("span");number.className="verse-number";number.textContent=item.number;
       const verse=document.createElement("p");verse.className="verse-text";verse.style.fontSize=state.fontSize+"px";verse.textContent=verseText(item);
       const buttons=document.createElement("div");buttons.className="verse-buttons";
@@ -161,13 +161,15 @@
     if(/dangme/.test(name))return aliases.dangme;
     return aliases[code]||[code.length===2?code:code.slice(0,2)].filter(Boolean);
   }
+  function notifyListeningDock(type,detail={}){window.dispatchEvent(new CustomEvent("prynce:"+type,{detail}));}
   function stopSpeech() {
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
-    state.speechQueue=[];state.speechIndex=0;state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}
+    state.speechQueue=[];state.speechIndex=0;state.speechActive=false;state.speechPaused=false;notifyListeningDock("speech-stop");
+    const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}
   }
   function speakNextVerse() {
     if(!state.speechActive||state.speechIndex>=state.speechQueue.length){
-      state.speechActive=false;
+      state.speechActive=false;notifyListeningDock("speech-stop");
       if(el.playerStatus)el.playerStatus.textContent="Chapter narration finished.";
       const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}
       if(state.autoContinue)advanceChapter().catch(error=>{if(el.playerStatus)el.playerStatus.textContent="Next chapter could not load: "+error.message;});
@@ -175,11 +177,12 @@
     }
     const item=state.speechQueue[state.speechIndex++];
     const utterance=new SpeechSynthesisUtterance(item.text);
+    utterance.onstart=()=>{notifyListeningDock("speech-verse",{number:item.number,index:state.speechIndex,total:state.speechQueue.length,text:item.plainText||item.text});};
     utterance.lang=item.voice?.lang||item.candidates[0]||"";
     utterance.rate=state.speechRate;
     if(item.voice)utterance.voice=item.voice;
     utterance.onend=speakNextVerse;
-    utterance.onerror=()=>{state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}if(el.playerStatus)el.playerStatus.textContent="This device could not speak this language. Try a recorded narration or install a matching voice.";};
+    utterance.onerror=()=>{state.speechActive=false;state.speechPaused=false;notifyListeningDock("speech-stop");const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}if(el.playerStatus)el.playerStatus.textContent="This device could not speak this language. Try a recorded narration or install a matching voice.";};
     window.speechSynthesis.speak(utterance);
   }
   function getSpeechVoices() {
@@ -208,10 +211,10 @@
     }
     const content=data.chapter?.content||[];
     const contentText=value=>typeof value==="string"?value:(value?.text||value?.heading||"");
-    const items=content.filter(v=>v.type==="verse").map(v=>({text:"Verse "+v.number+". "+(v.text??(v.content||[]).map(contentText).join("")),candidates,voice})).filter(v=>v.text.trim());
+    const items=content.filter(v=>v.type==="verse").map(v=>({number:v.number,plainText:v.text??(v.content||[]).map(contentText).join(""),text:"Verse "+v.number+". "+(v.text??(v.content||[]).map(contentText).join("")),candidates,voice})).filter(v=>v.text.trim());
     if(!items.length){if(el.playerStatus)el.playerStatus.textContent="No readable verses were found in this chapter.";return;}
     stopSpeech();
-    state.speechQueue=items;state.speechIndex=0;state.speechActive=true;state.speechPaused=false;
+    state.speechQueue=items;state.speechIndex=0;state.speechActive=true;state.speechPaused=false;notifyListeningDock("speech-start",{total:items.length});
     const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=false;pauseButton.textContent="Pause reading";}
     if(el.playerStatus)el.playerStatus.textContent="Reading this chapter aloud in "+(translation?.languageEnglishName||translation?.language||voice.lang)+"…";
     setStatus("PRYNCE PLAYER is reading the chapter using the installed "+voice.lang+" voice.");
@@ -586,7 +589,7 @@
   el.fontUp?.addEventListener("click",()=>{state.fontSize=Math.min(28,state.fontSize+1);el.verseList.querySelectorAll(".verse-text").forEach(p=>p.style.fontSize=state.fontSize+"px");});
   el.playChapterAudio?.addEventListener("click",()=>{if(el.chapterAudioVoice.value&&el.prynceAudio){stopSpeech();el.prynceAudio.src=el.chapterAudioVoice.value;el.prynceAudio.play().then(()=>{if(el.playerStatus)el.playerStatus.textContent="Playing chapter narration in the PRYNCE Player.";}).catch(()=>setStatus("Audio could not start. Press play in the player or check your connection."));}});
   $("speakChapter")?.addEventListener("click",()=>{if(state.chapterData)speakChapter(state.chapterData,selectedTranslation());});
-  $("pauseSpeaking")?.addEventListener("click",()=>{if(!("speechSynthesis" in window)||!state.speechActive)return;if(window.speechSynthesis.paused){window.speechSynthesis.resume();state.speechPaused=false;$("pauseSpeaking").textContent="Pause reading";if(el.playerStatus)el.playerStatus.textContent="Bible reading resumed.";}else{window.speechSynthesis.pause();state.speechPaused=true;$("pauseSpeaking").textContent="Resume reading";if(el.playerStatus)el.playerStatus.textContent="Bible reading paused. Tap Resume reading to continue.";}});
+  $("pauseSpeaking")?.addEventListener("click",()=>{if(!("speechSynthesis" in window)||!state.speechActive)return;if(window.speechSynthesis.paused){window.speechSynthesis.resume();state.speechPaused=false;$("pauseSpeaking").textContent="Pause reading";window.dispatchEvent(new CustomEvent("prynce:speech-pause",{detail:{paused:false}}));if(el.playerStatus)el.playerStatus.textContent="Bible reading resumed.";}else{window.speechSynthesis.pause();state.speechPaused=true;$("pauseSpeaking").textContent="Resume reading";window.dispatchEvent(new CustomEvent("prynce:speech-pause",{detail:{paused:true}}));if(el.playerStatus)el.playerStatus.textContent="Bible reading paused. Tap Resume reading to continue.";}});
   $("stopSpeaking")?.addEventListener("click",()=>{stopSpeech();if(el.playerStatus)el.playerStatus.textContent="Reading stopped.";});
   el.prynceAudio?.addEventListener("play",stopSpeech);
   let localAudioUrl=null;
