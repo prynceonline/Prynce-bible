@@ -163,6 +163,8 @@
   }
   function stopSpeech() {
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
+    el.verseList?.querySelectorAll(".is-speaking-verse").forEach(row=>{row.classList.remove("is-speaking-verse");row.removeAttribute("aria-current");});
+    window.dispatchEvent(new CustomEvent("prynce:versechange",{detail:{number:null}}));
     state.speechQueue=[];state.speechIndex=0;state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}
   }
   function speakNextVerse() {
@@ -180,6 +182,7 @@
     if(activeRow){
       activeRow.classList.add("is-speaking-verse");
       activeRow.setAttribute("aria-current","location");
+      window.dispatchEvent(new CustomEvent("prynce:versechange",{detail:{number:item.number}}));
       activeRow.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
       if(el.playerStatus)el.playerStatus.textContent="Reading "+(state.book||"Scripture")+" · verse "+item.number;
     }
