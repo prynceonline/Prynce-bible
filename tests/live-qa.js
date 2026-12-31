@@ -20,6 +20,27 @@ const { chromium } = require("playwright");
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.locator("#read").waitFor({ state: "visible" });
+    await page.locator("#prynceEcosystemDock").waitFor({ state: "visible" });
+    if (await page.locator("#prynceEcosystemDock a[data-section]").count() !== 5) throw new Error("Unified ecosystem navigation is incomplete.");
+    for (const section of ["#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
+      if (!(await page.locator(section).isVisible())) throw new Error("Ecosystem section should remain visible by default: " + section);
+    }
+    const nightToggle = page.locator('#prynceEcosystemDock [data-eco="night"]');
+    await nightToggle.click();
+    if (!(await page.locator("body").evaluate(el => el.classList.contains("prynce-night-mode")))) throw new Error("Night appearance did not activate.");
+    await nightToggle.click();
+    if (await page.locator("body").evaluate(el => el.classList.contains("prynce-night-mode"))) throw new Error("Day appearance did not restore.");
+    const focusToggle = page.locator('#prynceEcosystemDock [data-eco="focus"]');
+    await focusToggle.click();
+    if (!(await page.locator("body").evaluate(el => el.classList.contains("prynce-focus-mode")))) throw new Error("Focus mode did not activate.");
+    await focusToggle.click();
+    if (await page.locator("body").evaluate(el => el.classList.contains("prynce-focus-mode"))) throw new Error("Focus mode did not exit.");
+    const widthToggle = page.locator('#prynceEcosystemDock [data-eco="wide"]');
+    await widthToggle.click();
+    if (!(await page.locator("body").evaluate(el => el.classList.contains("prynce-wide-reading")))) throw new Error("Wide reading did not activate.");
+    await widthToggle.click();
+    if (await page.locator("body").evaluate(el => el.classList.contains("prynce-wide-reading"))) throw new Error("Wide reading did not restore.");
+
     if (await page.locator("#ghanaLanguageHub").count()) throw new Error("Separate Ghana language directory must not be injected.");
     if (await page.locator(".ghana-language-card").count()) throw new Error("Unnecessary language card grid is still present.");
     if (!(await page.locator("#founderProfile").isVisible())) throw new Error("Founder profile must be visible on the main page.");
@@ -276,7 +297,7 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v34");
+      const cache = await caches.open("prynce-bible-shell-v35");
       const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
