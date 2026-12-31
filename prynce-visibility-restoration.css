@@ -1,0 +1,170 @@
+/* PRYNCE BIBLE — visibility and ecosystem preservation patch.
+   Restores existing product sections hidden by an earlier glass-reader override.
+   Original PRYNCE artwork and content remain untouched. */
+#discover,
+#growthDashboard,
+#featuredTranslations,
+#studyWorkspace,
+#inspiration {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  content-visibility: visible !important;
+}
+#discover,
+#growthDashboard,
+#featuredTranslations,
+#studyWorkspace,
+#inspiration {
+  position: relative;
+  margin-block: clamp(24px, 4vw, 52px);
+}
+#discover .rooted-feature-grid,
+#growthDashboard .growth-stats,
+#featuredTranslations .featured-grid {
+  visibility: visible !important;
+}
+#studyWorkspace *,
+#inspiration * {
+  visibility: visible;
+}
+@media (max-width: 640px) {
+  #discover,
+  #growthDashboard,
+  #featuredTranslations,
+  #studyWorkspace,
+  #inspiration {
+    margin-block: 22px;
+  }
+}
+
+/* Apple-inspired light finish: keep Scripture and all feature surfaces calm and legible. */
+:root { color-scheme: light; }
+html, body { background: #f5f5f7 !important; color: #1d1d1f !important; }
+body { background-attachment: initial !important; }
+.topbar {
+  background: rgba(255,255,255,.86) !important;
+  color: #1d1d1f !important;
+  border: 1px solid rgba(0,0,0,.07) !important;
+  box-shadow: 0 5px 24px rgba(20,20,35,.06) !important;
+}
+.topbar .brand, .topbar nav a, .topbar .top-action { color: #1d1d1f !important; }
+.topbar .brand small, .topbar nav a { color: #6e6e73 !important; }
+#read.reader {
+  width: 100% !important; max-width: 1080px !important; min-width: 0 !important;
+  box-sizing: border-box !important; margin-inline: auto !important;
+  transform: none !important; background: #fff !important; color: #1d1d1f !important;
+  border: 1px solid rgba(0,0,0,.08) !important;
+  box-shadow: 0 18px 50px rgba(20,20,35,.07) !important;
+}
+#read > .eyebrow { color: #6842b5 !important; }
+#read > h2 { color: #1d1d1f !important; text-shadow: none !important; }
+#read > .intro { color: #6e6e73 !important; }
+#read .reader-box, #read .search, #read .compare, #read .chapter-audio {
+  background: #fff !important; color: #1d1d1f !important;
+  border: 1px solid rgba(0,0,0,.09) !important;
+  box-shadow: 0 8px 28px rgba(20,20,35,.045) !important;
+}
+#read .reader-box label, #read .search label, #read .compare label { color: #6e6e73 !important; }
+#read .reader-box select, #read .search input, #read .compare select {
+  background: #f8f8fa !important; color: #1d1d1f !important;
+  border: 1px solid rgba(0,0,0,.12) !important;
+}
+#read .reader-actions {
+  background: rgba(255,255,255,.9) !important;
+  border: 1px solid rgba(0,0,0,.08) !important;
+}
+#read .reader-actions button {
+  background: #f5f5f7 !important; color: #1d1d1f !important;
+  border: 1px solid rgba(0,0,0,.09) !important;
+}
+#read .verse-list {
+  width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+  box-sizing: border-box !important; margin-inline: auto !important;
+  transform: none !important; overflow-x: clip !important;
+  background: #fff !important; color: #24232a !important;
+  border: 1px solid rgba(0,0,0,.08) !important;
+  box-shadow: 0 8px 30px rgba(25,22,35,.045) !important;
+}
+#read .verse-item { min-width: 0 !important; }
+#read .verse-number { color: #6842b5 !important; }
+#read .verse-text { min-width: 0 !important; color: #29292e !important; text-shadow: none !important; }
+#read .verse-heading { color: #6842b5 !important; }
+#read .verse-buttons { max-width: 100%; flex-wrap: wrap; }
+#read .verse-buttons button { background: #f8f8fa !important; color: #4b3a68 !important; border-color: rgba(0,0,0,.1) !important; }
+#listen.player, .founder-profile {
+  background: #fff !important; color: #1d1d1f !important;
+  border: 1px solid rgba(0,0,0,.08) !important;
+  box-shadow: 0 12px 36px rgba(20,20,35,.06) !important;
+}
+#listen h2, .founder-profile h2 { color: #1d1d1f !important; text-shadow: none !important; }
+#listen .intro, .founder-intro, .founder-role { color: #6e6e73 !important; }
+#listen .player-box { background: #fff !important; color: #1d1d1f !important; border-color: rgba(0,0,0,.09) !important; }
+.digital-listen-dock { background: rgba(255,255,255,.92) !important; color: #1d1d1f !important; }
+.digital-dock-copy strong { color: #1d1d1f !important; }
+.digital-dock-copy small { color: #6e6e73 !important; }
+
+/* Tablet and compact-laptop guard: constrain intrinsic verse/action widths. */
+@media (min-width: 561px) and (max-width: 900px) {
+  main { width: 100% !important; max-width: 1120px !important; min-width: 0 !important; box-sizing: border-box !important; overflow-x: clip !important; }
+  #read.reader { width: 100% !important; max-width: 100% !important; min-width: 0 !important; padding-inline: clamp(12px, 2vw, 24px) !important; }
+  #read .verse-list { width: 100% !important; max-width: 100% !important; min-width: 0 !important; padding-inline: clamp(16px, 3vw, 32px) !important; }
+  #read .verse-item { grid-template-columns: 30px minmax(0, 1fr) !important; gap: 8px 12px !important; }
+  #read .verse-buttons { grid-column: 2 !important; min-width: 0 !important; flex-wrap: wrap !important; }
+  #read .verse-text { overflow-wrap: anywhere !important; }
+}
+
+/* Restore the complete original navigation and secondary destinations, not only the reader. */
+#discover, #growthDashboard, #featuredTranslations, #studyWorkspace, #inspiration,
+#study, #editionLibrary, #globalEditionLibrary, #rootedFeatures,
+.rooted-features, .growth-dashboard, .featured-translations,
+.study-workspace, .inspiration-centre, .study, .brand-story {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.brand-story { display: grid !important; }
+.campaign-strip, .bible-hero, .quick.quick-clean {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.bible-hero .bible-visual { display: block !important; }
+#read .compare, .compare { display: block !important; visibility: visible !important; }
+#compareTranslation { display: block !important; visibility: visible !important; }
+#downloadTranslation { display: inline-flex !important; visibility: visible !important; }
+#read #ghanaLanguageNote { display: block !important; visibility: visible !important; }
+
+/* Override older simple-mode and reader-focus rules with stronger, explicit selectors. */
+body.prynce-simple-mode #discover,
+body.prynce-simple-mode #growthDashboard,
+body.prynce-simple-mode #featuredTranslations,
+body.prynce-simple-mode #studyWorkspace,
+body.prynce-simple-mode #study,
+body.prynce-simple-mode .brand-story,
+body:has(#read.reader) .bible-hero,
+body:has(#read.reader) .quick,
+body:has(#read.reader) .campaign-strip {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+body:has(#read.reader) .bible-hero,
+body:has(#read.reader) .quick,
+body:has(#read.reader) .campaign-strip,
+body.prynce-simple-mode .quick.quick-clean {
+  display: grid !important;
+}
+body:has(#read.reader) .brand-story { display: grid !important; }

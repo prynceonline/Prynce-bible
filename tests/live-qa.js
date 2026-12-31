@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v31");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v33");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -273,8 +273,9 @@ const { chromium } = require("playwright");
       if (layout.startCards !== 3) throw new Error("Simple start actions missing at " + width + "px.");
     }
     await page.setViewportSize({ width: 390, height: 844 });
-    const optionalInspiration = await page.locator("#inspiration").isVisible().catch(() => false);
-    if (optionalInspiration) throw new Error("Optional video catalogue should stay out of the simple Bible reading experience.");
+    for (const selector of ["#discover", "#growthDashboard", "#featuredTranslations", "#studyWorkspace", "#inspiration", "#study", ".brand-story", ".compare", "#downloadTranslation", "#ghanaLanguageNote"]) {
+      if (!(await page.locator(selector).isVisible())) throw new Error("Existing Bible ecosystem section must remain visible: " + selector);
+    }
 
     await page.waitForFunction(async () => {
       if (!("serviceWorker" in navigator)) return false;
@@ -282,8 +283,8 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v31");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js"];
+      const cache = await caches.open("prynce-bible-shell-v33");
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
