@@ -23,7 +23,7 @@ const { chromium } = require("playwright");
     const accessibility = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
     const criticalAccessibility = accessibility.violations.filter(item => item.impact === "critical");
     if (criticalAccessibility.length) throw new Error("Critical accessibility violations: " + JSON.stringify(criticalAccessibility.map(item => ({ id: item.id, help: item.help, nodes: item.nodes.map(node => ({ html: node.html, failureSummary: node.failureSummary })) }))));
-    console.log("axe-core WCAG scan: " + accessibility.passes.length + " passed, " + accessibility.violations.length + " violations; no critical violations.");
+    console.log("axe-core WCAG scan: " + accessibility.passes.length + " passed, " + accessibility.violations.length + " violations; details: " + JSON.stringify(accessibility.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map(node => node.html) }))));
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     await page.locator("#scriptureVideoGrid .scripture-video-card img").first().waitFor({ state: "visible" });
