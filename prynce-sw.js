@@ -15,6 +15,8 @@ const SHELL = [
   "./bible-first-glass.css",
   "./ecosystem-liquid-glass.css",
   "./ecosystem-controls.js",
+  "./immersive-library.css",
+  "./immersive-library.js",
   "./reader-study.css",
   "./reader-study.js",
   "./easy-mode.css",
