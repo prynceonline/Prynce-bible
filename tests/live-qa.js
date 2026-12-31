@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v31");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const name=(await caches.keys()).filter(k=>k.startsWith("prynce-bible-shell-")).sort().at(-1);const c=await caches.open(name);const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -93,23 +93,18 @@ const { chromium } = require("playwright");
     await page.locator("#menuToggle").click();
     if (!(await page.locator("#mainNav a[href=\"#founderProfile\"]").isVisible())) throw new Error("Founder navigation must remain visible after opening the mobile menu.");
     if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(500);
     const hubDiagnostic = await page.evaluate(() => ({
-      readyState: document.readyState,
-      readerFound: !!document.querySelector("#read"),
       hubFound: !!document.querySelector("#ghanaLanguageHub"),
-      hubCards: document.querySelectorAll("#ghanaLanguageHub .ghana-language-card").length,
-      scriptFound: [...document.scripts].some(script => script.src.includes("ghana-language-hub.js")),
-      scriptReady: [...document.scripts].find(script => script.src.includes("ghana-language-hub.js"))?.readyState || "loaded-or-unknown"
+      visibleHub: !!document.querySelector("#ghanaLanguageHub") && getComputedStyle(document.querySelector("#ghanaLanguageHub")).display !== "none",
+      hubScriptLoaded: [...document.scripts].some(script => script.src.includes("ghana-language-hub.js")),
+      languageSelector: !!document.querySelector("#bibleLanguage"),
+      verseList: !!document.querySelector("#verseList")
     }));
-    if (!hubDiagnostic.hubFound) throw new Error("Ghana language hub failed to mount: " + JSON.stringify({ hubDiagnostic, browserErrors: errors }));
-    await page.waitForSelector("#ghanaLanguageHub .ghana-language-card", { timeout: 15000 });
-    if (await page.locator("#ghanaLanguageHub .ghana-language-card").count() !== 11) throw new Error("The Ghana Bible language centre must show all eleven major language cards.");
-    for (const language of ["ga","fante","ewe","dagbani","dagaare","esahie","komba","bono","gurune","gonja","kusaal","mampruli","sign"]) {
-      if (!(await page.locator("#bibleLanguage option[value='" + language + "']").count())) throw new Error("Missing Ghanaian language selector option: " + language);
-    }
-    if (!(await page.locator("#ghanaLanguageHub a[href*='biblesociety-ghana.org']").count())) throw new Error("Bible Society of Ghana translation source link is missing.");
-    if (!(await page.locator("#ghanaLanguageHub a[href*='arc.dbs.org']").count())) throw new Error("Digital Bible Society Ghana catalogue link is missing.");
+    if (hubDiagnostic.hubFound || hubDiagnostic.visibleHub || hubDiagnostic.hubScriptLoaded) throw new Error("Obsolete Ghana directory must not load in the Scripture-first home flow: " + JSON.stringify(hubDiagnostic));
+    if (!hubDiagnostic.languageSelector || !hubDiagnostic.verseList) throw new Error("Bible language selector and Scripture reader must remain available.");
+    if (!(await page.locator("#bibleLanguage option[value='twi']").count())) throw new Error("Ghanaian language choices must remain inside the Bible language selector.");
+    if (!(await page.locator('#mainNav a[href="#founderProfile"]').count())) throw new Error("Founder profile navigation must remain available.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
     const initialBookCount = await page.locator("#bibleBook option").count();
     if (initialBookCount !== 66) throw new Error("KJV book selector should contain all 66 books; found " + initialBookCount + ".");
@@ -282,7 +277,7 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v31");
+      const name = (await caches.keys()).filter(key => key.startsWith("prynce-bible-shell-")).sort().at(-1); const cache = await caches.open(name);
       const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });

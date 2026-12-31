@@ -163,6 +163,8 @@
   }
   function stopSpeech() {
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
+    el.verseList?.querySelectorAll(".is-speaking-verse").forEach(row=>{row.classList.remove("is-speaking-verse");row.removeAttribute("aria-current");});
+    window.dispatchEvent(new CustomEvent("prynce:versechange",{detail:{number:null}}));
     state.speechQueue=[];state.speechIndex=0;state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}
   }
   function speakNextVerse() {
@@ -174,12 +176,22 @@
       return;
     }
     const item=state.speechQueue[state.speechIndex++];
+    const verseRows=[...el.verseList.querySelectorAll(".verse-item")];
+    verseRows.forEach(row=>row.classList.remove("is-speaking-verse"));
+    const activeRow=verseRows.find(row=>row.querySelector(".verse-number")?.textContent?.trim()===String(item.number));
+    if(activeRow){
+      activeRow.classList.add("is-speaking-verse");
+      activeRow.setAttribute("aria-current","location");
+      window.dispatchEvent(new CustomEvent("prynce:versechange",{detail:{number:item.number}}));
+      activeRow.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+      if(el.playerStatus)el.playerStatus.textContent="Reading "+(state.book||"Scripture")+" · verse "+item.number;
+    }
     const utterance=new SpeechSynthesisUtterance(item.text);
     utterance.lang=item.voice?.lang||item.candidates[0]||"";
     utterance.rate=state.speechRate;
     if(item.voice)utterance.voice=item.voice;
-    utterance.onend=speakNextVerse;
-    utterance.onerror=()=>{state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}if(el.playerStatus)el.playerStatus.textContent="This device could not speak this language. Try a recorded narration or install a matching voice.";};
+    utterance.onend=()=>{activeRow?.classList.remove("is-speaking-verse");activeRow?.removeAttribute("aria-current");speakNextVerse();};
+    utterance.onerror=()=>{activeRow?.classList.remove("is-speaking-verse");activeRow?.removeAttribute("aria-current");state.speechActive=false;state.speechPaused=false;const pauseButton=$("pauseSpeaking");if(pauseButton){pauseButton.disabled=true;pauseButton.textContent="Pause reading";}if(el.playerStatus)el.playerStatus.textContent="This device could not speak this language. Try a recorded narration or install a matching voice.";};
     window.speechSynthesis.speak(utterance);
   }
   function getSpeechVoices() {
@@ -208,7 +220,7 @@
     }
     const content=data.chapter?.content||[];
     const contentText=value=>typeof value==="string"?value:(value?.text||value?.heading||"");
-    const items=content.filter(v=>v.type==="verse").map(v=>({text:"Verse "+v.number+". "+(v.text??(v.content||[]).map(contentText).join("")),candidates,voice})).filter(v=>v.text.trim());
+    const items=content.filter(v=>v.type==="verse").map(v=>({number:v.number,text:"Verse "+v.number+". "+(v.text??(v.content||[]).map(contentText).join("")),candidates,voice})).filter(v=>v.text.trim());
     if(!items.length){if(el.playerStatus)el.playerStatus.textContent="No readable verses were found in this chapter.";return;}
     stopSpeech();
     state.speechQueue=items;state.speechIndex=0;state.speechActive=true;state.speechPaused=false;

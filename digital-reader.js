@@ -116,6 +116,10 @@
     }
   }
 
+  window.addEventListener("prynce:versechange",event=>{
+    const number=event.detail?.number;
+    if(subtitle)subtitle.textContent=number?("Now reading verse "+number+" · position saved on this device"):"PRYNCE digital reading · position saved on this device";
+  });
   play.addEventListener("click",()=>speak?.click());
   pause.addEventListener("click",()=>pauseMain?.click());
   next.addEventListener("click",()=>nextMain?.click());
