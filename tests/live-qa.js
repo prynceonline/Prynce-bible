@@ -46,7 +46,7 @@ const { chromium } = require("playwright");
     const blockingAccessibility = accessibility.violations.filter(item => item.impact === "critical" || item.impact === "serious");
     if (blockingAccessibility.length) throw new Error("Serious or critical accessibility violations: " + JSON.stringify(blockingAccessibility.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map(node => ({ html: node.html, failureSummary: node.failureSummary })) }))));
     console.log("axe-core WCAG scan: " + accessibility.passes.length + " passed, " + accessibility.violations.length + " violations; details: " + JSON.stringify(accessibility.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map(node => node.html) }))));
-    if (await page.locator("#mainNav a").count() !== 2) throw new Error("Exactly two primary destinations are required.");
+    if (await page.locator("#mainNav a").count() !== 2 || await page.locator("main > .psl-primary-page").count() !== 2) throw new Error("Exactly two primary page destinations are required.");
     if (!(await page.locator("#biblePage").isVisible()) || !(await page.locator("#read").isVisible())) throw new Error("Bible page must open first.");
     for (const section of ["#originalStudy","#founderProfile","#discover","#growthDashboard","#listen","#studyWorkspace"]) {
       if (!(await page.locator("#biblePage "+section).count())) throw new Error("Bible feature missing from Bible page: "+section);
@@ -326,7 +326,7 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#easyStart .easy-start-card").filter({ hasText: "Founder profile" }).count())) throw new Error("Founder profile must be one of the three simple start actions.");
     await page.locator("#menuToggle").click();
     if (!(await page.locator("#mainNav a[href=\"#biblePage\"]").isVisible()) || !(await page.locator("#mainNav a[href=\"#livePage\"]").isVisible())) throw new Error("Both primary page links must remain visible after opening the mobile menu.");
-    if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
+    if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");\n    if (await page.locator("#easyBottomNav [data-target]").count() !== 2) throw new Error("Mobile navigation must contain only Bible and Live.");
     await page.waitForTimeout(800);
     if (await page.locator("#ghanaLanguageHub,.ghana-language-card").count()) throw new Error("Separate Ghana language directory should be removed.");
     for (const language of ["ga","fante","ewe","dagbani","dagaare","esahie","komba","bono","gurune","gonja","kusaal","mampruli","sign"]) {
