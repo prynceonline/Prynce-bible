@@ -11,6 +11,7 @@ if(channel){frame.hidden=false;empty.hidden=true;frame.src="https://www.youtube-
 else{frame.removeAttribute("src");frame.hidden=true;empty.hidden=false;const strong=empty.querySelector("strong"),small=empty.querySelector("small");if(strong)strong.textContent=name+" · Official player";if(small)small.textContent="This broadcaster provides its own viewing service. Select Open official broadcaster to watch.";status.textContent="This channel is connected to its official service. Playback is hosted by the church, not copied into PRYNCE."}
 }
 channels.forEach((button,index)=>button.addEventListener("click",()=>tune(index)));
+document.querySelectorAll("#churchLiveHub .church-watchnight-event .church-load-stream").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.channelId||"";const index=channels.findIndex(item=>item.dataset.channelId===id);if(index>=0)tune(index)}));
 previous?.addEventListener("click",()=>tune(active<0?channels.length-1:active-1));
 next?.addEventListener("click",()=>tune(active<0?0:active+1));
 [previous,next].forEach(button=>{if(button)button.disabled=!channels.length});
