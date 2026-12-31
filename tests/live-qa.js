@@ -32,6 +32,11 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#featuredScriptureVideo").getAttribute("poster"))) throw new Error("Featured video must show the original publisher poster before playback.");
     await page.locator("#churchLiveHub").waitFor({ state: "visible" });
     if (await page.locator("#churchCardGrid .church-stream-card").count() !== 4) throw new Error("Four official church stream cards must be present.");
+    if (await page.locator("#churchCardGrid .church-brand-logo").count() !== 4) throw new Error("All church cards must use original publisher artwork, not generated placeholders.");
+    if (!(await page.locator('#churchCardGrid a[href*="lighthousechapelinternatio9020"]').count())) throw new Error("Lighthouse card must link to its verified official YouTube channel.");
+    for (const section of ["#scriptureVideos", "#churchLiveHub", "#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
+      if (!(await page.locator(section).isVisible())) throw new Error("Every Bible ecosystem section must remain visible: " + section);
+    }
     if (await page.locator(".church-load-stream").count() !== 2) throw new Error("Only verified public YouTube channels may be embedded in the common player.");
     if (await page.locator("#churchLiveFrame").getAttribute("src")) throw new Error("Church stream iframe must remain unloaded until a visitor selects a church.");
     await page.locator("#read").waitFor({ state: "visible" });
