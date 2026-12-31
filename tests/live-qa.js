@@ -50,6 +50,29 @@ const { chromium } = require("playwright");
       }));
       throw new Error("Initial Scripture chapter failed to load: " + JSON.stringify({readerDiagnostic,browserErrors:errors}) + "; " + error.message);
     }
+    // Private verse tools: highlights, notes, theme selection and portable export.
+    await page.evaluate(() => { window.prompt = () => "QA private note for this verse"; });
+    const firstVerse = page.locator("#verseList .verse-item").first();
+    await firstVerse.locator(".reader-highlight").click();
+    if (!(await firstVerse.evaluate(row => row.classList.contains("reader-highlighted")))) throw new Error("Verse highlight did not apply.");
+    const savedHighlight = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("prynce-reader-highlights-v1") || "{}")).length);
+    if (savedHighlight !== 1) throw new Error("Verse highlight was not saved locally.");
+    await firstVerse.locator(".reader-note").click();
+    const savedNote = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("prynce-reader-notes-v1") || "{}"))[0]?.text);
+    if (savedNote !== "QA private note for this verse") throw new Error("Private verse note was not saved.");
+    await page.locator("#readerStudyPanel").locator("summary").click();
+    if (!(await page.locator("#readerStudyCounts").textContent()).includes("1 notes")) throw new Error("Saved study panel did not count the private note.");
+    await page.locator("#readerThemeToggle").click();
+    if ((await page.locator("html").getAttribute("data-reader-theme")) !== "sepia") throw new Error("Sepia reading theme did not activate.");
+    const [studyBackup] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#readerStudyExport").click()
+    ]);
+    if (studyBackup.suggestedFilename() !== "prynce-bible-study-backup.json") throw new Error("Study backup export filename is incorrect.");
+    await page.locator("#readerThemeToggle").click();
+    if ((await page.locator("html").getAttribute("data-reader-theme")) !== "dark") throw new Error("Dark reading theme did not activate.");
+    await page.locator("#readerThemeToggle").click();
+    if ((await page.locator("html").getAttribute("data-reader-theme")) !== "light") throw new Error("Light reading theme did not restore.");
     if (!(await page.locator("#pauseSpeaking").isDisabled())) throw new Error("Speech pause must be disabled until narration starts.");
     await page.locator("#playbackSpeed").selectOption("1.25");
     const appliedRate = await page.locator("#prynceAudio").evaluate(audio => audio.playbackRate);
