@@ -8,6 +8,16 @@ const { chromium } = require("playwright");
     Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
     Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class { constructor(text) { this.text = text; } }, configurable: true });
   });
+
+  await page.locator("#read").waitFor({ state: "visible" });
+  if (await page.locator("#ghanaLanguageHub").count()) throw new Error("Separate Ghana language directory must not be injected.");
+  if (await page.locator(".ghana-language-card").count()) throw new Error("Unnecessary language card grid is still present.");
+  if (!(await page.locator("#founderProfile").isVisible())) throw new Error("Founder profile must be visible on the main page.");
+  if (!(await page.locator("#founderProfile").locator("address").isVisible())) throw new Error("Founder business address must be visible.");
+  if (!(await page.locator("#bibleLanguage").isVisible())) throw new Error("Language selector must remain inside the Bible reader.");
+  if (!(await page.locator("#verseList").isVisible())) throw new Error("Digital Bible chapter surface must be visible.");
+  if (await page.locator(".brand-story,.featured-translations,.inspiration-centre,.study").filter({visible:true}).count()) throw new Error("Promotional secondary pages must be removed from the main flow.");
+
   const errors = [];
   let offline = false;
   page.on("pageerror", error => errors.push("PAGE "+error.message));
