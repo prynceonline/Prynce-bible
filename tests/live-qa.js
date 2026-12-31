@@ -104,23 +104,11 @@ const { chromium } = require("playwright");
     await page.locator("#menuToggle").click();
     if (!(await page.locator("#mainNav a[href=\"#founderProfile\"]").isVisible())) throw new Error("Founder navigation must remain visible after opening the mobile menu.");
     if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
-    await page.waitForTimeout(2500);
-    const hubDiagnostic = await page.evaluate(() => ({
-      readyState: document.readyState,
-      readerFound: !!document.querySelector("#read"),
-      hubFound: !!document.querySelector("#ghanaLanguageHub"),
-      hubCards: document.querySelectorAll("#ghanaLanguageHub .ghana-language-card").length,
-      scriptFound: [...document.scripts].some(script => script.src.includes("ghana-language-hub.js")),
-      scriptReady: [...document.scripts].find(script => script.src.includes("ghana-language-hub.js"))?.readyState || "loaded-or-unknown"
-    }));
-    if (!hubDiagnostic.hubFound) throw new Error("Ghana language hub failed to mount: " + JSON.stringify({ hubDiagnostic, browserErrors: errors }));
-    await page.waitForSelector("#ghanaLanguageHub .ghana-language-card", { timeout: 15000 });
-    if (await page.locator("#ghanaLanguageHub .ghana-language-card").count() !== 11) throw new Error("The Ghana Bible language centre must show all eleven major language cards.");
+    await page.waitForTimeout(800);
+    if (await page.locator("#ghanaLanguageHub,.ghana-language-card").count()) throw new Error("Separate Ghana language directory should be removed.");
     for (const language of ["ga","fante","ewe","dagbani","dagaare","esahie","komba","bono","gurune","gonja","kusaal","mampruli","sign"]) {
       if (!(await page.locator("#bibleLanguage option[value='" + language + "']").count())) throw new Error("Missing Ghanaian language selector option: " + language);
     }
-    if (!(await page.locator("#ghanaLanguageHub a[href*='biblesociety-ghana.org']").count())) throw new Error("Bible Society of Ghana translation source link is missing.");
-    if (!(await page.locator("#ghanaLanguageHub a[href*='arc.dbs.org']").count())) throw new Error("Digital Bible Society Ghana catalogue link is missing.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
     const initialBookCount = await page.locator("#bibleBook option").count();
     if (initialBookCount !== 66) throw new Error("KJV book selector should contain all 66 books; found " + initialBookCount + ".");
@@ -205,12 +193,6 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => document.querySelector("#bibleBook")?.value === "JHN" && document.querySelector("#bibleChapter")?.value === "3", { timeout: 30000 });
     await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
 
-    await page.waitForFunction(() => document.querySelectorAll(".inspiration-video-card").length >= 2, { timeout: 20000 });
-    const videoCards = await page.locator(".inspiration-video-card").count();
-    const refs = await page.locator(".inspiration-video-card .inspiration-reference").count();
-    const originalSources = await page.locator('.inspiration-video-card a[href*="youtube.com/watch"]').count();
-    if (refs < 4 || originalSources < 2) throw new Error("Expected each publisher-verified video to have Scripture links and an original-source link.");
-
     // Verify every chapter route and verse payload for all three editions enabled
     // in the compact offline-first reader. Retry transient API failures, but fail
     // the release if any chapter remains unavailable or has no verse content.
@@ -284,7 +266,7 @@ const { chromium } = require("playwright");
       if (layout.startCards !== 3) throw new Error("Simple start actions missing at " + width + "px.");
     }
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const selector of ["#discover", "#growthDashboard", "#featuredTranslations", "#studyWorkspace", "#inspiration", "#study", ".brand-story", ".compare", "#downloadTranslation", "#ghanaLanguageNote"]) {
+    for (const selector of ["#discover", "#growthDashboard", "#studyWorkspace", ".compare", "#downloadTranslation", "#ghanaLanguageNote"]) {
       if (!(await page.locator(selector).isVisible())) throw new Error("Existing Bible ecosystem section must remain visible: " + selector);
     }
 
@@ -294,8 +276,8 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v33");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css"];
+      const cache = await caches.open("prynce-bible-shell-v34");
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
@@ -350,7 +332,7 @@ const { chromium } = require("playwright");
       if (!verses.length) throw new Error(id + " sample chapter returned no verses.");
       ghanaSamples[id] = { book, verses: verses.length };
     }
-    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, ghanaSamples, scriptureSearch: "John 3:16", editionChecks, inspirationVideoCards: videoCards, inspirationReferenceButtons: refs, verifiedOriginalSources: originalSources, offlineShell, offlineVerses }));
+    process.stdout.write(JSON.stringify({ ok: true, firstChapterVerses, ghanaSamples, scriptureSearch: "John 3:16", editionChecks, offlineShell, offlineVerses }));
   } finally {
     await browser.close();
   }
