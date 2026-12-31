@@ -36,7 +36,23 @@ jobs:
         run: npm install --no-save playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Test live Wix reader, Scripture links and offline cache
+      - name: Start local preview for pull-request QA
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m http.server 4173 --directory . >/tmp/prynce-bible-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/prynce-bible-preview.log
+          exit 1
+      - name: Test proposed build, Scripture links and offline cache
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_URL: http://127.0.0.1:4173/
+        run: node tests/live-qa.js
+      - name: Test published Wix reader, Scripture links and offline cache
+        if: github.event_name == 'push'
         env:
           BASE_URL: https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/
         run: node tests/live-qa.js
