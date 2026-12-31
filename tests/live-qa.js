@@ -40,8 +40,24 @@ const { chromium } = require("playwright");
     for (const section of ["#scriptureVideos", "#churchLiveHub", "#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
       if (!(await page.locator(section).isVisible())) throw new Error("Every Bible ecosystem section must remain visible: " + section);
     }
-    if (await page.locator(".church-load-stream").count() !== 5) throw new Error("Only verified public YouTube channels may be embedded in the common player.");
+    if (await page.locator("#churchCardGrid .church-load-stream").count() !== 7) throw new Error("Every church card must be selectable in the global TV guide.");
+    if (await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").count() !== 2) throw new Error("Both verified 31st-night service shortcuts must be present.");
+    if (await page.locator(".church-load-stream").count() !== 9) throw new Error("Church TV channel and watchnight shortcuts are incomplete.");
+    if (!(await page.locator("#churchCardGrid [data-church-name=\"Lighthouse Chapel International\"][data-official-url]").count())) throw new Error("Lighthouse official player fallback must be selectable.");
+    if (!(await page.locator("#churchCardGrid [data-church-name=\"Christ Embassy · LoveWorld\"][data-official-url]").count())) throw new Error("Christ Embassy official player fallback must be selectable.");
+    if (await page.locator("#churchWatchnightTitle").textContent() === null) throw new Error("31st-night guide must be rendered.");
     if (await page.locator("#churchLiveFrame").getAttribute("src")) throw new Error("Church stream iframe must remain unloaded until a visitor selects a church.");
+    await page.locator("#churchNextChannel").click();
+    if (await page.locator("#churchChannelNumber").textContent() !== "CH 01 / 07") throw new Error("Next channel must tune to channel 1.");
+    if (!(await page.locator("#churchPlayerTitle").textContent()).includes("Lighthouse")) throw new Error("Channel 1 must be Lighthouse Chapel International.");
+    if (!(await page.locator("#churchPlayerEmpty").isVisible())) throw new Error("Official-only broadcaster must show the honest external-player fallback.");
+    await page.locator("#churchNextChannel").click();
+    if (await page.locator("#churchChannelNumber").textContent() !== "CH 02 / 07") throw new Error("Next channel must advance to channel 2.");
+    if (!(await page.locator("#churchLiveFrame").getAttribute("src")).includes("UCsIMu4G7paLkhDVl9bql8NQ")) throw new Error("ICGC must load its verified public channel in the shared player.");
+    await page.locator("#churchPreviousChannel").click();
+    if (await page.locator("#churchChannelNumber").textContent() !== "CH 01 / 07") throw new Error("Previous channel must return to Lighthouse.");
+    await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").nth(1).click();
+    if (await page.locator("#churchChannelNumber").textContent() !== "CH 02 / 07") throw new Error("ICGC Crossover shortcut must tune the shared player to ICGC.");
     await page.locator("#read").waitFor({ state: "visible" });
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
