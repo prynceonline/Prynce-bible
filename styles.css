@@ -675,3 +675,5 @@ body:has(#read.reader) .bible-hero,body:has(#read.reader) .quick,body:has(#read.
 .church-brand-logo{display:block;width:min(100%,112px);height:76px;object-fit:contain;object-position:center;margin:0 auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.14))}.church-brand-mark span{max-width:100%;text-wrap:balance}.church-brand-lci .church-brand-logo{border-radius:14px;background:rgba(255,255,255,.92);padding:5px}.church-brand-love .church-brand-logo{background:rgba(255,255,255,.94);border-radius:10px;padding:7px}
 
 .church-brand-pent{background:linear-gradient(145deg,#064d3b,#d2b34b)}.church-brand-action{background:linear-gradient(145deg,#15254d,#b98a37)}
+
+.church-brand-perez{background:linear-gradient(145deg,#163e30,#c6a65b)}
