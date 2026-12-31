@@ -82,7 +82,7 @@ main{width:min(100% - 26px,1080px)!important;max-width:1080px!important;margin:1
 }
 #read .low-data-toggle{display:flex!important;align-items:center;gap:8px;color:#77717e!important;font-size:11px!important}
 #read .verse-list{
-  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  display:block!important;width:100%!important;max-width:min(100%,820px)!important;min-width:0!important;
   box-sizing:border-box!important;margin:15px auto 0!important;padding:clamp(17px,3vw,34px)!important;
   border:1px solid rgba(255,255,255,.88)!important;border-radius:26px!important;
   background:rgba(255,255,255,.60)!important;color:#25212b!important;
@@ -202,3 +202,6 @@ body.prynce-full-home .easy-bottom-nav,
 body.prynce-full-home .home-mode-tools{
   display:initial!important;visibility:visible!important;
 }
+
+/* The reader's width control must remain functional on desktop and tablet. */
+body.prynce-wide-reading #read .verse-list{max-width:100%!important}
