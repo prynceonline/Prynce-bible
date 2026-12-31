@@ -12,6 +12,7 @@ const SHELL = [
   "./church-tv-ecosystem.css",
   "./church-tv-ecosystem.css?v=20261231-biblefirst2",
   "./prynce-full-ecosystem.css",
+  "./psl-apple-reference-upgrade.css",
   "./apple-ecosystem.css",
   "./liquid-glass-reader.css",
   "./prynce-visibility-restoration.css",
