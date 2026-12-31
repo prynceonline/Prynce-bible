@@ -25,6 +25,14 @@ The app uses the [Free Use Bible API](https://bible.helloao.org/docs/guide/getti
 
 The app itself is free to use. Internet access may still use the visitor's mobile data for first-time loading, online chapter requests and video/audio streaming. Saved chapters can be read offline. No app can guarantee zero delay on every device or network.
 
+## Premium digital reading experience
+
+- Apple-inspired PRYNCE glass surfaces with a lightweight CSS-first implementation; no React migration, external font, CDN, WebGL dependency or new runtime package.
+- Continuous vertical chapter reading with true scroll progress and per-chapter verse-position restoration on the same device.
+- Floating listening dock and sticky reading controls designed for mobile safe areas and reduced-motion / reduced-transparency preferences.
+- The simple public navigation stays focused on Read, Listen and Founder. Secondary study and discovery sections remain in the source and local data but are hidden from the primary experience.
+- Founder identity, original founder portrait (reused from the existing Prynce Wix Media asset), business contact details and Gbawe Topbass address remain visible.
+
 ## Build and QA
 
 - Android build workflow: `.github/workflows/build-android.yml`

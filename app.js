@@ -313,14 +313,19 @@
       bookList=data.books||[];
     }
     if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
+    if(!Array.isArray(bookList)||!bookList.length)throw new Error("The Bible catalogue returned no books for "+translation+".");
     state.books=bookList;
     if(!state.fullBible?.downloadedAt){try{await dbPut({id:translation,translation:selectedTranslation(),books:bookList,catalogOnly:true});}catch{}}
     if(generation!==state.loadGeneration||translation!==el.bibleTranslation.value)return;
     // Resume the last book and chapter for this translation on this device.
     let lastReading=null;
     try{lastReading=JSON.parse(localStorage.getItem("prynce-last-reading")||"null");}catch{}
+    const previousBookId=el.bibleBook.value;
     const resume=lastReading&&lastReading.translation===translation&&state.books.some(b=>b.id===lastReading.book);
-    if(resume)el.bibleBook.value=lastReading.book;
+    const chosenBookId=resume?lastReading.book:(state.books.some(b=>b.id===previousBookId)?previousBookId:state.books[0].id);
+    // The selector must be populated from the active edition before choosing its chapter.
+    addOptions(el.bibleBook,state.books,b=>b.id,b=>b.commonName||b.name||BOOK_NAMES[b.id]||b.id);
+    if(chosenBookId)el.bibleBook.value=chosenBookId;
     const activeBook=state.books.find(b=>b.id===el.bibleBook.value);
     const chapters=Array.from({length:activeBook?.numberOfChapters||1},(_,i)=>i+1);
     addOptions(el.bibleChapter,chapters,n=>String(n),n=>String(n));
@@ -609,7 +614,7 @@
   state.translations=LOW_DATA_TRANSLATIONS;
   renderTranslationChoices("eng_kjv");
   renderFeaturedTranslations();
-  loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
+  loadTranslations().then(async()=>{state.fullBible=await dbGet(el.bibleTranslation.value);if(state.fullBible?.downloadedAt){el.downloadTranslation.textContent="✓ Full Bible saved";setStatus("Your downloaded Bible is ready for offline reading.");}}).catch(error=>setStatus("Scripture catalogue unavailable: "+error.message));
   let installPrompt=null;
   const installButton=$("installApp");
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false;});

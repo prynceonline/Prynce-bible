@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v25");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v27");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
@@ -88,6 +88,11 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#ghanaLanguageHub a[href*='biblesociety-ghana.org']").count())) throw new Error("Bible Society of Ghana translation source link is missing.");
     if (!(await page.locator("#ghanaLanguageHub a[href*='arc.dbs.org']").count())) throw new Error("Digital Bible Society Ghana catalogue link is missing.");
     if ((await page.locator("#bibleTranslation").inputValue()) !== "eng_kjv") throw new Error("King James Version should be the first-open default.");
+    const initialBookCount = await page.locator("#bibleBook option").count();
+    if (initialBookCount !== 66) throw new Error("KJV book selector should contain all 66 books; found " + initialBookCount + ".");
+    if ((await page.locator("#bibleBook").inputValue()) !== "GEN") throw new Error("Genesis should be the initial KJV book.");
+    const genesisChapterCount = await page.locator("#bibleChapter option").count();
+    if (genesisChapterCount !== 50) throw new Error("Genesis should expose all 50 chapter choices; found " + genesisChapterCount + ".");
     try {
       await page.waitForSelector("#verseList .verse-item", { timeout: 45000 });
     } catch (error) {
@@ -104,9 +109,11 @@ const { chromium } = require("playwright");
       visible: !!document.querySelector("#founderProfile"),
       name: document.querySelector("#founderProfile h2")?.textContent,
       email: document.querySelector('#founderProfile a[href^="mailto:"]')?.getAttribute("href"),
-      address: document.querySelector("#founderProfile address")?.textContent
+      address: document.querySelector("#founderProfile address")?.textContent,
+      portrait: document.querySelector("#founderProfile img.founder-portrait")?.getAttribute("src"),
+      portraitAlt: document.querySelector("#founderProfile img.founder-portrait")?.getAttribute("alt")
     }));
-    if (!founder.visible || founder.name !== "Prince Charles Tetteh" || founder.email !== "mailto:Prynceonline@gmail.com" || !founder.address?.includes("Gbawe Topbass")) throw new Error("Founder profile or address is missing: " + JSON.stringify(founder));
+    if (!founder.visible || founder.name !== "Prince Charles Tetteh" || founder.email !== "mailto:Prynceonline@gmail.com" || !founder.address?.includes("Gbawe Topbass") || !founder.portrait?.includes("b4e436_fa171a6e5f57401bbc535f8f83991fbb") || !founder.portraitAlt?.includes("Prince Charles Tetteh")) throw new Error("Founder profile, original portrait or address is missing: " + JSON.stringify(founder));
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 30000 });
@@ -252,8 +259,8 @@ const { chromium } = require("playwright");
       return registrations.some(item => item.active && new URL(item.active.scriptURL).pathname.endsWith("/prynce-sw.js"));
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
-      const cache = await caches.open("prynce-bible-shell-v25");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js"];
+      const cache = await caches.open("prynce-bible-shell-v27");
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
@@ -274,6 +281,24 @@ const { chromium } = require("playwright");
       throw new Error("Offline Genesis reopen diagnostic: " + JSON.stringify(offlineDiagnostic) + "; " + error.message);
     }
     const offlineVerses = await page.locator("#verseList .verse-item").count();
+    // Verify the continuous reader saves a visible verse anchor and restores it after reload.
+    const positionKey = "prynce-digital-position:" + [
+      await page.locator("#bibleTranslation").inputValue(),
+      await page.locator("#bibleBook").inputValue(),
+      await page.locator("#bibleChapter").inputValue()
+    ].join(":");
+    await page.locator("#verseList .verse-item").nth(4).scrollIntoViewIfNeeded();
+    await page.waitForFunction(key => !!localStorage.getItem(key), positionKey, { timeout: 10000 });
+    const savedPosition = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), positionKey);
+    if (!savedPosition?.verse) throw new Error("Digital reader did not persist the current verse position.");
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.waitForSelector("#verseList .verse-item", { timeout: 30000 });
+    await page.waitForFunction(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const target = [...document.querySelectorAll("#verseList .verse-item")].find(item => item.querySelector(".verse-number")?.textContent?.trim() === String(saved?.verse));
+      return !!target && Math.abs(target.getBoundingClientRect().top - (document.querySelector(".topbar")?.getBoundingClientRect().height || 0) - Number(saved.offset)) < 80;
+    }, positionKey, { timeout: 15000 });
+
     if (await page.locator("#digitalReaderProgress").count() !== 1) throw new Error("Digital reading progress bar is missing.");
     if (await page.locator(".digital-listen-dock").count() !== 1) throw new Error("Digital listening dock is missing.");
     if (!offlineVerses) throw new Error("Previously loaded Scripture did not reopen offline.");

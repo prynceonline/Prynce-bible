@@ -1,0 +1,156 @@
+/* PRYNCE BIBLE — Liquid Glass reader layer.
+   Adapted from open glass UI patterns; original PRYNCE implementation.
+   No runtime dependencies, remote fonts, WebGL or external assets. */
+:root{
+ --glass-ink:#17171b;--glass-muted:#777780;--glass-line:rgba(30,30,38,.10);
+ --glass-surface:rgba(255,255,255,.76);--glass-tint:rgba(255,255,255,.62);
+ --glass-violet:#6842b5;--glass-shadow:0 10px 34px rgba(27,20,44,.08);
+}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{background:#f6f5f8!important;color:var(--glass-ink)!important}
+.topbar{
+ background:rgba(250,249,252,.76)!important;
+ border-bottom:1px solid rgba(255,255,255,.72)!important;
+ box-shadow:0 5px 24px rgba(34,26,52,.06)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(175%);
+ backdrop-filter:blur(22px) saturate(175%);
+}
+.topbar nav a{font-weight:650}
+.top-action,.primary,.reader-box button,.speech-actions button,.chapter-audio button{
+ border-radius:999px!important;box-shadow:0 5px 16px rgba(104,66,181,.18);
+}
+.welcome-clean,.bible-hero{
+ background:radial-gradient(ellipse at 90% 10%,rgba(133,104,197,.13),transparent 44%),#fff!important;
+}
+.reader{padding:clamp(22px,4vw,48px) clamp(14px,5vw,64px)!important}
+.reader h2{font-size:clamp(28px,4vw,42px)!important;letter-spacing:-.055em}
+.reader-box,.player-box,.founder-profile,.compare,.search{
+ background:var(--glass-surface)!important;border:1px solid rgba(255,255,255,.9)!important;
+ box-shadow:var(--glass-shadow)!important;border-radius:24px!important;
+ -webkit-backdrop-filter:blur(18px) saturate(155%);backdrop-filter:blur(18px) saturate(155%);
+}
+.reader-box{gap:12px!important;padding:clamp(14px,2vw,22px)!important}
+.reader-box label{font-size:12px;font-weight:650;color:var(--glass-muted)}
+.reader-box select,.reader-box input,.search input,.compare select,.player-box input,.player-box select{
+ min-height:48px!important;border-radius:15px!important;border:1px solid var(--glass-line)!important;
+ background:rgba(255,255,255,.88)!important;color:var(--glass-ink)!important;
+}
+#verseList{
+ max-width:920px;margin:24px auto 0;padding:clamp(20px,4vw,48px)!important;
+ background:#fff!important;border:1px solid rgba(30,30,38,.07)!important;
+ border-radius:26px!important;box-shadow:0 8px 30px rgba(25,22,35,.045)!important;
+ color:#24232a!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(18px,2vw,21px)!important;line-height:1.95!important;
+}
+#verseList>*{max-width:100%}
+#verseList p{margin:0 0 1.05em!important;line-height:1.95!important}
+#verseList button{font-family:Arial,sans-serif}
+#listen{padding:26px clamp(14px,5vw,64px)!important}
+.player-box{max-width:920px;margin:0 auto;padding:clamp(18px,3vw,30px)!important}
+.player-box audio{width:100%;margin:12px 0}
+.founder-profile{margin:28px clamp(14px,5vw,64px)!important;padding:clamp(20px,4vw,38px)!important}
+.founder-contact-grid>*,.founder-contact-grid a{
+ border:1px solid var(--glass-line)!important;border-radius:18px!important;background:rgba(255,255,255,.72)!important;
+}
+.campaign-strip,.rooted-features,.growth-dashboard,.featured-translations,.brand-story,
+.study-workspace,.inspiration-centre,.study{display:none!important}
+.quick-clean{padding:14px clamp(14px,5vw,64px)!important}
+.quick-clean a{border:1px solid rgba(255,255,255,.95)!important;border-radius:20px!important;
+ background:rgba(255,255,255,.72)!important;box-shadow:var(--glass-shadow)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .topbar,.reader-box,.player-box,.founder-profile,.quick-clean a{background:#fff!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ .topbar,.reader-box,.player-box,.founder-profile,.quick-clean a{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(max-width:720px){
+ .topbar{min-height:62px;padding:8px 14px!important}
+ .reader-box{grid-template-columns:1fr 1fr!important}
+ .reader-box label{min-width:0}
+ .reader-box button{grid-column:1/-1;width:100%}
+ #verseList{padding:22px 18px!important;border-radius:18px!important;font-size:19px!important}
+ .founder-profile{margin:18px 12px!important}
+}
+@media(max-width:420px){.reader-box{grid-template-columns:1fr!important}}
+
+/* Ultimate glass polish: premium surfaces, clear reading hierarchy and safe-area dock. */
+:root{
+ --glass-violet:#6842b5;
+ --glass-purple-soft:rgba(104,66,181,.10);
+ --glass-edge:rgba(255,255,255,.88);
+ --glass-focus:rgba(104,66,181,.48);
+}
+:focus-visible{outline:3px solid var(--glass-focus)!important;outline-offset:3px}
+.topbar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.brand img{border-radius:14px!important}
+.reader{scroll-margin-top:78px}
+#read .reader-actions{
+ position:sticky;top:72px;z-index:9;display:flex;flex-wrap:nowrap;overflow-x:auto;
+ padding:8px 2px;margin:12px -2px 14px;scrollbar-width:thin;
+ background:rgba(246,245,248,.84);-webkit-backdrop-filter:blur(16px) saturate(160%);
+ backdrop-filter:blur(16px) saturate(160%);
+}
+#read .reader-actions button{flex:0 0 auto;min-height:40px;padding:9px 13px;border-radius:999px!important}
+#read .reader-box .primary{min-height:48px}
+#read .verse-item{scroll-margin-top:calc(var(--reader-sticky-offset,86px))}
+#read .verse-text{font-size:clamp(18px,2vw,21px)!important;line-height:1.95!important;letter-spacing:.002em}
+#read .verse-number{font-family:system-ui,sans-serif;font-size:12px;padding-top:5px;color:#7652bb}
+#read .verse-buttons button{border-radius:999px!important;min-height:34px;padding:7px 11px}
+.digital-reader-progress{
+ position:sticky;top:128px;z-index:8;margin:8px 0 16px;padding:11px 14px;
+ border:1px solid rgba(255,255,255,.88);border-radius:18px;
+ background:rgba(255,255,255,.78);box-shadow:0 8px 28px rgba(34,26,52,.07);
+ -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+}
+.digital-reader-progress-top{font-size:11px}
+.digital-reader-kicker{color:var(--glass-violet);letter-spacing:.15em}
+.digital-reader-track{height:5px;background:rgba(104,66,181,.12)}
+.digital-reader-track span{background:linear-gradient(90deg,#6842b5,#a68be2)}
+.digital-listen-dock{
+ min-height:58px;
+ bottom:max(12px,env(safe-area-inset-bottom));width:min(640px,calc(100% - 24px));
+ padding:10px 13px;border:1px solid rgba(255,255,255,.9);
+ border-radius:22px;background:rgba(255,255,255,.80);color:#211b30;
+ box-shadow:0 16px 48px rgba(34,26,52,.16);
+ -webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);
+}
+.digital-dock-mark{background:linear-gradient(145deg,#7652bb,#b49ae7);color:white}
+.digital-dock-copy small{color:#70677f}
+.digital-dock-controls button{border:1px solid rgba(104,66,181,.18);background:rgba(104,66,181,.08);color:#4d3480}
+.digital-dock-controls button:first-child{background:#6842b5;color:#fff}
+.digital-dock-controls button:disabled{opacity:.38;cursor:not-allowed}
+.founder-profile{max-width:1120px}
+.founder-profile-heading img{object-fit:contain;padding:8px}
+.founder-contact-grid a,.founder-address{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.founder-contact-grid a:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(34,26,52,.08)}
+.install-button{bottom:calc(86px + env(safe-area-inset-bottom));border-radius:999px;box-shadow:0 8px 24px rgba(104,66,181,.25)}
+@media(prefers-reduced-transparency:reduce){
+ .digital-reader-progress,.digital-listen-dock,#read .reader-actions{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .founder-contact-grid a,.digital-reader-progress,.digital-listen-dock{transition:none!important}
+}
+@media(max-width:720px){
+ #read .reader-actions{top:62px}
+ .digital-reader-progress{top:116px}
+ .digital-listen-dock{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px)}
+ #read .verse-text{font-size:18px!important;line-height:1.9!important}
+}
+
+
+/* Original founder portrait recovered from the user's existing Prynce Wix media asset. */
+.founder-profile .founder-profile-heading img.founder-portrait{
+ width:112px!important;height:132px!important;flex:0 0 112px!important;
+ padding:0!important;object-fit:cover!important;object-position:center 22%!important;
+ border-radius:20px!important;background:#fff!important;
+ box-shadow:0 12px 28px rgba(28,17,41,.13)!important;
+}
+@media(max-width:560px){
+ .founder-profile .founder-profile-heading img.founder-portrait{
+  width:88px!important;height:110px!important;flex-basis:88px!important;border-radius:15px!important;
+ }
+}
