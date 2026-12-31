@@ -309,7 +309,7 @@ const { chromium } = require("playwright");
     }, { timeout: 25000 });
     const offlineShell = await page.evaluate(async () => {
       const cache = await caches.open("prynce-bible-shell-v35");
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css"];
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
