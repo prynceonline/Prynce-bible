@@ -140,12 +140,7 @@ footer{margin-top:26px!important;background:rgba(255,255,255,.52)!important;colo
 footer img{border-radius:14px!important}
 .install-button{background:linear-gradient(135deg,#7550b8,#56338f)!important;border-radius:999px!important;box-shadow:0 9px 25px rgba(91,57,155,.2)!important}
 
-/* A calm one-page reading home: keep Scripture, listening and founder visible.
-   Secondary destinations remain in source and can be restored without data loss. */
-#discover,#scriptureVideos,#churchLiveHub,#growthDashboard,#studyWorkspace{
-  display:none!important;visibility:hidden!important;
-}
-#read .original-study[hidden]{display:none!important}
+/* A calm one-page reading home: Bible first, secondary workspace sections retained below. */
 @media(max-width:760px){
   main{width:calc(100% - 14px)!important;margin:10px auto 34px!important}
   .topbar{height:70px!important;padding:7px 10px!important;border-radius:0 0 20px 20px!important}
@@ -178,29 +173,6 @@ footer img{border-radius:14px!important}
   .topbar,#read.reader,#read .reader-box,#read .verse-list,#listen,.founder-profile,.digital-listen-dock{
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fff!important
   }
-}
-
-/* Full tools remain reachable for readers who explicitly switch to the full experience. */
-body.prynce-full-home #discover,
-body.prynce-full-home #scriptureVideos,
-body.prynce-full-home #churchLiveHub,
-body.prynce-full-home #growthDashboard,
-body.prynce-full-home #studyWorkspace{
-  display:block!important;visibility:visible!important;
-}
-
-/* Keep the three simple Bible start actions available; these are shortcuts,
-   not separate destination pages, and existing QA/offline flows depend on them. */
-#easyStart,.easy-start,.easy-player-launch,.easy-bottom-nav,.home-mode-tools{
-  display:initial;
-  visibility:visible;
-}
-body.prynce-full-home #easyStart,
-body.prynce-full-home .easy-start,
-body.prynce-full-home .easy-player-launch,
-body.prynce-full-home .easy-bottom-nav,
-body.prynce-full-home .home-mode-tools{
-  display:initial!important;visibility:visible!important;
 }
 
 /* The reader's width control must remain functional on desktop and tablet. */
