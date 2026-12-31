@@ -18,11 +18,8 @@
     links.className = "home-ecosystem-shortcuts";
     links.setAttribute("aria-label", "Explore every PRYNCE BIBLE section");
     [
-      ["Editions", "#featuredTranslations"],
-      ["Videos", "#scriptureVideos"],
-      ["Church TV", "#churchLiveHub"],
-      ["Study", "#studyWorkspace"],
-      ["Progress", "#growthDashboard"]
+      ["Bible", "#biblePage"],
+      ["Live", "#livePage"]
     ].forEach(([label, href]) => {
       const link = document.createElement("a");
       link.href = href;

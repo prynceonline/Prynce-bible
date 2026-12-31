@@ -111,17 +111,13 @@
     nav.id = "easyBottomNav";
     nav.className = "easy-bottom-nav";
     nav.setAttribute("aria-label", "Quick Bible navigation");
-    nav.innerHTML = '<button type="button" data-target="read"><span aria-hidden="true">📖</span>Read</button><button type="button" data-target="listen"><span aria-hidden="true">🔊</span>Listen</button><button type="button" data-target="founderProfile"><span aria-hidden="true">✦</span>Founder</button>';
+    nav.innerHTML = '<button type="button" data-target="biblePage"><span aria-hidden="true">📖</span>Bible</button><button type="button" data-target="livePage"><span aria-hidden="true">▶</span>Live</button>';
     document.body.append(nav);
     nav.addEventListener("click", event => {
       const button = event.target.closest("[data-target]");
       if (!button) return;
-      if (button.dataset.target === "listen") {
-        scrollTo("read");
-        startAutomaticReading();
-        return;
-      }
-      scrollTo(button.dataset.target);
+      if (window.prynceNavigate) window.prynceNavigate(button.dataset.target === "livePage" ? "live" : "bible");
+      else scrollTo(button.dataset.target);
     });
   }
   const bookPattern = "(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|(?:1|2|3)\\s*Samuel|(?:1|2)\\s*Kings|(?:1|2)\\s*Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Song\\s+of\\s+Solomon|Song\\s+of\\s+Songs|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|(?:1|2)\\s*Corinthians|Galatians|Ephesians|Philippians|Colossians|(?:1|2)\\s*Thessalonians|(?:1|2)\\s*Timothy|Titus|Philemon|Hebrews|James|(?:1|2)\\s*Peter|(?:1|2|3)\\s*John|Jude|Revelation)";

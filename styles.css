@@ -304,27 +304,6 @@ button{min-height:46px!important;padding:11px 15px!important;border-radius:12px!
 body{padding-bottom:82px}
 @media(max-width:560px){.digital-reading-active .verse-list{border-radius:13px;padding:12px 14px}.digital-reading-active .verse-item{grid-template-columns:23px minmax(0,1fr);gap:8px;padding:14px 0}.digital-reading-active .verse-text{font-size:18px;line-height:1.85}.digital-listen-dock{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px);padding:8px 10px;border-radius:15px}.digital-dock-controls{gap:5px}.digital-dock-controls button{width:34px;height:34px}}
 
-/* Simple Bible mode: keep the main journey to Read, Listen and Founder. */
-.campaign-strip,.rooted-features,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study{display:none!important}
-.quick.quick-clean{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:560px){.quick.quick-clean{grid-template-columns:1fr 1fr}}
-
-/* Reader-first single-page experience. Optional catalog/study/video panels stay out of the main app. */
-#discover,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study,#editionLibrary,#globalEditionLibrary,.campaign-strip,.rooted-features{display:none!important}
-
-/* Focused reader mode: keep Scripture, audio and founder; suppress catalogue clutter. */
-#globalEditionLibrary,#editionLibrary,#featuredTranslations,
-.compare,#compareTranslation,#downloadTranslation,#study,#studyWorkspace,
-#originalStudy,#inspiration,#discover,#growthDashboard,#rootedFeatures,
-.campaign-strip,.rooted-features,.growth-dashboard,.featured-translations,
-.study-workspace,.inspiration-centre,.study{display:none!important}
-#read .reader-box{max-width:760px}
-#read .reader-box label{margin-bottom:12px}
-#read .reader-box select,#read .reader-box button{min-height:48px}
-#read .verse-list{max-width:760px;margin-inline:auto}
-#read .verse-item{padding-block:1.05rem;line-height:1.9}
-
-
 /* PRYNCE BIBLE — glass identity inspired by the supplied reference.
    Keep Scripture itself on a calm, high-contrast reading surface. */
 :root{
@@ -465,10 +444,6 @@ footer img{filter:drop-shadow(0 0 12px rgba(80,210,255,.28))}
   background:#0b1b33!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
  }
 }
-
-/* Remove secondary destinations from the simple three-action experience. */
-#discover,#growthDashboard,#featuredTranslations,#originalStudy,#studyWorkspace,#inspiration,#study,.brand-story,.campaign-strip,.rooted-features,.growth-dashboard,.featured-translations{display:none!important}
-
 
 /* Reference-matched profile hero: CSS-first GlassKit v1.52 design language,
    implemented as a tiny local theme to keep PRYNCE fast on low-data phones. */

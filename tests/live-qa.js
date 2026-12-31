@@ -35,7 +35,7 @@ const { chromium } = require("playwright");
     if (readerFirst.simpleMode || hiddenSections.length || !readerFirst.address.includes("Gbawe Topbass")) {
       throw new Error("Complete Bible ecosystem must be visible by default: " + JSON.stringify({ readerFirst, hiddenSections }));
     }
-    for (const href of ["#read", "#featuredTranslations", "#listen", "#scriptureVideos", "#churchLiveHub", "#discover", "#growthDashboard", "#studyWorkspace", "#founderProfile"]) {
+    for (const href of ["#biblePage", "#livePage"]) {
       if (!(await page.locator("#mainNav a[href='" + href + "']").count())) {
         throw new Error("Complete ecosystem navigation link is missing: " + href);
       }
@@ -46,6 +46,16 @@ const { chromium } = require("playwright");
     const blockingAccessibility = accessibility.violations.filter(item => item.impact === "critical" || item.impact === "serious");
     if (blockingAccessibility.length) throw new Error("Serious or critical accessibility violations: " + JSON.stringify(blockingAccessibility.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map(node => ({ html: node.html, failureSummary: node.failureSummary })) }))));
     console.log("axe-core WCAG scan: " + accessibility.passes.length + " passed, " + accessibility.violations.length + " violations; details: " + JSON.stringify(accessibility.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map(node => node.html) }))));
+    if (await page.locator("#mainNav a").count() !== 2 || await page.locator("main > .psl-primary-page").count() !== 2) throw new Error("Exactly two primary page destinations are required.");
+    if (!(await page.locator("#biblePage").isVisible()) || !(await page.locator("#read").isVisible())) throw new Error("Bible page must open first.");
+    for (const section of ["#originalStudy","#founderProfile","#discover","#growthDashboard","#listen","#studyWorkspace"]) {
+      if (!(await page.locator("#biblePage "+section).count())) throw new Error("Bible feature missing from Bible page: "+section);
+    }
+    await page.locator("#mainNav a[href='#livePage']").click();
+    if (!(await page.locator("#livePage").isVisible()) || !(await page.locator("#churchLiveHub").isVisible())) throw new Error("Live page must contain church player.");
+    if (!(await page.locator("#scriptureVideos").isVisible())) throw new Error("Scripture video cards must remain in Live.");
+    await page.locator("#mainNav a[href='#biblePage']").click();
+    await page.locator("#mainNav a[href='#livePage']").click();
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     await page.locator("#scriptureVideoGrid .scripture-video-card img").first().waitFor({ state: "visible" });
@@ -64,9 +74,7 @@ const { chromium } = require("playwright");
     if (!(await page.locator('#churchCardGrid .church-brand-ewc img').getAttribute("src")).includes("static.wixstatic.com/media/b4e436_d63a44a8e7164d119e1df7a35c2c7510")) throw new Error("EWC card must use its imported original logo from Wix Media Manager.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCtSyweTUP8dhTWfsybLFdRw"]').count())) throw new Error("Grace Mountain official Alpha Hour channel must be connected.");
     if (!(await page.locator('#churchCardGrid img[alt*="Alpha Hour Convocation"]').getAttribute("src")).includes("static.wixstatic.com/media/b4e436_17a78ee4932c404986a76c0ec1ac5db2")) throw new Error("Grace Mountain must use its original official event poster.");
-    for (const section of ["#scriptureVideos", "#churchLiveHub", "#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
-      if (!(await page.locator(section).isVisible())) throw new Error("Every Bible ecosystem section must remain visible: " + section);
-    }
+    if (!(await page.locator("#livePage #scriptureVideos").count()) || !(await page.locator("#livePage #churchLiveHub").count())) throw new Error("Live destination must retain video and church sections.");
     if (await page.locator("#churchCardGrid .church-load-stream").count() !== 14) throw new Error("Every church card must be selectable in the global TV guide.");
     if (await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").count() !== 10) throw new Error("Verified 31st-night service shortcuts must be present.");
     if (!(await page.locator("#churchLiveHub .church-watchnight-event").filter({ hasText: "Empowerment Worship Centre" }).count())) throw new Error("EWC RELOAD Watchnight event must be listed.");
@@ -124,11 +132,21 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#churchOpenOfficial").getAttribute("href")).includes("ewc.live")) throw new Error("EWC official broadcaster link must be active in the shared player.");
     await page.locator("#churchLiveHub .church-watchnight-event .church-load-stream").nth(9).click();
     if (await page.locator("#churchChannelNumber").textContent() !== "CH 04 / 14") throw new Error("Action Chapel crossover shortcut must tune its official channel.");
+    await page.locator("#mainNav a[href='#biblePage']").click();
     await page.locator("#read").waitFor({ state: "visible" });
+    await page.locator("#mainNav a[href='#livePage']").click();
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     if (await page.locator("#featuredScriptureVideo source").getAttribute("data-src") === null) throw new Error("Featured video should load on demand, not consume mobile data before play.");
     await page.locator("#prynceEcosystemDock").waitFor({ state: "visible" });
+    await page.locator("#prynceBookLibrary").waitFor({ state: "visible" });
+    if (!(await page.locator("#psl-apple-reference-upgrade").count()) && !(await page.locator('link[href*="psl-apple-reference-upgrade.css"]').count())) throw new Error("Screenshot-led Prynce visual stylesheet did not load.");
+    await page.locator("#mainNav a[href='#biblePage']").click();
+    await page.locator('#prynceEcosystemDock [data-eco="focus"]').click();
+    for (const section of ["#read", "#discover", "#growthDashboard", "#studyWorkspace", "#founderProfile", "#listen"]) {
+      if (!(await page.locator(section).isVisible())) throw new Error("Focus preference must not hide Bible feature " + section);
+    }
+    await page.locator('#prynceEcosystemDock [data-eco="focus"]').click();
     await page.locator("#ecoBookGrid .eco-book-card").first().waitFor({ state: "visible", timeout: 30000 });
     const initialBooks = await page.locator("#bibleBook option").count();
     const shelfBooks = await page.locator("#ecoBookGrid .eco-book-card").count();
@@ -186,9 +204,9 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
 
 
-    if (await page.locator("#prynceEcosystemDock a[data-section]").count() !== 5) throw new Error("Unified ecosystem navigation is incomplete.");
+    if (await page.locator("#prynceEcosystemDock a[data-primary-page]").count() !== 2) throw new Error("Unified ecosystem navigation must expose only Bible and Live.");
     for (const section of ["#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
-      if (!(await page.locator(section).isVisible())) throw new Error("Ecosystem section should remain visible by default: " + section);
+      if (!(await page.locator("#biblePage "+section).count())) throw new Error("Bible feature must remain inside the Bible destination: " + section);
     }
     const nightToggle = page.locator('#prynceEcosystemDock [data-eco="night"]');
     await nightToggle.click();
@@ -307,8 +325,9 @@ const { chromium } = require("playwright");
     if (await page.locator("#easyStart .easy-start-card").count() !== 3) throw new Error("Expected three simple, child-friendly start actions.");
     if (!(await page.locator("#easyStart .easy-start-card").filter({ hasText: "Founder profile" }).count())) throw new Error("Founder profile must be one of the three simple start actions.");
     await page.locator("#menuToggle").click();
-    if (!(await page.locator("#mainNav a[href=\"#founderProfile\"]").isVisible())) throw new Error("Founder navigation must remain visible after opening the mobile menu.");
+    if (!(await page.locator("#mainNav a[href=\"#biblePage\"]").isVisible()) || !(await page.locator("#mainNav a[href=\"#livePage\"]").isVisible())) throw new Error("Both primary page links must remain visible after opening the mobile menu.");
     if (!(await page.locator("#easyBottomNav").isVisible())) throw new Error("Mobile quick navigation is not visible.");
+    if (await page.locator("#easyBottomNav [data-target]").count() !== 2) throw new Error("Mobile navigation must contain only Bible and Live.");
     await page.waitForTimeout(800);
     if (await page.locator("#ghanaLanguageHub,.ghana-language-card").count()) throw new Error("Separate Ghana language directory should be removed.");
     for (const language of ["ga","fante","ewe","dagbani","dagaare","esahie","komba","bono","gurune","gonja","kusaal","mampruli","sign"]) {
@@ -495,7 +514,7 @@ const { chromium } = require("playwright");
       const cacheName = worker.match(/const SHELL_CACHE = "([^"]+)"/)?.[1];
       if (!cacheName) throw new Error("Could not identify the active PRYNCE offline shell cache.");
       const cache = await caches.open(cacheName);
-      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js", "synchronized-listening-dock.css", "synchronized-listening-dock.js", "scripture-video-library.js", "prynce-full-ecosystem.css"];
+      const assets = ["home-experience.css", "home-experience.js", "easy-mode.css", "easy-mode.js", "digital-reader.js", "liquid-glass-reader.css", "reader-study.css", "reader-study.js", "prynce-visibility-restoration.css", "bible-first-glass.css", "ecosystem-liquid-glass.css", "ecosystem-controls.js", "immersive-library.css", "immersive-library.js", "immersive-chapter-deck.css", "immersive-chapter-deck.js", "synchronized-listening-dock.css", "synchronized-listening-dock.js", "scripture-video-library.js", "prynce-full-ecosystem.css", "psl-apple-reference-upgrade.css"];
       return Promise.all(assets.map(async path => ({ path, cached: !!(await cache.match(new URL("./" + path, location.href).href)) })));
     });
     const missing = offlineShell.filter(item => !item.cached).map(item => item.path);
