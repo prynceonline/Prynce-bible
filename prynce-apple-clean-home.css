@@ -180,3 +180,12 @@ footer img{border-radius:14px!important}
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fff!important
   }
 }
+
+/* Full tools remain reachable for readers who explicitly switch to the full experience. */
+body.prynce-full-home #discover,
+body.prynce-full-home #scriptureVideos,
+body.prynce-full-home #churchLiveHub,
+body.prynce-full-home #growthDashboard,
+body.prynce-full-home #studyWorkspace{
+  display:block!important;visibility:visible!important;
+}
