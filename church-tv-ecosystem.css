@@ -1,0 +1,42 @@
+/* PRYNCE BIBLE · Global Church TV ecosystem · original publisher artwork only */
+#churchLiveHub{position:relative;isolation:isolate;padding:clamp(22px,4vw,48px);border:1px solid rgba(102,79,145,.12);border-radius:34px;background:radial-gradient(ellipse at 88% 0%,rgba(193,171,235,.22),transparent 38%),linear-gradient(145deg,#fff 0%,#f8f6fb 54%,#f3f0f8 100%);box-shadow:0 28px 80px rgba(37,26,57,.08)}
+#churchLiveHub .section-heading{max-width:780px;margin:0 auto 28px;text-align:center}
+#churchLiveHub .section-heading h2{font-size:clamp(30px,5vw,54px);line-height:1.02;letter-spacing:-.065em;color:#211a2b}
+#churchLiveHub .church-tv-remote{border-radius:24px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);box-shadow:0 16px 44px rgba(41,29,64,.09),inset 0 1px 0 #fff;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#churchTVRemote:focus-visible{outline:3px solid #8c6cc1;outline-offset:4px}
+.church-channel-search{display:grid;grid-template-columns:minmax(160px,.6fr) minmax(220px,1fr);gap:7px 16px;align-items:center;margin:18px 0 14px;padding:14px 17px;border:1px solid rgba(107,84,146,.12);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:0 8px 24px rgba(37,26,57,.045)}
+.church-channel-search label{font-size:12px;font-weight:800;color:#332744}
+.church-channel-search input{width:100%;min-width:0;border:1px solid #e6e0ee;border-radius:13px;padding:12px 14px;background:#fff;color:#251d31;font:inherit;outline:none}
+.church-channel-search input:focus{border-color:#9878c7;box-shadow:0 0 0 4px rgba(152,120,199,.13)}
+.church-channel-search span{grid-column:2;color:#82788e;font-size:10px}
+.church-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:15px}
+.church-stream-card{overflow:hidden;border:1px solid rgba(100,76,140,.13);border-radius:23px;background:rgba(255,255,255,.9);box-shadow:0 10px 32px rgba(37,26,57,.055);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.church-stream-card:hover{transform:translateY(-3px);border-color:rgba(125,94,174,.28);box-shadow:0 18px 40px rgba(37,26,57,.1)}
+.church-stream-card[hidden]{display:none!important}
+.church-brand-mark{min-height:142px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.church-brand-mark .church-brand-logo{width:auto;max-width:min(82%,190px);height:78px;object-fit:contain}
+.church-brand-mark span{font-size:9px;letter-spacing:.12em;font-weight:900;text-align:center}
+.church-brand-encounter{background:linear-gradient(145deg,#211a2b,#51412d 60%,#b18c39);color:#fff}
+.church-brand-encounter .church-brand-logo{width:100%;max-width:100%;height:178px;object-fit:cover;border-radius:12px}
+.church-stream-copy{padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.church-stream-copy small{color:#8062a9;font-size:9px;font-weight:900;letter-spacing:.13em}
+.church-stream-copy h3{margin:0;color:#251d31;font-size:17px;line-height:1.18;letter-spacing:-.035em}
+.church-stream-copy p{margin:0;color:#766e80;font-size:12px;line-height:1.55}
+.church-stream-copy a{font-size:11px;font-weight:750;color:#63448e;text-decoration:none}
+.church-stream-copy a:hover{text-decoration:underline}
+.church-stream-copy .church-load-stream{margin-top:4px;border:0;border-radius:999px;padding:11px 15px;background:#332343;color:#fff;font-size:11px;font-weight:800;box-shadow:0 6px 18px rgba(51,35,67,.17)}
+.church-stream-copy .church-load-stream:hover{background:#594079}
+.church-player-shell{overflow:hidden;border:1px solid rgba(104,82,143,.16);border-radius:26px;background:rgba(255,255,255,.9);box-shadow:0 20px 52px rgba(37,26,57,.09)}
+.church-player-heading{padding:17px 20px}
+.church-player-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:180px;background:#100d15}
+.church-player-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.church-player-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#fff;background:radial-gradient(ellipse at center,rgba(91,69,122,.65),#100d15 72%)}
+.church-player-empty[hidden]{display:none}
+.church-player-empty>span{display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(255,255,255,.35);border-radius:50%;font-size:22px}
+.church-player-empty strong{font-size:clamp(16px,3vw,23px);color:#fff}
+.church-player-empty small{color:rgba(255,255,255,.7)}
+.church-watchnight{border:1px solid rgba(106,83,147,.13);border-radius:24px;background:rgba(255,255,255,.76);box-shadow:0 12px 36px rgba(37,26,57,.05)}
+.church-watchnight-event{border:1px solid #eee8f4;border-radius:18px}
+.church-hub-disclaimer{max-width:900px;margin:20px auto 0;color:#81798a;font-size:10px;line-height:1.6;text-align:center}
+@media(max-width:620px){#churchLiveHub{padding:18px 12px;border-radius:25px}.church-channel-search{grid-template-columns:1fr}.church-channel-search span{grid-column:1}.church-tv-remote{padding:16px}.church-tv-tune button{min-height:42px}.church-stream-copy{padding:15px}.church-player-frame{min-height:190px}}
+@media(prefers-reduced-motion:reduce){.church-stream-card{transition:none}.church-stream-card:hover{transform:none}}
