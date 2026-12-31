@@ -31,13 +31,15 @@ const { chromium } = require("playwright");
     if (!posterMarkup) throw new Error("Publisher video cards must retain three attributed HTTPS poster images.");
     if (!(await page.locator("#featuredScriptureVideo").getAttribute("poster"))) throw new Error("Featured video must show the original publisher poster before playback.");
     await page.locator("#churchLiveHub").waitFor({ state: "visible" });
-    if (await page.locator("#churchCardGrid .church-stream-card").count() !== 4) throw new Error("Four official church stream cards must be present.");
-    if (await page.locator("#churchCardGrid .church-brand-logo").count() !== 4) throw new Error("All church cards must use original publisher artwork, not generated placeholders.");
+    if (await page.locator("#churchCardGrid .church-stream-card").count() !== 6) throw new Error("Six official church stream cards must be present.");
+    if (await page.locator("#churchCardGrid .church-brand-logo").count() !== 6) throw new Error("All church cards must use original publisher artwork, not generated placeholders.");
     if (!(await page.locator('#churchCardGrid a[href*="lighthousechapelinternatio9020"]').count())) throw new Error("Lighthouse card must link to its verified official YouTube channel.");
+    if (!(await page.locator('#churchCardGrid [data-channel-id="UCMcdf1JjOluceT7CF5oJvtQ"]').count())) throw new Error("Church of Pentecost official channel must be connected.");
+    if (!(await page.locator('#churchCardGrid [data-channel-id="UCz6a36meqgnQZXKhE9dNa6Q"]').count())) throw new Error("Action Chapel official channel must be connected.");
     for (const section of ["#scriptureVideos", "#churchLiveHub", "#listen", "#studyWorkspace", "#growthDashboard", "#discover", "#founderProfile"]) {
       if (!(await page.locator(section).isVisible())) throw new Error("Every Bible ecosystem section must remain visible: " + section);
     }
-    if (await page.locator(".church-load-stream").count() !== 2) throw new Error("Only verified public YouTube channels may be embedded in the common player.");
+    if (await page.locator(".church-load-stream").count() !== 4) throw new Error("Only verified public YouTube channels may be embedded in the common player.");
     if (await page.locator("#churchLiveFrame").getAttribute("src")) throw new Error("Church stream iframe must remain unloaded until a visitor selects a church.");
     await page.locator("#read").waitFor({ state: "visible" });
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
