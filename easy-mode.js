@@ -13,8 +13,8 @@
     scrollTo("read");
   };
   function addSimpleHome() {
-    const hero = document.querySelector(".bible-hero");
-    if (!hero || $("easyStart")) return;
+    const reader = $("read");
+    if (!reader || $("easyStart")) return;
     const section = document.createElement("section");
     section.id = "easyStart";
     section.className = "easy-start easy-motion";
@@ -41,7 +41,7 @@
         </div>
         <p class="easy-start-hint"><strong>Little tip:</strong> You can tap any purple Bible reference to open that passage.</p>
       </div>`;
-    hero.insertAdjacentElement("afterend", section);
+    reader.insertAdjacentElement("afterend", section);
     section.addEventListener("click", event => {
       const button = event.target.closest("[data-easy-action]");
       if (!button) return;
