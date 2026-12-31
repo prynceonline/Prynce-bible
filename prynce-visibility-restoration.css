@@ -1,0 +1,44 @@
+/* PRYNCE BIBLE — visibility and ecosystem preservation patch.
+   Restores existing product sections hidden by an earlier glass-reader override.
+   Original PRYNCE artwork and content remain untouched. */
+#discover,
+#growthDashboard,
+#featuredTranslations,
+#studyWorkspace,
+#inspiration {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  content-visibility: visible !important;
+}
+#discover,
+#growthDashboard,
+#featuredTranslations,
+#studyWorkspace,
+#inspiration {
+  position: relative;
+  margin-block: clamp(24px, 4vw, 52px);
+}
+#discover .rooted-feature-grid,
+#growthDashboard .growth-stats,
+#featuredTranslations .featured-grid {
+  visibility: visible !important;
+}
+#studyWorkspace *,
+#inspiration * {
+  visibility: visible;
+}
+@media (max-width: 640px) {
+  #discover,
+  #growthDashboard,
+  #featuredTranslations,
+  #studyWorkspace,
+  #inspiration {
+    margin-block: 22px;
+  }
+}
