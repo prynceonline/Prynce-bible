@@ -104,9 +104,11 @@ const { chromium } = require("playwright");
       visible: !!document.querySelector("#founderProfile"),
       name: document.querySelector("#founderProfile h2")?.textContent,
       email: document.querySelector('#founderProfile a[href^="mailto:"]')?.getAttribute("href"),
-      address: document.querySelector("#founderProfile address")?.textContent
+      address: document.querySelector("#founderProfile address")?.textContent,
+      portrait: document.querySelector("#founderProfile img.founder-portrait")?.getAttribute("src"),
+      portraitAlt: document.querySelector("#founderProfile img.founder-portrait")?.getAttribute("alt")
     }));
-    if (!founder.visible || founder.name !== "Prince Charles Tetteh" || founder.email !== "mailto:Prynceonline@gmail.com" || !founder.address?.includes("Gbawe Topbass")) throw new Error("Founder profile or address is missing: " + JSON.stringify(founder));
+    if (!founder.visible || founder.name !== "Prince Charles Tetteh" || founder.email !== "mailto:Prynceonline@gmail.com" || !founder.address?.includes("Gbawe Topbass") || !founder.portrait?.includes("b4e436_fa171a6e5f57401bbc535f8f83991fbb") || !founder.portraitAlt?.includes("Prince Charles Tetteh")) throw new Error("Founder profile, original portrait or address is missing: " + JSON.stringify(founder));
     const lowData = page.locator("#lowDataMode");
     await lowData.check();
     await page.waitForFunction(() => document.querySelector("#bibleTranslation")?.options.length === 8, { timeout: 30000 });
