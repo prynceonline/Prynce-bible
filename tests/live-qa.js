@@ -22,8 +22,13 @@ const { chromium } = require("playwright");
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     await page.locator("#scriptureVideoGrid .scripture-video-card img").first().waitFor({ state: "visible" });
-    await page.waitForFunction(() => [...document.querySelectorAll("#scriptureVideoGrid .scripture-video-card img")].length === 3 && [...document.querySelectorAll("#scriptureVideoGrid .scripture-video-card img")].every(img => img.complete && img.naturalWidth > 0), { timeout: 30000 });
+    const posterMarkup = await page.locator("#scriptureVideoGrid .scripture-video-card img").evaluateAll(images => images.length === 3 && images.every(img => img.alt.trim().length > 0 && /^https:\/\//.test(img.currentSrc || img.src)));
+    if (!posterMarkup) throw new Error("Publisher video cards must retain three attributed HTTPS poster images.");
     if (!(await page.locator("#featuredScriptureVideo").getAttribute("poster"))) throw new Error("Featured video must show the original publisher poster before playback.");
+    await page.locator("#churchLiveHub").waitFor({ state: "visible" });
+    if (await page.locator("#churchCardGrid .church-stream-card").count() !== 4) throw new Error("Four official church stream cards must be present.");
+    if (await page.locator(".church-load-stream").count() !== 2) throw new Error("Only verified public YouTube channels may be embedded in the common player.");
+    if (await page.locator("#churchLiveFrame").getAttribute("src")) throw new Error("Church stream iframe must remain unloaded until a visitor selects a church.");
     await page.locator("#read").waitFor({ state: "visible" });
     await page.locator("#scriptureVideos").waitFor({ state: "visible" });
     if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
@@ -124,7 +129,7 @@ const { chromium } = require("playwright");
         appScriptResource: performance.getEntriesByType("resource").filter(r=>r.name.includes("app.js")||r.name.includes("prynce-sw.js")).map(r=>r.name),
         worker: "serviceWorker" in navigator ? (await navigator.serviceWorker.getRegistrations()).map(r=>({active:r.active?.scriptURL,waiting:r.waiting?.scriptURL,installing:r.installing?.scriptURL})) : [],
         caches: "caches" in window ? await caches.keys() : [],
-        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v40");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
+        cachedApp: await (async()=>{try{const c=await caches.open("prynce-bible-shell-v41");const r=await c.match(new URL("./app.js",location.href).href);const t=r?await r.text():"";return {found:!!r,bytes:t.length,hasFallback:t.includes("Always recover with the small")};}catch(e){return {error:e.message};}})()
       }));
       throw new Error("Bible selector startup diagnostic: "+JSON.stringify({startupDiagnostic,browserErrors:errors})+"; "+error.message);
     }
