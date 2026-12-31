@@ -40,6 +40,17 @@ const { chromium } = require("playwright");
     if (!(await page.locator("body").evaluate(el => el.classList.contains("prynce-wide-reading")))) throw new Error("Wide reading did not activate.");
     await widthToggle.click();
     if (await page.locator("body").evaluate(el => el.classList.contains("prynce-wide-reading"))) throw new Error("Wide reading did not restore.");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const standardReadingWidth = await page.locator("#read .verse-list").evaluate(el => el.getBoundingClientRect().width);
+    await widthToggle.click();
+    const wideReadingWidth = await page.locator("#read .verse-list").evaluate(el => el.getBoundingClientRect().width);
+    if (wideReadingWidth <= standardReadingWidth + 80) throw new Error("Wide reading must measurably widen the Scripture column.");
+    await widthToggle.click();
+    await page.setViewportSize({ width: 768, height: 900 });
+    const tabletOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (tabletOverflow > 2) throw new Error("Ecosystem layout overflows tablet viewport by " + tabletOverflow + "px.");
+    await page.setViewportSize({ width: 390, height: 844 });
+
 
     if (await page.locator("#ghanaLanguageHub").count()) throw new Error("Separate Ghana language directory must not be injected.");
     if (await page.locator(".ghana-language-card").count()) throw new Error("Unnecessary language card grid is still present.");
