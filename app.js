@@ -90,8 +90,9 @@
     finally{window.clearTimeout(timeout);}
   }
   function addOptions(select,items,value,label) {
-    select.replaceChildren();
-    items.forEach(item => { const option=document.createElement("option"); option.value=value(item); option.textContent=label(item); select.appendChild(option); });
+    const fragment=document.createDocumentFragment();
+    items.forEach(item => { const option=document.createElement("option"); option.value=value(item); option.textContent=label(item); fragment.appendChild(option); });
+    select.replaceChildren(fragment);
   }
   function selectedTranslation() { return state.translations.find(item=>item.id===el.bibleTranslation.value); }
   function savedBookmarks() { try{return JSON.parse(localStorage.getItem("prynce-bible-bookmarks")||"[]");}catch{return[];} }
