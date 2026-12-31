@@ -33,6 +33,7 @@ const { chromium } = require("playwright");
     await page.locator("#churchLiveHub").waitFor({ state: "visible" });
     if (await page.locator("#churchCardGrid .church-stream-card").count() !== 14) throw new Error("Seven official church stream cards must be present.");
     if (await page.locator("#churchCardGrid .church-brand-logo").count() !== 14) throw new Error("All church cards must use original publisher artwork, not generated placeholders.");
+    if (!(await page.locator("#churchCardGrid .church-brand-icgc img").getAttribute("src")).includes("static.wixstatic.com/media/b4e436_e6b5dcf86b8642c491e636545ad900eb")) throw new Error("ICGC logo must load from the PRYNCE Wix Media Manager, not a blocked third-party host.");
     if (!(await page.locator('#churchCardGrid a[href*="lighthousechapelinternatio9020"]').count())) throw new Error("Lighthouse card must link to its verified official YouTube channel.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCMcdf1JjOluceT7CF5oJvtQ"]').count())) throw new Error("Church of Pentecost official channel must be connected.");
     if (!(await page.locator('#churchCardGrid [data-channel-id="UCz6a36meqgnQZXKhE9dNa6Q"]').count())) throw new Error("Action Chapel official channel must be connected.");
