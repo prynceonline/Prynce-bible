@@ -77,11 +77,20 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#verseList .verse-item", { timeout: 20000 });
     const activeDeckChapter = await page.locator("#ecoChapterTrack [aria-current='step'] strong").textContent();
     if (activeDeckChapter.trim() !== await page.locator("#bibleChapter").inputValue()) throw new Error("Chapter deck active card is out of sync with the live Bible chapter.");
-    await page.waitForFunction(() => {
+    const expectedReaderState = {
+      book: await page.locator("#bibleBook").inputValue(),
+      chapter: await page.locator("#bibleChapter").inputValue(),
+      translation: await page.locator("#bibleTranslation").inputValue()
+    };
+    await page.waitForFunction(expected => {
+      const list = document.querySelector("#verseList");
       const scrubber = document.querySelector("#ecoVerseScrubber");
-      const rendered = document.querySelectorAll("#verseList .verse-item").length;
-      return rendered > 0 && scrubber && Number(scrubber.max) === rendered;
-    }, { timeout: 15000 });
+      const rendered = list?.querySelectorAll(".verse-item").length || 0;
+      return list?.dataset.book === expected.book &&
+        list?.dataset.chapter === expected.chapter &&
+        list?.dataset.translation === expected.translation &&
+        rendered > 0 && scrubber && Number(scrubber.max) === rendered;
+    }, expectedReaderState, { timeout: 20000 });
     const verseCount = await page.locator("#verseList .verse-item").count();
     if (Number(await page.locator("#ecoVerseScrubber").getAttribute("max")) !== verseCount) throw new Error("Verse scrubber does not match the rendered Scripture verse count.");
     await page.locator("#ecoVerseScrubber").evaluate(el => { el.value = String(Math.min(5, Number(el.max))); el.dispatchEvent(new Event("input", { bubbles: true })); });
