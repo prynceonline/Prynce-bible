@@ -695,3 +695,36 @@ body:has(#read.reader) .bible-hero,body:has(#read.reader) .quick,body:has(#read.
 /* Original Grace Mountain event artwork — supplied by the ministry website. */
 .church-brand-gmm{background:linear-gradient(145deg,#14264f,#c28c2c)}
 .church-brand-gmm .church-brand-logo{width:100%;height:170px;object-fit:cover;object-position:top center;border-radius:10px;background:#fff;filter:none}
+
+/* PRYNCE BIBLE · Apple-inspired global media experience. Existing sections remain visible. */
+:root{--prynce-glass:rgba(255,255,255,.76);--prynce-line:rgba(99,74,142,.14);--prynce-shadow:0 24px 70px rgba(37,24,57,.09)}
+.church-live-hub{position:relative;isolation:isolate;overflow:visible;background:linear-gradient(145deg,#fff 0%,#f7f4fb 48%,#f4f0fa 100%);border:1px solid var(--prynce-line);box-shadow:var(--prynce-shadow);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.church-live-hub .section-heading h2{letter-spacing:-.055em;font-size:clamp(30px,4vw,48px);line-height:1.04}
+.church-tv-remote{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:28px;background:radial-gradient(circle at 88% 12%,rgba(175,143,221,.35),transparent 36%),linear-gradient(135deg,#171321 0%,#332447 52%,#57417a 100%);box-shadow:0 24px 60px rgba(32,19,48,.22);padding:clamp(18px,3vw,30px)}
+.church-tv-remote:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 36%);border-radius:inherit}
+.church-tv-remote-copy,.church-tv-tune{position:relative;z-index:1}
+.church-tv-remote-copy strong{font-size:clamp(21px,3vw,31px);letter-spacing:-.04em}
+.church-tv-tune button{min-width:72px;min-height:44px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(255,255,255,.13);color:#fff;backdrop-filter:blur(12px);transition:transform .2s ease,background .2s ease}
+.church-tv-tune button:hover:not(:disabled){transform:translateY(-2px);background:rgba(255,255,255,.24)}
+.church-tv-tune button:focus-visible,.church-load-stream:focus-visible,.church-stream-copy a:focus-visible{outline:3px solid #b99be8;outline-offset:3px}
+.church-player-shell{border:1px solid rgba(255,255,255,.12);border-radius:26px;overflow:hidden;box-shadow:0 20px 55px rgba(23,15,35,.18)}
+.church-player-frame{background:#08070b}
+.church-player-frame iframe{width:100%;aspect-ratio:16/9;min-height:220px;border:0}
+.church-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px}
+.church-stream-card{position:relative;border:1px solid rgba(90,65,126,.12);border-radius:24px;background:rgba(255,255,255,.88);box-shadow:0 12px 36px rgba(36,24,52,.055);transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.church-stream-card:hover{transform:translateY(-3px);border-color:rgba(111,79,160,.3);box-shadow:0 22px 50px rgba(36,24,52,.11)}
+.church-stream-card.is-tuned{border-color:#8d69bd;box-shadow:0 0 0 2px rgba(141,105,189,.12),0 18px 42px rgba(36,24,52,.1)}
+.church-brand-mark{border-radius:18px;overflow:hidden}
+.church-brand-encounter-mark{background:linear-gradient(145deg,#141622,#3d2c25 58%,#8b6829)}
+.church-brand-encounter .church-stream-copy small{color:#8b672d}
+.church-brand-encounter .church-load-stream{background:linear-gradient(135deg,#8e6b2b,#b99550);color:#fff}
+.church-stream-copy h3{letter-spacing:-.035em}
+.church-stream-copy p{font-size:13px;line-height:1.6}
+.church-stream-copy>a{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.church-stream-copy>a:hover{text-decoration:underline}
+.church-channel-search input{min-height:48px;border:1px solid rgba(90,65,126,.18);border-radius:16px;background:rgba(255,255,255,.9);padding:0 15px}
+.church-watchnight{border:1px solid rgba(90,65,126,.12);border-radius:24px;background:rgba(255,255,255,.62);padding:clamp(16px,2.5vw,24px)}
+.church-watchnight-event{border-radius:16px;background:rgba(255,255,255,.82);border:1px solid rgba(90,65,126,.1);padding:14px}
+.church-hub-disclaimer{max-width:90ch}
+@media(max-width:720px){.church-live-hub{margin:18px 8px;padding:16px}.church-stream-card{grid-template-columns:100px minmax(0,1fr);padding:12px}.church-brand-mark{min-height:120px}.church-player-frame iframe{min-height:205px}.church-tv-remote{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){.church-stream-card,.church-tv-tune button{transition:none}.church-stream-card:hover,.church-tv-tune button:hover:not(:disabled){transform:none}}
