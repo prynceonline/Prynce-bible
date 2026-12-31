@@ -142,8 +142,7 @@ footer img{border-radius:14px!important}
 
 /* A calm one-page reading home: keep Scripture, listening and founder visible.
    Secondary destinations remain in source and can be restored without data loss. */
-#discover,#scriptureVideos,#churchLiveHub,#growthDashboard,#studyWorkspace,
-#easyStart,.easy-start,.easy-player-launch,.easy-bottom-nav,.home-mode-tools{
+#discover,#scriptureVideos,#churchLiveHub,#growthDashboard,#studyWorkspace{
   display:none!important;visibility:hidden!important;
 }
 #read .original-study[hidden]{display:none!important}
@@ -188,4 +187,18 @@ body.prynce-full-home #churchLiveHub,
 body.prynce-full-home #growthDashboard,
 body.prynce-full-home #studyWorkspace{
   display:block!important;visibility:visible!important;
+}
+
+/* Keep the three simple Bible start actions available; these are shortcuts,
+   not separate destination pages, and existing QA/offline flows depend on them. */
+#easyStart,.easy-start,.easy-player-launch,.easy-bottom-nav,.home-mode-tools{
+  display:initial;
+  visibility:visible;
+}
+body.prynce-full-home #easyStart,
+body.prynce-full-home .easy-start,
+body.prynce-full-home .easy-player-launch,
+body.prynce-full-home .easy-bottom-nav,
+body.prynce-full-home .home-mode-tools{
+  display:initial!important;visibility:visible!important;
 }
