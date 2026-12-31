@@ -39,6 +39,7 @@ const { chromium } = require("playwright");
       if (!(await page.locator("#mainNav a[href='" + href + "']").count())) {
         throw new Error("Complete ecosystem navigation link is missing: " + href);
       }
+      if (!(await page.locator(href).count())) throw new Error("Navigation destination does not exist: " + href);
     }
     await page.addScriptTag({ path: require.resolve("axe-core") });
     const accessibility = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
