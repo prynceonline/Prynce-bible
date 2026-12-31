@@ -31,3 +31,19 @@ footer{color:#c0d5e9!important}footer img{filter:drop-shadow(0 0 12px rgba(80,21
 @media(prefers-reduced-motion:reduce){#read .verse-list{transform:none!important}*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media(prefers-reduced-transparency:reduce){.topbar,#read.reader,#read .reader-box,#read .search,#read .reader-actions,#read .verse-list,#listen.player,.founder-profile,.founder-profile .founder-contact-grid>a,.founder-profile .founder-address{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#071a31!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.topbar,#read.reader,#read .reader-box,#read .reader-actions,#read .verse-list,#listen.player,.founder-profile{background:#071a31!important}}
+
+/* PSL correction: the Ghana directory must never sit between the controls and Scripture. */
+#ghanaLanguageHub,.ghana-language-hub{display:none!important;visibility:hidden!important;max-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}
+#read .note#ghanaLanguageNote,#read #ghanaExternalLink{display:none!important}
+#read #featuredTranslations,.featured-translations{display:none!important}
+#read.reader{scroll-margin-top:76px!important}
+#read .eyebrow{margin-top:0!important}
+#read .reader-box{margin-bottom:12px!important}
+#read .verse-list{scroll-margin-top:142px!important}
+#read .verse-list .placeholder{color:#c7e7f8!important}
+@media(max-width:760px){
+ #read.reader{margin-top:4px!important}
+ #read>h2{font-size:clamp(29px,8vw,40px)!important}
+ #read .reader-box{margin-top:12px!important}
+ #read .verse-list{scroll-margin-top:122px!important}
+}
