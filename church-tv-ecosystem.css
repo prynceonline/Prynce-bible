@@ -80,3 +80,15 @@ body.prynce-simple-mode:not(.prynce-full-home) #founderProfile{
   body.prynce-simple-mode:not(.prynce-full-home) main{width:calc(100% - 16px)!important}
   body.prynce-simple-mode:not(.prynce-full-home) #read.reader{padding:16px 12px!important}
 }
+
+
+/* Explicit high-specificity guard for the default simple reading view. */
+body.prynce-simple-mode:not(.prynce-full-home) #scriptureVideos,
+body.prynce-simple-mode:not(.prynce-full-home) #churchLiveHub,
+body.prynce-simple-mode:not(.prynce-full-home) #discover,
+body.prynce-simple-mode:not(.prynce-full-home) #growthDashboard,
+body.prynce-simple-mode:not(.prynce-full-home) #featuredTranslations,
+body.prynce-simple-mode:not(.prynce-full-home) #studyWorkspace,
+body.prynce-simple-mode:not(.prynce-full-home) #study{
+  display:none!important;visibility:hidden!important;
+}
