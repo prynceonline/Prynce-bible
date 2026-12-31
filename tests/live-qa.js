@@ -19,6 +19,8 @@ const { chromium } = require("playwright");
   page.on("console", message => { if (!offline && message.type() === "error" && !message.text().includes("AppId ")) errors.push("CONSOLE " + message.text()); });
   try {
     await page.goto(process.env.BASE_URL || "https://headless-ajmgoogcbwq-prynceonline-140c.wix-site-host.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.locator("#scriptureVideos").waitFor({ state: "visible" });
+    if (await page.locator("#scriptureVideoGrid .scripture-video-card").count() !== 3) throw new Error("Scripture video cards did not render.");
     await page.locator("#read").waitFor({ state: "visible" });
     await page.locator("#prynceEcosystemDock").waitFor({ state: "visible" });
     await page.locator("#ecoBookGrid .eco-book-card").first().waitFor({ state: "visible", timeout: 30000 });
