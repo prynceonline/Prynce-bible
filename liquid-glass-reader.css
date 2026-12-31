@@ -140,3 +140,17 @@ body{background:#f6f5f8!important;color:var(--glass-ink)!important}
  .digital-listen-dock{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px)}
  #read .verse-text{font-size:18px!important;line-height:1.9!important}
 }
+
+
+/* Original founder portrait recovered from the user's existing Prynce Wix media asset. */
+.founder-profile .founder-profile-heading img.founder-portrait{
+ width:112px!important;height:132px!important;flex:0 0 112px!important;
+ padding:0!important;object-fit:cover!important;object-position:center 22%!important;
+ border-radius:20px!important;background:#fff!important;
+ box-shadow:0 12px 28px rgba(28,17,41,.13)!important;
+}
+@media(max-width:560px){
+ .founder-profile .founder-profile-heading img.founder-portrait{
+  width:88px!important;height:110px!important;flex-basis:88px!important;border-radius:15px!important;
+ }
+}
