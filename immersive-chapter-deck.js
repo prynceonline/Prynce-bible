@@ -26,7 +26,7 @@
   track.replaceChildren();
   for(let i=start;i<end;i++){
    const option=opts[i],button=document.createElement("button");button.type="button";button.className="eco-chapter-card";button.dataset.chapter=option.value;
-   button.setAttribute("aria-label",(i===index?"Reading now, ":"")+"Open chapter "+option.textContent);if(i===index)button.setAttribute("aria-current","step");
+   if(i===index)button.setAttribute("aria-current","step");
    const small=document.createElement("small");small.textContent=i===index?"Reading now":"Chapter";
    const strong=document.createElement("strong");strong.textContent=option.textContent;
    button.append(small,strong);button.addEventListener("click",()=>selectChapter(i));track.append(button);
